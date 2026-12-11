@@ -127,13 +127,15 @@ public struct FormatMenuCapsule<Choice: Hashable>: View {
     let note: String?
     let choices: [(Choice, String, String?)]
     let selection: Choice
+    let disabled: Set<Choice>
     let pick: (Choice) -> Void
 
-    public init(label: String, note: String? = nil, choices: [(Choice, String, String?)], selection: Choice, pick: @escaping (Choice) -> Void) {
+    public init(label: String, note: String? = nil, choices: [(Choice, String, String?)], selection: Choice, disabled: Set<Choice> = [], pick: @escaping (Choice) -> Void) {
         self.label = label
         self.note = note
         self.choices = choices
         self.selection = selection
+        self.disabled = disabled
         self.pick = pick
     }
 
@@ -149,6 +151,7 @@ public struct FormatMenuCapsule<Choice: Hashable>: View {
                         Text(choice.1)
                     }
                 }
+                .disabled(disabled.contains(choice.0))
             }
         } label: {
             Text(label).font(.callout)

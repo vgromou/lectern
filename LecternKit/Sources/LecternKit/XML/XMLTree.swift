@@ -213,7 +213,7 @@ public final class XMLTree: @unchecked Sendable {
         s.utf8.allSatisfy { $0 == 0x20 || $0 == 0x0A || $0 == 0x09 || $0 == 0x0D }
     }
 
-    static func collapseWhitespace(_ s: String) -> String {
+    public static func collapseWhitespace(_ s: String) -> String {
         s.split(whereSeparator: { $0 == " " || $0 == "\n" || $0 == "\t" || $0 == "\r" }).joined(separator: " ")
     }
 

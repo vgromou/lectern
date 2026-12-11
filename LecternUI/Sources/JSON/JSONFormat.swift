@@ -4,7 +4,7 @@ import QuickLook
 
 /// Lectern JSON: tree, folded text, tables, inspector, formats and Fix on top of the shared shell.
 @Observable @MainActor
-public final class JSONFormat: ReaderFormat {
+public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     public let shell: ShellState
 
     public private(set) var doc: JSONDocument?
@@ -167,7 +167,7 @@ public final class JSONFormat: ReaderFormat {
         guard let doc else { return [] }
         var k = doc.children(id)
         if sortKeys && doc.kind(id) == .object { k = JSONSorting.sortedKeys(doc, k) }
-        if shell.filterOnly && shell.hasQuery && !hits.isEmpty { k = k.filter { filterKeep.contains($0) } }
+        if filtering { k = k.filter { filterKeep.contains($0) } }
         return k
     }
 
@@ -508,23 +508,10 @@ public final class JSONFormat: ReaderFormat {
         state.selectionCount = selection.count
     }
 
-    /// Node ids of the visible tree rows in order.
-    func visibleRows() -> [Int] {
-        var out: [Int] = []
-        func walk(_ ids: [Int]) {
-            for id in ids {
-                out.append(id)
-                if expanded.contains(id), !tables.contains(id) { walk(children(id)) }
-            }
-        }
-        walk(topLevel)
-        return out
-    }
-
     // MARK: Views
 
     public func structuredView() -> some View {
-        JSONTreeView(model: self)
+        TreeOutlineView(model: self, accessibilityLabel: String(localized: "JSON tree"))
             .quickLookPreview(Binding(get: { self.previewURL }, set: { self.previewURL = $0 }))
     }
 
@@ -537,9 +524,9 @@ public final class JSONFormat: ReaderFormat {
 
     public func textView() -> some View { JSONTextPane(model: self) }
 
-    public func outlineView() -> some View { JSONStructureSidebar(model: self) }
+    public func outlineView() -> some View { StructureSidebar(model: self) }
 
-    public func resultsView() -> some View { JSONResultsSidebar(model: self) }
+    public func resultsView() -> some View { ResultsSidebar(model: self) }
 
     public func inspectorView() -> some View { JSONInspector(model: self) }
 

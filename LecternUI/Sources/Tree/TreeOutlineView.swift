@@ -1,0 +1,391 @@
+import SwiftUI
+import AppKit
+
+/// The shared tree: an NSOutlineView with lazy rows, Finder-like keyboard and multi-selection,
+/// hover actions, value hints and inline tables. JSON, XML and plist feed it through `OutlineModel`.
+struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
+    let model: Model
+    var accessibilityLabel: String
+
+    func makeCoordinator() -> Coordinator { Coordinator(model: model) }
+
+    func makeNSView(context: Context) -> NSScrollView {
+        let outline = TreeNSOutlineView()
+        outline.handler = context.coordinator
+        let column = NSTableColumn(identifier: .init("node"))
+        column.resizingMask = .autoresizingMask
+        outline.addTableColumn(column)
+        outline.outlineTableColumn = column
+        outline.headerView = nil
+        outline.style = .inset
+        outline.rowSizeStyle = .custom
+        outline.allowsMultipleSelection = true
+        outline.allowsEmptySelection = true
+        outline.usesAutomaticRowHeights = false
+        outline.indentationPerLevel = 18
+        outline.autoresizesOutlineColumn = false
+        outline.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
+        outline.backgroundColor = .clear
+        outline.dataSource = context.coordinator
+        outline.delegate = context.coordinator
+        outline.target = context.coordinator
+        outline.doubleAction = #selector(Coordinator.doubleClicked(_:))
+        outline.setAccessibilityLabel(accessibilityLabel)
+
+        let scroll = NSScrollView()
+        scroll.documentView = outline
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        scroll.scrollerStyle = .overlay
+        scroll.drawsBackground = false
+        scroll.applyOverlayInsets(context.environment.overlayInsets)
+        context.coordinator.outline = outline
+        context.coordinator.reload()
+        return scroll
+    }
+
+    func updateNSView(_ nsView: NSScrollView, context: Context) {
+        nsView.applyOverlayInsets(context.environment.overlayInsets)
+        let c = context.coordinator
+        // Read observed state so SwiftUI calls us when it changes.
+        let signature = "\(model.treeVersion)|\(model.shell.dateMode)|\(model.shell.fontSize)|\(model.shell.matchIndex)|\(model.filtering)"
+        let expansion = model.expansionVersion
+        let reveal = model.treeReveal
+        let selection = model.selection
+        if signature != c.signature {
+            c.signature = signature
+            c.reload()
+        } else if expansion != c.expansionVersion {
+            c.syncExpansion()
+        }
+        c.expansionVersion = expansion
+        c.syncSelection(selection)
+        if let reveal, reveal.id != c.lastReveal {
+            c.lastReveal = reveal.id
+            c.reveal(reveal.node)
+        }
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate, TreeOutlineHandler {
+        let model: Model
+        weak var outline: TreeNSOutlineView?
+        var signature = ""
+        var expansionVersion = -1
+        var lastReveal: UUID?
+        private var syncing = false
+        private var items: [OutlineChild: NodeItem] = [:]
+        private var thumbs: [String: NSImage] = [:]
+
+        init(model: Model) { self.model = model }
+
+        func item(_ c: OutlineChild) -> NodeItem {
+            if let i = items[c] { return i }
+            let i = NodeItem(c)
+            items[c] = i
+            return i
+        }
+
+        func reload() {
+            guard let outline else { return }
+            syncing = true
+            items.removeAll()
+            outline.reloadData()
+            applyExpansion(nil)
+            syncing = false
+            syncSelection(model.selection, force: true)
+        }
+
+        func syncExpansion() {
+            syncing = true
+            applyExpansion(nil)
+            syncing = false
+        }
+
+        private func applyExpansion(_ parent: NodeItem?) {
+            guard let outline else { return }
+            let count = outlineView(outline, numberOfChildrenOfItem: parent)
+            for i in 0..<count {
+                guard let it = outlineView(outline, child: i, ofItem: parent) as? NodeItem, let id = it.nodeID else { continue }
+                guard model.isExpandable(id) else { continue }
+                if model.expanded.contains(id) || model.filtering {
+                    if !outline.isItemExpanded(it) { outline.expandItem(it) }
+                    applyExpansion(it)
+                } else if outline.isItemExpanded(it) {
+                    outline.collapseItem(it)
+                }
+            }
+        }
+
+        func syncSelection(_ ids: Set<Int>, force: Bool = false) {
+            guard let outline else { return }
+            let current = Set(outline.selectedRowIndexes.compactMap { (outline.item(atRow: $0) as? NodeItem)?.nodeID })
+            guard force || current != ids else { return }
+            var rows = IndexSet()
+            for id in ids {
+                let r = outline.row(forItem: item(.node(id)))
+                if r >= 0 { rows.insert(r) }
+            }
+            syncing = true
+            outline.selectRowIndexes(rows, byExtendingSelection: false)
+            syncing = false
+        }
+
+        func reveal(_ id: Int) {
+            guard let outline else { return }
+            syncExpansion()
+            let r = outline.row(forItem: item(.node(id)))
+            guard r >= 0 else { return }
+            syncing = true
+            if !outline.selectedRowIndexes.contains(r) { outline.selectRowIndexes([r], byExtendingSelection: false) }
+            syncing = false
+            NSAnimationContext.runAnimationGroup { ctx in
+                ctx.allowsImplicitAnimation = true
+                outline.scrollRowToVisible(r)
+            }
+        }
+
+        @objc func doubleClicked(_ sender: Any?) {
+            guard let outline, let it = outline.item(atRow: outline.clickedRow) as? NodeItem, it.nodeID != nil else { return }
+            if outline.isItemExpanded(it) { outline.collapseItem(it) } else { outline.expandItem(it) }
+        }
+
+        // MARK: Data source
+
+        func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
+            guard let it = item as? NodeItem else { return model.topLevel.count }
+            guard let id = it.nodeID else { return 0 }
+            return model.outlineChildren(id).count
+        }
+
+        func outlineView(_ outlineView: NSOutlineView, child index: Int, ofItem item: Any?) -> Any {
+            guard let it = item as? NodeItem, let id = it.nodeID else { return self.item(.node(model.topLevel[index])) }
+            return self.item(model.outlineChildren(id)[index])
+        }
+
+        func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool {
+            guard let it = item as? NodeItem, let id = it.nodeID else { return false }
+            return model.isExpandable(id)
+        }
+
+        // MARK: Delegate
+
+        func outlineView(_ outlineView: NSOutlineView, heightOfRowByItem item: Any) -> CGFloat {
+            let base = max(20, ceil(model.shell.fontSize * 1.75))
+            guard let it = item as? NodeItem, case .table(let id) = it.child else { return base }
+            let rows = min(model.tableRows(id).count, 12)
+            return CGFloat(rows + 1) * 24 + 14
+        }
+
+        func outlineView(_ outlineView: NSOutlineView, rowViewForItem item: Any) -> NSTableRowView? {
+            HoverRowView()
+        }
+
+        func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
+            guard let it = item as? NodeItem else { return nil }
+            if case .table(let id) = it.child {
+                return NSHostingView(rootView: TreeTableView(model: model, containerID: id).padding(.vertical, 6).padding(.trailing, 12))
+            }
+            guard let id = it.nodeID else { return nil }
+            let cell = (outlineView.makeView(withIdentifier: TreeRowCell.reuseID, owner: nil) as? TreeRowCell) ?? TreeRowCell()
+            configure(cell, id)
+            return cell
+        }
+
+        private func configure(_ cell: TreeRowCell, _ id: Int) {
+            let content = model.rowContent(id)
+            let thumb = content.thumbnail.flatMap(thumbnail)
+            cell.configure(content: content, hits: model.hits(for: id), current: model.currentHit.flatMap { $0.node == id ? $0 : nil },
+                           fontSize: model.shell.fontSize, thumbnail: thumb, actions: TreeRowActions(
+                               toggleDates: { [weak self] in
+                                   guard let s = self?.model.shell else { return }
+                                   s.dateMode = s.dateMode == .local ? .original : .local
+                               },
+                               toggleTable: { [weak self] in self?.model.toggleTable(id) },
+                               copyValue: { [weak self] in self?.model.copyValue(id) },
+                               copyPath: { [weak self] in self?.model.copyPath(id) },
+                               tableOn: model.tables.contains(id)))
+        }
+
+        func outlineView(_ outlineView: NSOutlineView, shouldSelectItem item: Any) -> Bool {
+            (item as? NodeItem)?.nodeID != nil
+        }
+
+        func outlineViewSelectionDidChange(_ notification: Notification) {
+            guard !syncing, let outline else { return }
+            let ids = Set(outline.selectedRowIndexes.compactMap { (outline.item(atRow: $0) as? NodeItem)?.nodeID })
+            model.selection = ids
+            let row = outline.clickedRow >= 0 ? outline.clickedRow : outline.selectedRowIndexes.last ?? -1
+            if row >= 0, let id = (outline.item(atRow: row) as? NodeItem)?.nodeID, ids.contains(id) {
+                model.focus = id
+            } else if let last = outline.selectedRowIndexes.last, let id = (outline.item(atRow: last) as? NodeItem)?.nodeID {
+                model.focus = id
+            } else if ids.isEmpty {
+                model.focus = nil
+            }
+        }
+
+        func outlineViewItemDidExpand(_ notification: Notification) {
+            itemChanged(notification, open: true)
+        }
+
+        func outlineViewItemDidCollapse(_ notification: Notification) {
+            itemChanged(notification, open: false)
+        }
+
+        private func itemChanged(_ notification: Notification, open: Bool) {
+            guard !syncing, let it = notification.userInfo?["NSObject"] as? NodeItem, let id = it.nodeID else { return }
+            model.setExpanded(id, open)
+            expansionVersion = model.expansionVersion
+            if let outline {
+                let r = outline.row(forItem: it)
+                if r >= 0, let cell = outline.view(atColumn: 0, row: r, makeIfNecessary: false) as? TreeRowCell { configure(cell, id) }
+            }
+        }
+
+        func thumbnail(_ url: URL) -> NSImage? {
+            if let t = thumbs[url.path] { return t }
+            guard let img = NSImage(contentsOf: url) else { return nil }
+            thumbs[url.path] = img
+            return img
+        }
+
+        // MARK: TreeOutlineHandler
+
+        func copySelection() { model.copySelectionToPasteboard() }
+
+        func spacePressed() {
+            if let id = model.focus, model.previewMedia(id) { return }
+            model.shell.inspectorShown.toggle()
+        }
+    }
+}
+
+@MainActor
+protocol TreeOutlineHandler: AnyObject {
+    func copySelection()
+    func spacePressed()
+}
+
+final class NodeItem: NSObject {
+    let child: OutlineChild
+    init(_ child: OutlineChild) { self.child = child }
+    var nodeID: Int? {
+        if case .node(let id) = child { return id }
+        return nil
+    }
+}
+
+/// Outline view that copies the selection on ⌘C; Space previews media or toggles the inspector.
+final class TreeNSOutlineView: NSOutlineView {
+    weak var handler: TreeOutlineHandler?
+
+    @objc func copy(_ sender: Any?) { handler?.copySelection() }
+
+    override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        if item.action == #selector(copy(_:)) { return selectedRowIndexes.count > 0 }
+        return super.validateUserInterfaceItem(item)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if event.charactersIgnoringModifiers == " ", let handler {
+            handler.spacePressed()
+            return
+        }
+        super.keyDown(with: event)
+    }
+}
+
+/// Row view that tells its cell when the mouse is over it or the row is selected.
+final class HoverRowView: NSTableRowView {
+    private var area: NSTrackingArea?
+    var isHovered = false {
+        didSet { updateCell() }
+    }
+
+    override var isSelected: Bool {
+        didSet { updateCell() }
+    }
+
+    // viewAtColumn: asserts while the row has no cells yet, so look at subviews.
+    private func updateCell() {
+        for case let cell as TreeRowCell in subviews { cell.setHover(isHovered || isSelected) }
+    }
+
+    override func didAddSubview(_ subview: NSView) {
+        super.didAddSubview(subview)
+        (subview as? TreeRowCell)?.setHover(isHovered || isSelected)
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let area { removeTrackingArea(area) }
+        let a = NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self)
+        addTrackingArea(a)
+        area = a
+    }
+
+    override func mouseEntered(with event: NSEvent) { isHovered = true }
+    override func mouseExited(with event: NSEvent) { isHovered = false }
+}
+
+/// An inline table: one row per record, columns from the model; clicking a cell selects its node.
+struct TreeTableView<Model: OutlineModel>: View {
+    let model: Model
+    let containerID: Int
+
+    struct Row: Identifiable {
+        let id: Int
+        let label: String
+    }
+
+    struct Column: Identifiable, Hashable {
+        let id: String
+    }
+
+    var body: some View {
+        let rows = model.tableRows(containerID).map { Row(id: $0.id, label: $0.label) }
+        let columns = model.tableColumns(containerID).map(Column.init)
+        Table(rows, selection: Binding(get: { model.selection }, set: { model.selection = $0; model.focus = $0.first })) {
+            TableColumn("#") { (r: Row) in
+                Text(r.label).foregroundStyle(.secondary).monospacedDigit()
+            }
+            .width(min: 24, ideal: 32, max: 60)
+            TableColumnForEach(columns) { col in
+                TableColumn(col.id) { (r: Row) in
+                    cell(row: r.id, column: col.id)
+                }
+                .width(min: 50, ideal: 120)
+            }
+        }
+        .tableStyle(.bordered(alternatesRowBackgrounds: true))
+        .font(.system(size: model.shell.fontSize - 1, design: .monospaced))
+        .clipShape(.rect(cornerRadius: 8))
+    }
+
+    @ViewBuilder func cell(row: Int, column: String) -> some View {
+        if let c = model.tableCell(row: row, column: column) {
+            let hit = !model.hits(for: c.node).isEmpty
+            Button {
+                model.selection = [c.node]
+                model.focus = c.node
+                if model.openInspectorForCell(c.node) { model.shell.inspectorShown = true }
+            } label: {
+                HStack(spacing: 4) {
+                    if let url = c.thumbnail, let img = NSImage(contentsOf: url) {
+                        Image(nsImage: img).resizable().scaledToFit().frame(width: 16, height: 16).clipShape(.rect(cornerRadius: 2))
+                    }
+                    Text(c.text).foregroundStyle(hit ? Color.black : c.role.color).lineLimit(1)
+                }
+                .padding(.horizontal, hit ? 3 : 0)
+                .background(hit ? Palette.color(model.currentHit?.node == c.node ? "SearchCurrent" : "SearchMatch") : .clear, in: .rect(cornerRadius: 3))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .help(c.help)
+        } else {
+            Text("").help(String(localized: "no value"))
+        }
+    }
+}

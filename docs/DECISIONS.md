@@ -49,3 +49,8 @@ One line per non-obvious decision. Order of authority: SPEC, then mockup, then t
 - English count strings get plural variations from `scripts/plurals.py` (run by `sync-strings.sh`), so the UI says "1 item", never "1 items".
 - A new untitled document opens in the editor, and Save As after Fix names the copy "name (fixed).json", as in the mockup.
 - Offscreen snapshot tests render each reader window (and the sidebar/inspector panels on their own, because offscreen capture skips the split view's materials); they run in CI as layout smoke tests and write PNGs only when LECTERN_SNAPSHOT_DIR is set.
+- JSON and XML share one tree: `TreeOutlineView` reads rows, tables and actions from an `OutlineModel` (JSON, XML and plist each build `RowContent` runs), and the Structure and Search Results sidebars and inspector cards are shared the same way.
+- In XML an inline table takes the place of the first repeated record and the other children stay rows, as in the mockup; records are the most frequent child element (two or more), or the dicts of a plist array.
+- The XML Text view prints pretty XML with folds shared with the tree, line numbers of the fully expanded text and a grey "N nodes" note on folded lines; in Property List mode it shows the file as written, since a pretty-printed plist would read the same.
+- In Property List mode a path typed with slashes (`/a/0/b`) is accepted as well as PlistBuddy colons (`:a:0:b`).
+- XML comments are on by default and the View ▸ Comments choice is remembered app-wide, not per file.

@@ -63,6 +63,21 @@ import SwiftUI
         _ = try await render("orders.json", family: .json, dark: true) { JSONFormat(shell: $0) }
     }
 
+    @Test func xmlWindows() async throws {
+        for name in ["catalog.xml", "feed.rss", "Info.plist", "broken.xml", "icon.svg"] {
+            FileMemory.set(nil, UISamples.url(name), "view")
+            FileMemory.set(nil, UISamples.url(name), "format")
+            let rep = try await render(name, family: .xml) { XMLFormat(shell: $0) }
+            #expect(rep.pixelsWide > 0)
+        }
+        _ = try await render("feed.rss", tag: "-text", family: .xml, configure: { (f: XMLFormat) in
+            _ = f.perform(.contentMode(.text))
+        }) { XMLFormat(shell: $0) }
+        _ = try await render("catalog.xml", tag: "-table", family: .xml, configure: { (f: XMLFormat) in
+            if let c = f.resolvePath("/catalog") { f.toggleTable(c) }
+        }) { XMLFormat(shell: $0) }
+    }
+
     @Test func jsonDetails() async throws {
         let orders = UISamples.url("orders.json")
         FileMemory.set(nil, orders, "view")
@@ -123,9 +138,9 @@ import SwiftUI
             f.select(node(path), reveal: false)
             try shoot("inspector-\(tag)", JSONInspector(model: f), size: CGSize(width: 300, height: 640))
         }
-        try shoot("structure", JSONStructureSidebar(model: f), size: CGSize(width: 260, height: 640))
+        try shoot("structure", StructureSidebar(model: f), size: CGSize(width: 260, height: 640))
         shell.query = "ord_104"
         f.runSearch()
-        try shoot("results", JSONResultsSidebar(model: f), size: CGSize(width: 260, height: 640))
+        try shoot("results", ResultsSidebar(model: f), size: CGSize(width: 260, height: 640))
     }
 }

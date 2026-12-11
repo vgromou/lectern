@@ -14,7 +14,7 @@ NOUNS = {
     "arrays": "array", "strings": "string", "numbers": "number", "booleans": "boolean",
     "elements": "element", "attributes": "attribute", "headings": "heading", "fixes": "fix",
     "files": "file", "results": "result", "links": "link", "images": "image", "words": "word",
-    "minutes": "minute", "rows": "row", "columns": "column", "children": "child", "entries": "entry",
+    "minutes": "minute", "rows": "row", "columns": "column", "children": "child", "entries": "entry", "bytes": "byte",
 }
 
 def main(path):

@@ -1,0 +1,184 @@
+import AppKit
+
+/// Callbacks of a row's hint and hover buttons.
+struct TreeRowActions {
+    var toggleDates: () -> Void
+    var toggleTable: () -> Void
+    var copyValue: () -> Void
+    var copyPath: () -> Void
+    var tableOn: Bool
+}
+
+/// One tree row: label runs, swatch or thumbnail, hint, and hover actions (table, open link, copy value, copy path).
+final class TreeRowCell: NSTableCellView {
+    static let reuseID = NSUserInterfaceItemIdentifier("TreeRowCell")
+
+    private let label = NSTextField(labelWithString: "")
+    private let swatch = NSView()
+    private let thumb = NSImageView()
+    private let hint = NSButton()
+    private let tableButton = NSButton()
+    private let urlButton = NSButton()
+    private let copyButton = NSButton()
+    private let pathButton = NSButton()
+    private let actions = NSStackView()
+    private var content = RowContent()
+    private var hits: [TreeHit] = []
+    private var current: TreeHit?
+    private var fontSize: CGFloat = 13
+    private var callbacks: TreeRowActions?
+    private var hovering = false
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        identifier = Self.reuseID
+        label.lineBreakMode = .byTruncatingTail
+        label.maximumNumberOfLines = 1
+        label.usesSingleLineMode = true
+        label.cell?.truncatesLastVisibleLine = true
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        label.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        textField = label
+
+        swatch.wantsLayer = true
+        swatch.layer?.cornerRadius = 3
+        swatch.layer?.borderWidth = 0.5
+        swatch.layer?.borderColor = NSColor.separatorColor.cgColor
+        swatch.translatesAutoresizingMaskIntoConstraints = false
+        swatch.widthAnchor.constraint(equalToConstant: 12).isActive = true
+        swatch.heightAnchor.constraint(equalToConstant: 12).isActive = true
+
+        thumb.imageScaling = .scaleProportionallyUpOrDown
+        thumb.wantsLayer = true
+        thumb.layer?.cornerRadius = 3
+        thumb.layer?.masksToBounds = true
+        thumb.translatesAutoresizingMaskIntoConstraints = false
+        thumb.widthAnchor.constraint(equalToConstant: 18).isActive = true
+        thumb.heightAnchor.constraint(equalToConstant: 18).isActive = true
+
+        hint.isBordered = false
+        hint.setButtonType(.momentaryChange)
+        hint.target = self
+        hint.action = #selector(hintClicked)
+        hint.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
+
+        func iconButton(_ b: NSButton, _ symbol: String?, _ title: String?, _ tip: String, _ sel: Selector) {
+            b.isBordered = false
+            b.bezelStyle = .accessoryBarAction
+            if let symbol { b.image = NSImage(systemSymbolName: symbol, accessibilityDescription: tip) }
+            if let title { b.title = title; b.font = .monospacedSystemFont(ofSize: 11, weight: .semibold) }
+            b.imagePosition = title == nil ? .imageOnly : .imageLeading
+            b.contentTintColor = .secondaryLabelColor
+            b.toolTip = tip
+            b.target = self
+            b.action = sel
+            b.setAccessibilityLabel(tip)
+        }
+        iconButton(tableButton, "tablecells", String(localized: "Table"), String(localized: "Show repeated records as a table"), #selector(tableClicked))
+        tableButton.font = .systemFont(ofSize: 11, weight: .medium)
+        iconButton(urlButton, "arrow.up.right.square", nil, String(localized: "Open Link in Browser"), #selector(urlClicked))
+        iconButton(copyButton, "doc.on.doc", nil, String(localized: "Copy Value"), #selector(copyClicked))
+        iconButton(pathButton, nil, "$.", String(localized: "Copy Path"), #selector(pathClicked))
+
+        actions.orientation = .horizontal
+        actions.spacing = 2
+        actions.setViews([tableButton, urlButton, copyButton, pathButton], in: .leading)
+        actions.setContentHuggingPriority(.required, for: .horizontal)
+
+        let stack = NSStackView(views: [label, swatch, thumb, hint, NSView(), actions])
+        stack.orientation = .horizontal
+        stack.spacing = 6
+        stack.alignment = .centerY
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
+            stack.centerYAnchor.constraint(equalTo: centerYAnchor),
+        ])
+    }
+
+    required init?(coder: NSCoder) { fatalError("not used") }
+
+    override var backgroundStyle: NSView.BackgroundStyle {
+        didSet { render() }
+    }
+
+    func setHover(_ on: Bool) {
+        hovering = on
+        actions.isHidden = !on
+    }
+
+    func configure(content: RowContent, hits: [TreeHit], current: TreeHit?, fontSize: CGFloat, thumbnail: NSImage?, actions: TreeRowActions) {
+        self.content = content
+        self.hits = hits
+        self.current = current
+        self.fontSize = fontSize
+        self.callbacks = actions
+        thumb.image = thumbnail
+        render()
+    }
+
+    private func render() {
+        let emphasized = backgroundStyle == .emphasized
+        func color(_ c: NSColor) -> NSColor { emphasized ? .alternateSelectedControlTextColor : c }
+        let s = NSMutableAttributedString()
+        // Offsets of each searchable field inside the label.
+        var fieldStart: [SearchField: Int] = [:]
+        for run in content.runs {
+            var font = NSFont.monospacedSystemFont(ofSize: fontSize, weight: run.bold ? .medium : .regular)
+            if run.italic { font = NSFontManager.shared.convert(font, toHaveTrait: .italicFontMask) }
+            if let f = run.field, fieldStart[f] == nil { fieldStart[f] = s.length }
+            s.append(NSAttributedString(string: run.text, attributes: [.font: font, .foregroundColor: color(run.role.nsColor)]))
+        }
+        for h in hits {
+            guard let start = fieldStart[h.field] else { continue }
+            let r = NSRange(location: start + h.range.location, length: h.range.length)
+            guard NSMaxRange(r) <= s.length else { continue }
+            let isCurrent = current?.field == h.field && current?.range == h.range
+            s.addAttribute(.backgroundColor, value: isCurrent ? Palette.current : Palette.match, range: r)
+            if !emphasized { s.addAttribute(.foregroundColor, value: NSColor.black, range: r) }
+        }
+        label.attributedStringValue = s
+        label.toolTip = content.typeName.isEmpty ? nil : content.typeName
+
+        swatch.isHidden = content.swatch == nil
+        swatch.layer?.backgroundColor = content.swatch?.cgColor
+        thumb.isHidden = thumb.image == nil || content.thumbnail == nil
+
+        hint.isHidden = content.hint.isEmpty
+        var attrs: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: max(10, fontSize - 1.5)),
+            .foregroundColor: color(content.hintAccent ? .controlAccentColor : .secondaryLabelColor),
+        ]
+        if content.hintIsDate { attrs[.underlineStyle] = NSUnderlineStyle.single.rawValue | NSUnderlineStyle.patternDot.rawValue }
+        hint.attributedTitle = NSAttributedString(string: content.hint, attributes: attrs)
+        hint.toolTip = content.hintTip.isEmpty ? nil : content.hintTip
+        hint.isEnabled = content.hintIsDate
+
+        let tableOn = callbacks?.tableOn ?? false
+        tableButton.isHidden = !content.canTable
+        tableButton.contentTintColor = tableOn ? .controlAccentColor : .secondaryLabelColor
+        urlButton.isHidden = content.url == nil
+        copyButton.toolTip = content.copyTitle
+        copyButton.setAccessibilityLabel(content.copyTitle)
+        pathButton.title = content.pathGlyph
+        pathButton.toolTip = String(localized: "Copy Path") + " " + content.pathText
+        if emphasized { for b in [tableButton, urlButton, copyButton, pathButton] { b.contentTintColor = .alternateSelectedControlTextColor } }
+        actions.isHidden = !hovering
+        setAccessibilityLabel(s.string + (content.hint.isEmpty ? "" : ", " + content.hint))
+    }
+
+    @objc private func hintClicked() {
+        if content.hintIsDate { callbacks?.toggleDates() }
+    }
+
+    @objc private func tableClicked() { callbacks?.toggleTable() }
+
+    @objc private func urlClicked() {
+        if let url = content.url { NSWorkspace.shared.open(url) }
+    }
+
+    @objc private func copyClicked() { callbacks?.copyValue() }
+    @objc private func pathClicked() { callbacks?.copyPath() }
+}

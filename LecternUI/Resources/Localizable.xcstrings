@@ -4,6 +4,9 @@
     "" : {},
     " · not saved" : {},
     "#" : {},
+    "%@ (auto)" : {
+      "comment" : "Format capsule, e.g. XML 1.0 · UTF-8 (auto)"
+    },
     "%lld" : {},
     "%lld arrays" : {
       "localizations" : {
@@ -49,6 +52,28 @@
         }
       }
     },
+    "%lld bytes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld byte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bytes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld characters" : {
       "localizations" : {
         "en" : {
@@ -64,6 +89,28 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld characters"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld elements" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld element"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld elements"
                 }
               }
             }
@@ -225,6 +272,28 @@
         }
       }
     },
+    "%lld nodes copied as XML" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld node copied as XML"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nodes copied as XML"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld numbers" : {
       "localizations" : {
         "en" : {
@@ -341,6 +410,7 @@
     "As double" : {},
     "As in file" : {},
     "As written in the file, each date in its own time zone" : {},
+    "Attribute value copied" : {},
     "Attribute value isn’t closed with a quote" : {
       "comment" : "Parse error"
     },
@@ -358,13 +428,26 @@
     "Attribute “%@” has no value" : {
       "comment" : "Parse error"
     },
+    "Attributes" : {},
     "Attributes need a space between them" : {
       "comment" : "Parse error"
     },
     "Auto" : {},
+    "Auto: declared as <?xml version=\"%@\" encoding=\"%@\"?>." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Auto: declared as <?xml version=\"%1$@\" encoding=\"%2$@\"?>."
+          }
+        }
+      }
+    },
+    "Auto: no <?xml?> declaration, read as UTF-8." : {},
     "Auto: one JSON value per line, so it opened as JSON Lines." : {},
     "Auto: strict JSON, RFC 8259." : {},
     "Auto: the file has comments or trailing commas, so it opened as JSONC." : {},
+    "Auto: the root is <plist>, so it shows as dictionaries and arrays." : {},
     "Boolean" : {},
     "Bracket “%@” isn’t closed" : {
       "comment" : "Parse error"
@@ -372,7 +455,10 @@
     "CDATA outside the root element" : {
       "comment" : "Parse error"
     },
+    "CSS Selector" : {},
+    "Child elements" : {},
     "Click to copy" : {},
+    "Click to switch between local and original time" : {},
     "Closing </%@> doesn’t match <%@>: case matters" : {
       "comment" : "Parse error",
       "localizations" : {
@@ -394,24 +480,34 @@
     "Copied as in file" : {},
     "Copied on one line" : {},
     "Copy" : {},
+    "Copy %lld Nodes" : {},
     "Copy As in File" : {},
+    "Copy As in File, with Comments" : {},
     "Copy JSON" : {},
     "Copy Path" : {},
+    "Copy Paths" : {},
+    "Copy Property List" : {},
     "Copy Selection" : {},
     "Copy Text" : {},
     "Copy Value" : {},
     "Copy Whole JSON" : {},
     "Copy Whole Property List" : {},
     "Copy Whole XML" : {},
+    "Copy XML" : {},
+    "Copy XML (⌥ — on one line)" : {},
+    "Copy as JSON" : {},
     "Copy as JSON (⌥ — on one line)" : {},
     "Copy as Markdown" : {},
     "Copy as Plain Text" : {},
     "Copy as Rich Text" : {},
+    "Copy as XML" : {},
     "Copy on One Line" : {},
     "DOCTYPE must come before the root element" : {
       "comment" : "Parse error"
     },
+    "Declares" : {},
     "Depth" : {},
+    "Depth inside" : {},
     "Diagram source is sent to this server. A local plantuml is used first when installed." : {},
     "Duplicate attribute “%@”" : {
       "comment" : "Parse error"
@@ -420,6 +516,7 @@
     "Edit Text" : {},
     "Edited" : {},
     "Editor" : {},
+    "Element copied as XML" : {},
     "Error" : {},
     "Errors" : {},
     "Expand All" : {},
@@ -465,6 +562,7 @@
     "Go to Path…" : {},
     "Hide Inspector" : {},
     "Hide Sidebar" : {},
+    "Inside the “%@” table. Show that as a tree first." : {},
     "Inspector" : {},
     "Inspector (⌥⌘I)" : {},
     "Invalid character reference %@" : {
@@ -473,14 +571,17 @@
     "Invalid escape sequence %@" : {
       "comment" : "Parse error"
     },
+    "Item %lld" : {},
     "Items" : {},
     "JSON copied" : {},
     "JSON in string" : {},
     "JSON tree" : {},
+    "Key Path" : {},
     "Key without quotes" : {
       "comment" : "Parse error"
     },
     "Key, value or $.path" : {},
+    "Key, value or :path" : {},
     "Keys" : {},
     "Length" : {},
     "Line %lld" : {
@@ -518,10 +619,15 @@
     "Missing value after “=”" : {
       "comment" : "Parse error"
     },
+    "Name, value or /path" : {},
+    "Names" : {},
+    "Namespace" : {},
     "Next Error" : {},
     "Next Match (Return)" : {},
     "No Structure" : {},
     "No matches" : {},
+    "No nested dictionaries or arrays: every value is at the top level." : {},
+    "No nested elements: everything is at the top level." : {},
     "No nested objects or arrays: every value is at the top level." : {},
     "No other files" : {},
     "No root element" : {
@@ -558,10 +664,14 @@
     },
     "Preview (Space)" : {},
     "Previous Match (⇧Return)" : {},
+    "Property list copied" : {},
+    "Property list copied as JSON" : {},
+    "Property list tree" : {},
     "Removed the extra comma at the end" : {},
     "Removed the extra comma before “%@”" : {},
     "Render PlantUML on a server" : {},
     "Rendered" : {},
+    "Repeats" : {},
     "Return to go" : {},
     "Revert to Saved" : {},
     "Save" : {},
@@ -572,7 +682,7 @@
     "Scope" : {},
     "Search" : {},
     "Search Results" : {},
-    "Search with the field in the toolbar. Matches in keys and values appear here with their paths." : {},
+    "Search with the field in the toolbar. Matches in names and values appear here with their paths." : {},
     "Second root element <%@>: XML allows only one" : {
       "comment" : "Parse error"
     },
@@ -583,8 +693,9 @@
     "Show as Table" : {},
     "Show as Tree" : {},
     "Show in Text" : {},
-    "Show the array of objects as a table" : {},
+    "Show repeated records as a table" : {},
     "Sidebar" : {},
+    "Size" : {},
     "Sort Keys Alphabetically" : {},
     "Source" : {},
     "String" : {},
@@ -610,7 +721,30 @@
       "comment" : "Parse error"
     },
     "The file isn’t parsed. The error is shown in the window." : {},
-    "The query starts with $, so it is a path. Press Return in the search field." : {},
+    "The file isn’t parsed: %lld errors." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The file isn’t parsed: %lld error."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The file isn’t parsed: %lld errors."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "There is no such path in the document" : {},
+    "This is a path. Press Return in the search field to go there." : {},
     "Time" : {},
     "Time: Local" : {},
     "Time: Original" : {},
@@ -653,20 +787,33 @@
     "Use double quotes" : {
       "comment" : "Parse error"
     },
+    "Value" : {},
     "Value copied" : {},
     "Values" : {},
     "View" : {},
     "Went to %@" : {},
+    "XML copied" : {},
+    "XML tree" : {},
+    "XPath with Indexes" : {},
     "Zoom In" : {},
     "Zoom Out" : {},
-    "[]" : {},
     "above 2⁵³, shown exactly" : {},
     "array" : {},
+    "attribute" : {},
     "boolean" : {},
+    "comment" : {},
     "comments, trailing commas" : {},
     "copy" : {
       "comment" : "Suffix for a saved copy: name (copy).json"
     },
+    "data" : {},
+    "date" : {},
+    "default namespace" : {},
+    "dictionaries and arrays" : {},
+    "dictionary" : {},
+    "element" : {},
+    "elements and attributes" : {},
+    "empty" : {},
     "error" : {
       "comment" : "Badge on a broken file in the sidebar"
     },
@@ -674,14 +821,21 @@
       "comment" : "Suffix for a saved fixed copy: name (fixed).json"
     },
     "image not found next to the file" : {},
-    "no key" : {},
+    "integer" : {},
+    "namespace" : {},
+    "no <plist> root" : {},
+    "no value" : {},
     "number" : {},
     "object" : {},
     "one value per line" : {},
     "parsed in %@ ms" : {
       "comment" : "Subtitle: how long parsing took"
     },
+    "prefix “%@”" : {},
+    "processing instruction" : {},
+    "real" : {},
     "strict" : {},
+    "string" : {},
     "string, %lld characters" : {
       "localizations" : {
         "en" : {
@@ -704,11 +858,11 @@
         }
       }
     },
+    "text" : {},
     "time zone not specified" : {},
     "video not found next to the file" : {},
     "video · Space to preview" : {},
     "whole document" : {},
-    "{}" : {},
     "“&” without an entity: replace it with &amp;" : {
       "comment" : "Parse error"
     },

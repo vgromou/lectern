@@ -42,7 +42,7 @@ enum UISamples {
 
     @Test func structureSidebarEntries() async throws {
         let (_, f) = await load("orders.json")
-        let entries = JSONStructureSidebar(model: f).entries
+        let entries = f.structureEntries
         #expect(entries.map(\.label).prefix(3) == ["meta", "data", "[0]"])
         #expect(entries[2].sub == "ord_1042")
         #expect(f.autoMode == .json)
