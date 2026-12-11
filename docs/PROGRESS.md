@@ -3,7 +3,7 @@
 | Stage | Status | Notes |
 |---|---|---|
 | 1. Skeleton | done | XcodeGen project, 3 apps, 3 Quick Look extensions, LecternUI framework, UTIs, samples, CI |
-| 2. LecternKit | in progress | JSON parser, error scanner, Fix, formatter, paths, lexer done with tests |
+| 2. LecternKit | done | JSON/JSONC/JSON Lines, XML and plist parsers with all-errors lists, Fix, paths, serialisers, lexers, value analysis, search, Markdown outline/stats/dialects/code languages; 65 tests, 345 assertions |
 | 3. Shell UI | not started | |
 | 4. JSON app | not started | |
 | 5. XML app | not started | |

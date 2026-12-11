@@ -19,3 +19,16 @@ One line per non-obvious decision. Order of authority: SPEC, then mockup, then t
 - Fix (JSON only) follows the mockup's `repairJSON`: inserts missing commas, removes trailing commas, closes brackets left open at the end; refuses files with comments, single quotes or unknown tokens and verifies the result with a strict parse.
 - Apps are not sandboxed: the "Files in folder" sidebar needs to list the document's folder. Quick Look extensions are sandboxed (required) with read-only file access.
 - Debug builds are signed ad hoc without hardened runtime (an ad-hoc signed app with hardened runtime can't load its own embedded framework); `scripts/build-release.sh` turns hardened runtime on for Developer ID builds.
+- XML parsing is a byte-level port of the mockup's recovering `parseXML`: every error is collected, sorted by position and de-duplicated; positions and lengths match the mockup (golden test on `broken.xml`).
+- Non-ASCII bytes count as XML name characters (the mockup allows U+00C0–U+FFEF); this is looser than the XML spec but never rejects real files.
+- Files with a declared non-UTF-8 encoding (or a UTF-16 BOM) are converted to UTF-8 for parsing; the format bar shows the original encoding.
+- Binary property lists are converted to XML text on open; saving such a file writes an XML plist.
+- Property List mode is used only when the document parses without errors; a broken plist shows as XML with its error list.
+- Plist → JSON keeps integers as written (no rounding beyond 2^53), reals as doubles, dates and data as strings.
+- Unix times are recognised only between 2000 and 2100 and only under time-like keys, for both JSON and XML (the XML mockup had no range; the spec has one).
+- ISO dates without a zone are read in the local time zone and show "not specified" as their file zone.
+- Search matches are non-overlapping, case-insensitive (`NSString` `caseInsensitive`), in document order; ranges are UTF-16 so they map straight onto text views.
+- Markdown outline, word count and code blocks come from swift-markdown; front matter is cut before parsing and replaced with blank lines so line numbers stay true.
+- Heading anchors follow the mockup's `slugOf` (`h-` + lowercased letters and digits joined by `-`, numbered when repeated), using Unicode letters instead of only Latin and Cyrillic.
+- The dialect note lists only constructs the document actually uses that the chosen dialect can't render (the mockup listed every unsupported construct).
+- Code blocks without a language get a language from weighted keyword rules in LecternKit (same result in the app and in Quick Look); Mermaid and PlantUML are recognised by their first line.
