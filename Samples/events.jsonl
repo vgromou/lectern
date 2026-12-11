@@ -1,5 +1,5 @@
 {"ts":"2026-12-09T10:58:31Z","level":"info","event":"app_launch","version":"0.3.0","ms":184}
 {"ts":"2026-12-09T10:58:33Z","level":"info","event":"open_file","file":"orders.json","bytes":2716,"ms":12,"ts_ms":1796813913000,"payload":"{\"source\":\"finder\",\"quickLook\":false,\"tags\":[\"json\",\"api\"]}"}
 {"ts":"2026-12-09T10:59:02Z","level":"debug","event":"search","query":"ord_1044","hits":3}
-{"ts":"2026-12-09T10:59:40Z","level":"warn","event":"big_number","path":"$.data[0].trackingId","note":"больше 2^53, показано как в файле"}
+{"ts":"2026-12-09T10:59:40Z","level":"warn","event":"big_number","path":"$.data[0].trackingId","note":"above 2^53, shown as in the file"}
 {"ts":"2026-12-09T11:01:15Z","level":"error","event":"parse_failed","file":"broken.json","line":4,"column":3}

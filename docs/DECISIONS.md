@@ -32,3 +32,4 @@ One line per non-obvious decision. Order of authority: SPEC, then mockup, then t
 - Heading anchors follow the mockup's `slugOf` (`h-` + lowercased letters and digits joined by `-`, numbered when repeated), using Unicode letters instead of only Latin and Cyrillic.
 - The dialect note lists only constructs the document actually uses that the chosen dialect can't render (the mockup listed every unsupported construct).
 - Code blocks without a language get a language from weighted keyword rules in LecternKit (same result in the app and in Quick Look); Mermaid and PlantUML are recognised by their first line.
+- The repository is English-only (owner's rule): SPEC, README and the sample files were translated from the Russian mockups; sample structure, line numbers and error kinds are unchanged, only positions in broken.xml moved (golden regenerated with the mockup parser). Russian exists only as the app localization.

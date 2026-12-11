@@ -100,8 +100,8 @@ import Foundation
     }
 
     @Test func previews() {
-        let doc = JSONParser.parse(#"{"id":"ord_1042","customer":"Анна Смирнова и компания","total":5980,"items":[1,2],"meta":{}}"#)
-        #expect(JSONFormatter.preview(doc, 0) == #"id: "ord_1042", customer: "Анна Смирнова и…", …"#)
+        let doc = JSONParser.parse(#"{"id":"ord_1042","customer":"Anna Smirnova & Co., London","total":5980,"items":[1,2],"meta":{}}"#)
+        #expect(JSONFormatter.preview(doc, 0) == #"id: "ord_1042", customer: "Anna Smirnova &…", …"#)
         let arr = JSONParser.parse("[1,[2],{}]")
         #expect(JSONFormatter.preview(arr, 0) == "1, […], {}")
     }

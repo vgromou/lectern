@@ -1,410 +1,410 @@
-# Справочник по API магазина
+# Store API Reference
 
-Полный справочник: разделы, методы и примеры. Документ большой, чтобы проверить длинное оглавление.
+The complete reference: sections, methods and examples. The document is long on purpose, to test a long table of contents.
 
-## 1. Начало работы
+## 1. Getting started
 
-Обзор раздела «Начало работы»: что здесь есть и с чего начать.
+Overview of “Getting started”: what is here and where to start.
 
-### 1.1 Установка
+### 1.1 Installation
 
-Описание: **установка**. Метод возвращает объект и код `200` при успехе.
+Description: **installation**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/1/1" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 1.2 Ключи доступа
+### 1.2 Access keys
 
-Описание: **ключи доступа**. Метод возвращает объект и код `200` при успехе.
+Description: **access keys**. The method returns an object and code `200` on success.
 
-### 1.3 Первый запрос
+### 1.3 First request
 
-Описание: **первый запрос**. Метод возвращает объект и код `200` при успехе.
+Description: **first request**. The method returns an object and code `200` on success.
 
-### 1.4 Песочница
+### 1.4 Sandbox
 
-Описание: **песочница**. Метод возвращает объект и код `200` при успехе.
+Description: **sandbox**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/1/4" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 1.5 Лимиты
+### 1.5 Limits
 
-Описание: **лимиты**. Метод возвращает объект и код `200` при успехе.
+Description: **limits**. The method returns an object and code `200` on success.
 
-### 1.6 Версии API
+### 1.6 API versions
 
-Описание: **версии api**. Метод возвращает объект и код `200` при успехе.
+Description: **api versions**. The method returns an object and code `200` on success.
 
-## 2. Аутентификация
+## 2. Authentication
 
-Обзор раздела «Аутентификация»: что здесь есть и с чего начать.
+Overview of “Authentication”: what is here and where to start.
 
 ### 2.1 OAuth 2.0
 
-Описание: **oauth 2.0**. Метод возвращает объект и код `200` при успехе.
+Description: **oauth 2.0**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/2/1" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 2.2 Токены сервисов
+### 2.2 Service tokens
 
-Описание: **токены сервисов**. Метод возвращает объект и код `200` при успехе.
+Description: **service tokens**. The method returns an object and code `200` on success.
 
-### 2.3 Обновление токена
+### 2.3 Refreshing a token
 
-Описание: **обновление токена**. Метод возвращает объект и код `200` при успехе.
+Description: **refreshing a token**. The method returns an object and code `200` on success.
 
-### 2.4 Отзыв доступа
+### 2.4 Revoking access
 
-Описание: **отзыв доступа**. Метод возвращает объект и код `200` при успехе.
+Description: **revoking access**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/2/4" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 2.5 Области доступа
+### 2.5 Scopes
 
-Описание: **области доступа**. Метод возвращает объект и код `200` при успехе.
+Description: **scopes**. The method returns an object and code `200` on success.
 
-### 2.6 Ошибки входа
+### 2.6 Sign-in errors
 
-Описание: **ошибки входа**. Метод возвращает объект и код `200` при успехе.
+Description: **sign-in errors**. The method returns an object and code `200` on success.
 
-## 3. Заказы
+## 3. Orders
 
-Обзор раздела «Заказы»: что здесь есть и с чего начать.
+Overview of “Orders”: what is here and where to start.
 
-### 3.1 Создание заказа
+### 3.1 Creating an order
 
-Описание: **создание заказа**. Метод возвращает объект и код `200` при успехе.
+Description: **creating an order**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/3/1" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 3.2 Статусы
+### 3.2 Statuses
 
-Описание: **статусы**. Метод возвращает объект и код `200` при успехе.
+Description: **statuses**. The method returns an object and code `200` on success.
 
-### 3.3 Отмена
+### 3.3 Cancellation
 
-Описание: **отмена**. Метод возвращает объект и код `200` при успехе.
+Description: **cancellation**. The method returns an object and code `200` on success.
 
-### 3.4 Возвраты
+### 3.4 Returns
 
-Описание: **возвраты**. Метод возвращает объект и код `200` при успехе.
+Description: **returns**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/3/4" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 3.5 Частичная отгрузка
+### 3.5 Partial shipment
 
-Описание: **частичная отгрузка**. Метод возвращает объект и код `200` при успехе.
+Description: **partial shipment**. The method returns an object and code `200` on success.
 
-### 3.6 История изменений
+### 3.6 Change history
 
-Описание: **история изменений**. Метод возвращает объект и код `200` при успехе.
+Description: **change history**. The method returns an object and code `200` on success.
 
-### 3.7 Экспорт
+### 3.7 Export
 
-Описание: **экспорт**. Метод возвращает объект и код `200` при успехе.
+Description: **export**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/3/7" -H "Authorization: Bearer $TOKEN"
 ```
 
-## 4. Клиенты
+## 4. Customers
 
-Обзор раздела «Клиенты»: что здесь есть и с чего начать.
+Overview of “Customers”: what is here and where to start.
 
-### 4.1 Профиль
+### 4.1 Profile
 
-Описание: **профиль**. Метод возвращает объект и код `200` при успехе.
+Description: **profile**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/4/1" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 4.2 Адреса
+### 4.2 Addresses
 
-Описание: **адреса**. Метод возвращает объект и код `200` при успехе.
+Description: **addresses**. The method returns an object and code `200` on success.
 
-### 4.3 Согласия
+### 4.3 Consents
 
-Описание: **согласия**. Метод возвращает объект и код `200` при успехе.
+Description: **consents**. The method returns an object and code `200` on success.
 
-### 4.4 Объединение дублей
+### 4.4 Merging duplicates
 
-Описание: **объединение дублей**. Метод возвращает объект и код `200` при успехе.
+Description: **merging duplicates**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/4/4" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 4.5 Удаление данных
+### 4.5 Deleting data
 
-Описание: **удаление данных**. Метод возвращает объект и код `200` при успехе.
+Description: **deleting data**. The method returns an object and code `200` on success.
 
-## 5. Каталог
+## 5. Catalog
 
-Обзор раздела «Каталог»: что здесь есть и с чего начать.
+Overview of “Catalog”: what is here and where to start.
 
-### 5.1 Товары
+### 5.1 Products
 
-Описание: **товары**. Метод возвращает объект и код `200` при успехе.
+Description: **products**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/5/1" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 5.2 Варианты
+### 5.2 Variants
 
-Описание: **варианты**. Метод возвращает объект и код `200` при успехе.
+Description: **variants**. The method returns an object and code `200` on success.
 
-### 5.3 Цены
+### 5.3 Prices
 
-Описание: **цены**. Метод возвращает объект и код `200` при успехе.
+Description: **prices**. The method returns an object and code `200` on success.
 
-### 5.4 Остатки
+### 5.4 Stock
 
-Описание: **остатки**. Метод возвращает объект и код `200` при успехе.
+Description: **stock**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/5/4" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 5.5 Категории
+### 5.5 Categories
 
-Описание: **категории**. Метод возвращает объект и код `200` при успехе.
+Description: **categories**. The method returns an object and code `200` on success.
 
-### 5.6 Импорт CSV
+### 5.6 CSV import
 
-Описание: **импорт csv**. Метод возвращает объект и код `200` при успехе.
+Description: **csv import**. The method returns an object and code `200` on success.
 
-### 5.7 Медиафайлы
+### 5.7 Media files
 
-Описание: **медиафайлы**. Метод возвращает объект и код `200` при успехе.
+Description: **media files**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/5/7" -H "Authorization: Bearer $TOKEN"
 ```
 
-## 6. Платежи
+## 6. Payments
 
-Обзор раздела «Платежи»: что здесь есть и с чего начать.
+Overview of “Payments”: what is here and where to start.
 
-### 6.1 Способы оплаты
+### 6.1 Payment methods
 
-Описание: **способы оплаты**. Метод возвращает объект и код `200` при успехе.
+Description: **payment methods**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/6/1" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 6.2 Двухстадийная оплата
+### 6.2 Two-step payment
 
-Описание: **двухстадийная оплата**. Метод возвращает объект и код `200` при успехе.
+Description: **two-step payment**. The method returns an object and code `200` on success.
 
-### 6.3 Чеки
+### 6.3 Receipts
 
-Описание: **чеки**. Метод возвращает объект и код `200` при успехе.
+Description: **receipts**. The method returns an object and code `200` on success.
 
-### 6.4 Возврат средств
+### 6.4 Refunds
 
-Описание: **возврат средств**. Метод возвращает объект и код `200` при успехе.
+Description: **refunds**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/6/4" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 6.5 Валюты
+### 6.5 Currencies
 
-Описание: **валюты**. Метод возвращает объект и код `200` при успехе.
+Description: **currencies**. The method returns an object and code `200` on success.
 
-### 6.6 Комиссии
+### 6.6 Fees
 
-Описание: **комиссии**. Метод возвращает объект и код `200` при успехе.
+Description: **fees**. The method returns an object and code `200` on success.
 
-## 7. Доставка
+## 7. Delivery
 
-Обзор раздела «Доставка»: что здесь есть и с чего начать.
+Overview of “Delivery”: what is here and where to start.
 
-### 7.1 Тарифы
+### 7.1 Rates
 
-Описание: **тарифы**. Метод возвращает объект и код `200` при успехе.
+Description: **rates**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/7/1" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 7.2 Пункты выдачи
+### 7.2 Pickup points
 
-Описание: **пункты выдачи**. Метод возвращает объект и код `200` при успехе.
+Description: **pickup points**. The method returns an object and code `200` on success.
 
-### 7.3 Трекинг
+### 7.3 Tracking
 
-Описание: **трекинг**. Метод возвращает объект и код `200` при успехе.
+Description: **tracking**. The method returns an object and code `200` on success.
 
-### 7.4 Международная доставка
+### 7.4 International delivery
 
-Описание: **международная доставка**. Метод возвращает объект и код `200` при успехе.
+Description: **international delivery**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/7/4" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 7.5 Упаковка
+### 7.5 Packaging
 
-Описание: **упаковка**. Метод возвращает объект и код `200` при успехе.
+Description: **packaging**. The method returns an object and code `200` on success.
 
-## 8. Вебхуки
+## 8. Webhooks
 
-Обзор раздела «Вебхуки»: что здесь есть и с чего начать.
+Overview of “Webhooks”: what is here and where to start.
 
-### 8.1 Подписка
+### 8.1 Subscribing
 
-Описание: **подписка**. Метод возвращает объект и код `200` при успехе.
+Description: **subscribing**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/8/1" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 8.2 Подпись запроса
+### 8.2 Request signature
 
-Описание: **подпись запроса**. Метод возвращает объект и код `200` при успехе.
+Description: **request signature**. The method returns an object and code `200` on success.
 
-### 8.3 Повторы
+### 8.3 Retries
 
-Описание: **повторы**. Метод возвращает объект и код `200` при успехе.
+Description: **retries**. The method returns an object and code `200` on success.
 
-### 8.4 Порядок событий
+### 8.4 Event order
 
-Описание: **порядок событий**. Метод возвращает объект и код `200` при успехе.
+Description: **event order**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/8/4" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 8.5 Отладка
+### 8.5 Debugging
 
-Описание: **отладка**. Метод возвращает объект и код `200` при успехе.
+Description: **debugging**. The method returns an object and code `200` on success.
 
-## 9. Поиск
+## 9. Search
 
-Обзор раздела «Поиск»: что здесь есть и с чего начать.
+Overview of “Search”: what is here and where to start.
 
-### 9.1 Полнотекстовый поиск
+### 9.1 Full-text search
 
-Описание: **полнотекстовый поиск**. Метод возвращает объект и код `200` при успехе.
+Description: **full-text search**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/9/1" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 9.2 Фильтры
+### 9.2 Filters
 
-Описание: **фильтры**. Метод возвращает объект и код `200` при успехе.
+Description: **filters**. The method returns an object and code `200` on success.
 
-### 9.3 Сортировка
+### 9.3 Sorting
 
-Описание: **сортировка**. Метод возвращает объект и код `200` при успехе.
+Description: **sorting**. The method returns an object and code `200` on success.
 
-### 9.4 Пагинация
+### 9.4 Pagination
 
-Описание: **пагинация**. Метод возвращает объект и код `200` при успехе.
+Description: **pagination**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/9/4" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 9.5 Подсказки
+### 9.5 Suggestions
 
-Описание: **подсказки**. Метод возвращает объект и код `200` при успехе.
+Description: **suggestions**. The method returns an object and code `200` on success.
 
-## 10. Отчёты
+## 10. Reports
 
-Обзор раздела «Отчёты»: что здесь есть и с чего начать.
+Overview of “Reports”: what is here and where to start.
 
-### 10.1 Продажи
+### 10.1 Sales
 
-Описание: **продажи**. Метод возвращает объект и код `200` при успехе.
+Description: **sales**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/10/1" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 10.2 Остатки
+### 10.2 Stock
 
-Описание: **остатки**. Метод возвращает объект и код `200` при успехе.
+Description: **stock**. The method returns an object and code `200` on success.
 
-### 10.3 Выгрузки по расписанию
+### 10.3 Scheduled exports
 
-Описание: **выгрузки по расписанию**. Метод возвращает объект и код `200` при успехе.
+Description: **scheduled exports**. The method returns an object and code `200` on success.
 
-### 10.4 Форматы файлов
+### 10.4 File formats
 
-Описание: **форматы файлов**. Метод возвращает объект и код `200` при успехе.
+Description: **file formats**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/10/4" -H "Authorization: Bearer $TOKEN"
 ```
 
-## 11. Ошибки
+## 11. Errors
 
-Обзор раздела «Ошибки»: что здесь есть и с чего начать.
+Overview of “Errors”: what is here and where to start.
 
-### 11.1 Коды ответов
+### 11.1 Response codes
 
-Описание: **коды ответов**. Метод возвращает объект и код `200` при успехе.
+Description: **response codes**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/11/1" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 11.2 Формат ошибки
+### 11.2 Error format
 
-Описание: **формат ошибки**. Метод возвращает объект и код `200` при успехе.
+Description: **error format**. The method returns an object and code `200` on success.
 
-### 11.3 Повторы запросов
+### 11.3 Retrying requests
 
-Описание: **повторы запросов**. Метод возвращает объект и код `200` при успехе.
+Description: **retrying requests**. The method returns an object and code `200` on success.
 
-### 11.4 Идемпотентность
+### 11.4 Idempotency
 
-Описание: **идемпотентность**. Метод возвращает объект и код `200` при успехе.
+Description: **idempotency**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/11/4" -H "Authorization: Bearer $TOKEN"
 ```
 
-## 12. Изменения
+## 12. Changes
 
-Обзор раздела «Изменения»: что здесь есть и с чего начать.
+Overview of “Changes”: what is here and where to start.
 
-### 12.1 Версия 3.4
+### 12.1 Version 3.4
 
-Описание: **версия 3.4**. Метод возвращает объект и код `200` при успехе.
+Description: **version 3.4**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/12/1" -H "Authorization: Bearer $TOKEN"
 ```
 
-### 12.2 Версия 3.3
+### 12.2 Version 3.3
 
-Описание: **версия 3.3**. Метод возвращает объект и код `200` при успехе.
+Description: **version 3.3**. The method returns an object and code `200` on success.
 
-### 12.3 Версия 3.2
+### 12.3 Version 3.2
 
-Описание: **версия 3.2**. Метод возвращает объект и код `200` при успехе.
+Description: **version 3.2**. The method returns an object and code `200` on success.
 
-### 12.4 Устаревшие методы
+### 12.4 Deprecated methods
 
-Описание: **устаревшие методы**. Метод возвращает объект и код `200` при успехе.
+Description: **deprecated methods**. The method returns an object and code `200` on success.
 
 ```bash
 curl -s "https://api.example.com/v3/12/4" -H "Authorization: Bearer $TOKEN"

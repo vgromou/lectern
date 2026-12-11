@@ -121,10 +121,10 @@ import Testing
     }
 
     @Test func columnsCountUTF16() {
-        let doc = JSONParser.parse("{\"ключ😀\": 1 2}", choice: .json)
+        let doc = JSONParser.parse("{\"clé😀\": 1 2}", choice: .json)
         #expect(doc.issues.first?.kind == .missingComma)
-        // The comma is missing after "1": column 12 counting 😀 as two UTF-16 units.
-        #expect(doc.issues.first?.column == 12)
+        // The comma is missing after "1": column 11 counting 😀 as two UTF-16 units.
+        #expect(doc.issues.first?.column == 11)
     }
 
     @Test func deepNestingDoesNotOverflow() {

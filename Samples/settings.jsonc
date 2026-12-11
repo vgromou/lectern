@@ -1,13 +1,13 @@
 {
-  // Внешний вид
+  // Appearance
   "workbench.colorTheme": "Default Dark Modern",
   "workbench.colorCustomizations": {
     "editor.background": "#1E1E1E",
     "statusBar.background": "#0064D1",
-    "editorCursor.foreground": "#FF9F0A", // как в Lectern
+    "editorCursor.foreground": "#FF9F0A", // as in Lectern
   },
 
-  /* Редактор */
+  /* Editor */
   "editor.fontFamily": "SF Mono, Menlo, monospace",
   "editor.fontSize": 13,
   "editor.rulers": [80, 120],

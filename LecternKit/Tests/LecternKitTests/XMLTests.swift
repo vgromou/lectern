@@ -181,12 +181,12 @@ import Foundation
 
 @Suite struct TextDecodingTests {
     @Test func decodesEncodings() {
-        let cp = "<?xml version=\"1.0\" encoding=\"windows-1251\"?><a>Привет</a>"
-        let data = cp.data(using: .windowsCP1251)!
+        let cp = "<?xml version=\"1.0\" encoding=\"windows-1252\"?><a>Crème brûlée</a>"
+        let data = cp.data(using: .windowsCP1252)!
         let t = TextDecoding.load(data, xml: true)
-        #expect(t.encodingName == "windows-1251")
+        #expect(t.encodingName == "windows-1252")
         #expect(!t.isAutomatic)
-        #expect(t.string.contains("Привет"))
+        #expect(t.string.contains("Crème brûlée"))
         let u16 = TextDecoding.load(Data([0xFF, 0xFE]) + "<a/>".data(using: .utf16LittleEndian)!, xml: true)
         #expect(u16.encodingName == "UTF-16LE")
         #expect(u16.string == "<a/>")

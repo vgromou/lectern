@@ -1,213 +1,213 @@
-# Lectern — спецификация
+# Lectern specification
 
-Версия 1.0 от 11.12.2026. Здесь собраны решения, принятые при проектировании макетов. Если спека и макет расходятся, верна спека.
+Version 1.0, 11 December 2026. This document collects the decisions made while designing the mockups. Where the spec and a mockup differ, the spec wins.
 
-## 1. Продукт
+## 1. Product
 
-**Lectern** — семейство лёгких читалок для macOS с правкой исходного текста:
+**Lectern** is a family of lightweight macOS readers with raw-source editing:
 
-| Приложение | Форматы |
+| App | Formats |
 |---|---|
-| Lectern for Markdown | `.md`, `.markdown` и диалекты (раздел 5) |
+| Lectern for Markdown | `.md`, `.markdown` and dialects (section 5) |
 | Lectern for JSON | JSON, JSONC, JSON Lines (`.json`, `.jsonc`, `.jsonl`, `.ndjson`) |
-| Lectern for XML | XML, Property List (`.xml`, `.plist`, `.rss`, `.atom`, `.svg` как XML) |
+| Lectern for XML | XML, Property List (`.xml`, `.plist`, `.rss`, `.atom`, `.svg` as XML) |
 
-Принципы:
-- **Скорость важнее всего.** Файл открывается мгновенно, в отличие, например, от Notion на Markdown. Время разбора показывается в подзаголовке окна («разобран за 3,2 мс»).
-- **Лёгкость «как Просмотр».** Это нативное приложение, без Electron. По умолчанию оно не ходит в сеть.
-- **Профессиональный инструмент.** В интерфейсе нет поясняющих текстов, полей и кнопок минимум, кнопки иконочные.
-- **Чтение по умолчанию.** Редактор не загружается, пока его не включили карандашом.
-- **Внутри читалки нет логина и аккаунтов.**
+Principles:
+- **Speed comes first.** A file opens instantly, unlike, say, Markdown in Notion. Parse time is shown in the window subtitle ("parsed in 3.2 ms").
+- **Light, like Preview.** A native app, no Electron. It does not touch the network by default.
+- **A professional tool.** No explanatory text in the UI, as few fields and buttons as possible, icon buttons.
+- **Reading by default.** The editor is not loaded until the pencil turns it on.
+- **No sign-in and no accounts inside the reader.**
 
-Поставка: отдельные маленькие приложения на общем ядре (Swift Package `LecternKit`). Каждое регистрирует свои типы файлов и своё Quick Look-расширение. При установке человек выбирает, какие приложения ставить. Варианты:
-- `.pkg` с выбором компонентов;
-- Homebrew cask (`lectern-markdown`, `lectern-json`, `lectern-xml`);
-- `.dmg` в релизах GitHub.
+Distribution: separate small apps on a shared core (Swift package `LecternKit`). Each app registers its own file types and its own Quick Look extension. At install time people choose which apps to install. Options:
+- a `.pkg` with component selection;
+- Homebrew casks (`lectern-markdown`, `lectern-json`, `lectern-xml`);
+- a `.dmg` in GitHub releases.
 
-## 2. Платформа и вид
+## 2. Platform and look
 
-- **ОС.** macOS 26 и новее, Liquid Glass. Эталоны вида — Почта и Просмотр.
-- **Только официальные API, стекло вручную не рисуем:**
+- **OS.** macOS 26 and later, Liquid Glass. Reference apps for the look: Mail and Preview.
+- **Official APIs only; glass is never drawn by hand:**
   - `DocumentGroup`;
   - `NavigationSplitView`;
-  - `.toolbar` с `ToolbarItemGroup` и `ToolbarSpacer` (капсулы);
+  - `.toolbar` with `ToolbarItemGroup` and `ToolbarSpacer` (capsules);
   - `.searchable`;
-  - `glassEffect` и `GlassEffectContainer` для плавающих элементов: плашек, капсулы ошибок, оглавления;
-  - `NSGlassEffectView` только для нестандартных HUD.
-- **Окно** устроено как в Просмотре. Тулбар без фона, документ уходит под него. Кнопки собраны в капсулы. Кнопка сайдбара — иконка и меню режимов. Инспектор справа (⌥⌘I).
-- **Темы.** Светлая и тёмная, подсветка синтаксиса в духе Xcode.
-- **Полосы прокрутки** везде без подложки: тонкий бегунок поверх содержимого.
-- **Строка меню.**
-  - «Файл»: файлы папки, «Новый файл», «Сохранить» ⌘S, «Сохранить как…» ⇧⌘S, «Вернуть к сохранённому».
-  - «Правка»: копирование, «Найти…» ⌘F, «Перейти к пути…».
-  - «Вид»: режимы, развернуть и свернуть, время, масштаб ⌘+ ⌘− ⌘0, панели.
+  - `glassEffect` and `GlassEffectContainer` for floating elements: overlays, the error capsule, the table of contents;
+  - `NSGlassEffectView` only for non-standard HUDs.
+- **The window** works like Preview. The toolbar has no background and the document scrolls under it. Buttons are grouped into capsules. The sidebar button is an icon plus a menu of modes. The inspector is on the right (⌥⌘I).
+- **Themes.** Light and dark, Xcode-style syntax highlighting.
+- **Scroll bars** have no track anywhere: a thin overlay thumb.
+- **Menu bar.**
+  - File: files in the folder, New, Save ⌘S, Save As… ⇧⌘S, Revert to Saved.
+  - Edit: copying, Find… ⌘F, Go to Path….
+  - View: modes, expand and collapse, time, zoom ⌘+ ⌘− ⌘0, panels.
 
-## 3. Общие функции
+## 3. Shared features
 
-### 3.1 Чтение и исходный текст
-- У каждого формата два вида: **читаемый** (оформление для Markdown, дерево для JSON и XML) и **исходный текст**. Переключатель — капсула из двух иконок в тулбаре.
-- В окне Markdown и в превью вид переключает короткое нажатие ⇧: нажать и отпустить без других клавиш. Пока курсор в поле ввода, ⇧ не работает. Удержание ⇧ не используем, потому что ⇧ с колёсиком — это горизонтальная прокрутка.
-- При переключении вида сохраняется позиция: раздел в Markdown, выделенный узел в JSON и XML.
+### 3.1 Reading and source
+- Every format has two views: **readable** (rendered Markdown, a tree for JSON and XML) and **source text**. The switch is a two-icon capsule in the toolbar.
+- In the Markdown window and in previews, a short tap of ⇧ switches the view: press and release with no other key. It does nothing while the cursor is in a text field. Holding ⇧ is not used, because ⇧ with the scroll wheel is horizontal scrolling.
+- Switching views keeps the position: the section in Markdown, the selected node in JSON and XML.
 
-### 3.2 Правка исходника
-- Правится только исходный текст. В Markdown нет WYSIWYG, в JSON и XML нет правки узлов в дереве (смены типов, перетаскивания, «добавить ключ»).
-- Карандаш в тулбаре или «Правка → Править текст» включают редактор на месте.
-- В редакторе нет своей панели. Есть номера строк, подсветка при наборе, перенос длинных строк (в Markdown). Ошибка подчёркнута волной, номер строки красный, справа от строки короткое сообщение, как в Xcode.
-- ⌘S сохраняет, ⇧⌘S создаёт копию «имя (копия).расширение» и открывает её. Esc или карандаш выходят из правки. Прежние версии хранит система (версии документов macOS).
-- Пока есть несохранённые правки, в подзаголовке написано «Изменён · …». Вне редактора под тулбаром висит капсула «Изменено · не сохранено» с иконками «Отменить», «Сохранить», «Сохранить как…».
-- Читаемый вид показывает уже изменённый текст: документ разбирается заново.
-- Открыт вопрос: насколько полноценным делать редактор (живое превью Markdown, продолжение списков).
+### 3.2 Editing the source
+- Only the source text is editable. No WYSIWYG in Markdown, no node editing in the JSON and XML trees (changing types, drag and drop, "add key").
+- The pencil in the toolbar or Edit → Edit Text turns on the editor in place.
+- The editor has no panel of its own. It has line numbers, highlighting as you type, and soft wrap (in Markdown). An error is underlined with a wavy line, its line number is red, and a short message sits to the right of the line, as in Xcode.
+- ⌘S saves; ⇧⌘S writes a copy named "name (copy).ext" and opens it. Esc or the pencil leaves editing. Earlier versions are kept by the system (macOS document versions).
+- While there are unsaved edits the subtitle says "Edited · …". Outside the editor a capsule "Edited · not saved" hangs under the toolbar with Undo, Save and Save As… icons.
+- The readable view shows the edited text: the document is parsed again.
+- Open question: how complete the editor should be (live Markdown preview, list continuation).
 
-### 3.3 Поиск
-- ⌘F открывает поле-капсулу в тулбаре. Поиск без учёта регистра, от 2 символов.
-- Счётчик «3 из 11», переход Enter / ⇧Enter, выход Esc. Текущее совпадение оранжевое, остальные жёлтые.
-- Предки найденного раскрываются. В структуре или оглавлении у веток с совпадениями стоит счётчик.
-- В сайдбаре есть режим «Результаты поиска»: путь и фрагмент, переключатель «Всё / Имена (Ключи) / Значения», галочка «Только совпадения в дереве».
-- **Переход по пути.** Запрос, который начинается с `$` (JSON), `/` (XML) или `:` (plist), считается путём. Enter переходит к узлу.
+### 3.3 Search
+- ⌘F opens a capsule field in the toolbar. Search ignores case and starts at 2 characters.
+- Counter "3 of 11", Return / ⇧Return to step, Esc to leave. The current match is orange, the others yellow.
+- Ancestors of a match are expanded. In the structure or contents sidebar, branches with matches show a count.
+- The sidebar has a Search Results mode: path and snippet, an "All / Names (Keys) / Values" switch, and a "Show only matches in the tree" checkbox.
+- **Go to path.** A query that starts with `$` (JSON), `/` (XML) or `:` (plist) is a path. Return goes to the node.
 
-### 3.4 Сайдбар
-Кнопка с меню: «Скрыть боковую панель», затем режимы:
-- «Структура» или «Оглавление»;
-- «Файлы в папке» с пометкой «ошибка» у битых файлов;
-- «Результаты поиска».
+### 3.4 Sidebar
+A button with a menu: Hide Sidebar, then the modes:
+- Structure or Contents;
+- Files in Folder, with an "error" badge on broken files;
+- Search Results.
 
-### 3.5 Плавающее оглавление (Markdown и превью)
-- Справа по центру по вертикали высота не больше трети окна. Это рейка из штрихов: длина штриха зависит от уровня заголовка, активный штрих темнее.
-- При наведении рейка раскрывается в стеклянную панель. Активный пункт в ней по центру. Если пунктов много, панель прокручивается, края затухают.
-- Клик плавно прокручивает документ к разделу. Активный раздел отслеживается при прокрутке.
+### 3.5 Floating table of contents (Markdown and preview)
+- On the right, vertically centred, at most a third of the window high. A rail of dashes: dash length depends on heading level, the active dash is darker.
+- On hover the rail expands into a glass panel with the active item in the middle. A long list scrolls with faded edges.
+- A click scrolls the document smoothly to the section. The active section follows scrolling.
 
-### 3.6 Даты и время
-- **Распознаются:**
+### 3.6 Dates and times
+- **Recognised:**
   - ISO 8601;
   - RFC 822 (RSS);
-  - даты без времени;
-  - Unix-время в секундах и миллисекундах, но только у ключей с «временными» именами (`ts`, `createdAt`, `_at`, `expires`, `_ms`) и в диапазоне 2000–2100 годов.
-- **По умолчанию** время показывается в поясе системы: «8 дек., 12:12 MSK». Пояс всегда подписан.
-- **Клик по расшифровке** переключает все даты документа на исходный пояс: «8 дек., 09:12 UTC». Тот же переключатель есть внизу окна: «Местное | Исходное».
-- **В инспекторе** два поля: «Исходное» (как записано, с поясом) и «Местное» (с относительным временем). Если пояса в записи нет, так и написано: «не указан».
-- В интерфейсе не используем формулировки «ваше время» и «как в файле».
+  - dates without a time;
+  - Unix time in seconds and milliseconds, but only for keys with time-like names (`ts`, `createdAt`, `_at`, `expires`, `_ms`) and within the years 2000–2100.
+- **By default** times are shown in the system time zone: "8 Dec, 12:12 MSK". The zone is always labelled.
+- **Clicking the decoded date** switches every date in the document to the zone it was written in: "8 Dec, 09:12 UTC". The same switch is at the bottom of the window: "Local | Original".
+- **The inspector** has two fields: Original (as written, with its zone) and Local (with relative time). When the value has no zone, the field says so: "not specified".
+- The UI does not use wording like "your time" or "as in the file".
 
-### 3.7 Копирование
-- Капсула «Копировать | ▾». Основная кнопка копирует весь документ в каноническом виде. Через меню можно скопировать в одну строку, «как в файле», выбранный узел (⌘C) и путь.
-- У строк дерева при наведении появляются «Копировать значение» и «Копировать путь».
-- У каждого блока кода в Markdown своя кнопка копирования.
+### 3.7 Copying
+- A "Copy | ▾" capsule. The main button copies the whole document in canonical form. The menu copies it on one line, "as in the file", the selected node (⌘C) and the path.
+- Tree rows show Copy Value and Copy Path on hover.
+- Every code block in Markdown has its own copy button.
 
-### 3.8 Ошибки в файле
-- **Собираются все ошибки разбора, а не только первая.** Сообщения по-русски и конкретные: «Строка 3: Значение атрибута без кавычек».
-- **Окно.** Под тулбаром висит компактная стеклянная капсула, при прокрутке она остаётся на месте. В ней значок, «N ошибок» (или «Ошибка»), текст текущей ошибки (клик — к строке), ⌄ «следующая ошибка», «Исправить» (только JSON, только однозначные поломки) и карандаш.
-- **Текст.** Строка с ошибкой подсвечена, проблемное место подчёркнуто волной, справа короткое пояснение.
-- **Превью.** Висящая капсула «Файл повреждён · N ошибок» без кнопок. Показывается исходник с отметками, читаемый вид отключён.
-- **«Исправить» (JSON)** чинит только однозначное: пропущенную запятую, висячую запятую, незакрытые скобки в конце. Результат проверяется повторным разбором и показывается как несохранённая правка.
+### 3.8 Errors in the file
+- **All parse errors are collected, not just the first.** Messages are specific: "Line 3: Attribute value without quotes".
+- **Window.** A compact glass capsule hangs under the toolbar and stays put while scrolling. It holds an icon, "N errors" (or "Error"), the text of the current error (click to go to the line), ⌄ next error, Fix (JSON only, unambiguous problems only) and the pencil.
+- **Text.** The error line is highlighted, the problem is underlined with a wavy line, a short explanation sits on the right.
+- **Preview.** A floating capsule "File is damaged · N errors" with no buttons. The source is shown with marks; the readable view is disabled.
+- **Fix (JSON)** repairs only unambiguous problems: a missing comma, a trailing comma, unclosed brackets at the end. The result is checked by parsing again and shown as an unsaved edit.
 
-### 3.9 Превью по пробелу (Quick Look)
-- Расширение Quick Look для каждого формата. Превью всегда открывается в читаемом виде: дерево или оформление.
-- Переключение на исходный текст — коротким ⇧ или переключателем из двух иконок в углу. При переключении на 0,7 с появляется HUD с названием вида.
-- В превью есть:
-  - копирование значения и пути у строк;
-  - подсказки дат;
-  - плавающее оглавление для Markdown;
-  - кнопка «Открыть в Lectern».
-- Нужен прототип: можно ли в Quick Look-расширении читать ⇧ через `NSEvent.modifierFlags`, не перехватывая фокус.
+### 3.9 Space bar preview (Quick Look)
+- A Quick Look extension for each format. The preview always opens in the readable view: the tree or rendered text.
+- Switch to the source with a short ⇧ or with the two-icon switch in the corner. On switching, a HUD with the view's name shows for 0.7 s.
+- The preview has:
+  - copy value and copy path on rows;
+  - date hints;
+  - the floating table of contents for Markdown;
+  - an Open in Lectern button.
+- Needs a prototype: can a Quick Look extension read ⇧ through `NSEvent.modifierFlags` without taking focus.
 
-### 3.10 Сеть и приватность
-- По умолчанию в сеть ничего не уходит.
-- Удалённые превью (картинки по URL) включаются только настройкой или кнопкой у конкретной ссылки. Запрос идёт через системный `URLSession`. Логин не поддерживается, при ответе 403 показываем «Открыть в браузере».
-- PlantUML-сервер используется только с явного согласия, потому что исходник диаграммы уходит в сеть.
+### 3.10 Network and privacy
+- Nothing goes to the network by default.
+- Remote previews (images by URL) are turned on only by a setting or by a button on a specific link. Requests go through the system `URLSession`. Sign-in is not supported; on a 403 we show Open in Browser.
+- A PlantUML server is used only with explicit consent, because the diagram source goes over the network.
 
-## 4. Скорость
+## 4. Speed
 
-- Открытие файла не ждёт тяжёлых библиотек: Mermaid (3,5 МБ), KaTeX и редактор грузятся лениво, только когда нужны.
-- Деревья JSON и XML нативные (`NSOutlineView` или `List(children:)`), без WebView. Строки создаются лениво.
-- Анализ значений (даты, цвета, ссылки) выполняется только для видимых строк и кэшируется.
-- Большие файлы (десятки МБ и больше) разбираются потоково, у текста есть индекс строк, поиск идёт в фоне с отменой. Для XML — SAX-разбор (`XMLParser`/libxml2), для JSON — свой потоковый парсер или обёртка над simdjson.
+- Opening a file never waits for heavy libraries: Mermaid (3.5 MB), KaTeX and the editor load lazily, only when needed.
+- The JSON and XML trees are native (`NSOutlineView` or `List(children:)`), no WebView. Rows are created lazily.
+- Value analysis (dates, colours, links) runs only for visible rows and is cached.
+- Large files (tens of MB and more) are parsed in a streaming way, the text has a line index, and search runs in the background with cancellation. For XML: SAX parsing (`XMLParser`/libxml2); for JSON: our own streaming parser or a wrapper around simdjson.
 
 ## 5. Lectern for Markdown
 
-- **Отрисовка.** WebView (WebKit for SwiftUI) с markdown-it и плагинами, всё локально. Для оглавления, поиска и подсчёта слов на стороне Swift используется `swift-markdown`.
-- **Оглавление** — плавающее (3.5) или закреплённое в сайдбаре. Внизу плашка статуса: слова, время чтения, диалект.
-- **Блоки кода:**
-  - подсветка highlight.js (190+ языков);
-  - автоопределение среди примерно 30 популярных языков плюс эвристики (шебанг, `$ `) с плашкой «авто»;
-  - ручной выбор языка из шапки блока, выбор запоминается для файла;
-  - своя кнопка копирования.
-- **Диаграммы и формулы распознаются при любом диалекте:**
-  - Mermaid: язык `mermaid`, ключевое слово в первой строке или `::: mermaid`;
-  - PlantUML: язык `plantuml` или `@startuml`. Рисуется локальным `plantuml`, если он установлен; иначе через сервер с согласия; иначе показывается исходник;
-  - формулы KaTeX.
-  - У каждого такого блока переключатель «Диаграмма / Код».
-- **Диалекты.** База — CommonMark + GFM. Расширения включаются автоматически по найденным конструкциям, диалект можно выбрать вручную:
-  - GitHub (алерты, сноски, задачи, `<details>`);
+- **Rendering.** A WebView (WebKit for SwiftUI) with markdown-it and plugins, all local. `swift-markdown` is used on the Swift side for the table of contents, search and word count.
+- **Table of contents:** floating (3.5) or pinned in the sidebar. A status overlay at the bottom: words, reading time, dialect.
+- **Code blocks:**
+  - highlighting with highlight.js (190+ languages);
+  - auto-detection among about 30 popular languages plus heuristics (shebang, `$ `), with an "auto" badge;
+  - manual language choice from the block header, remembered per file;
+  - a copy button of its own.
+- **Diagrams and formulas are recognised in any dialect:**
+  - Mermaid: language `mermaid`, a keyword on the first line, or `::: mermaid`;
+  - PlantUML: language `plantuml` or `@startuml`. Rendered by a local `plantuml` if installed; otherwise by a server with consent; otherwise the source is shown;
+  - KaTeX formulas.
+  - Each such block has a Diagram / Code switch.
+- **Dialects.** The base is CommonMark + GFM. Extensions turn on automatically from the constructs found; the dialect can also be chosen by hand:
+  - GitHub (alerts, footnotes, task lists, `<details>`);
   - GitLab;
-  - YouTrack (ID задач, размеры картинок, stacktrace);
-  - Obsidian (вики-ссылки, встраивания, `==выделение==`, колауты);
+  - YouTrack (issue IDs, image sizes, stack traces);
+  - Obsidian (wiki links, embeds, `==highlight==`, callouts);
   - Azure DevOps;
-  - Docusaurus и VitePress;
+  - Docusaurus and VitePress;
   - MkDocs Material;
   - Pandoc;
-  - спойлеры.
-  - Неизвестные конструкции (шорткоды, MDX) показываются как текст, без ошибок.
-- **Исходный текст** подсвечивается как разметка, код внутри ``` — по своему языку.
+  - spoilers.
+  - Unknown constructs (shortcodes, MDX) are shown as text, without errors.
+- **The source** is highlighted as markup; code inside ``` by its own language.
 
 ## 6. Lectern for JSON
 
-- **Вид.** По умолчанию дерево, вторым видом текст со сворачиванием. Состояние раскрытия и выделение общие для обоих видов. В меню есть пункт «Текст как в файле».
-- **Значения и порядок:**
-  - порядок ключей сохраняется как в файле, сортировка по алфавиту — только для показа;
-  - числа хранятся как текст из файла, целые больше 2⁵³ не округляются.
-- **Дерево:**
-  - цвет значения по типу;
-  - у свёрнутых узлов превью и счётчик с русскими склонениями;
-  - клавиатура как в Finder;
-  - мультивыделение как в Finder: ⌘-клик, ⇧-клик, ⌘A.
-- **Таблица** для массивов однотипных объектов, ячейки кликабельны.
-- **Пути:** JSONPath (по умолчанию), JavaScript, jq, JSON Pointer, с правильным экранированием для каждого.
-- **Форматы:** Авто, JSON (RFC 8259), JSONC, JSON Lines. Выбор запоминается для файла.
-- **Инспектор** показывает сведения по типу значения: дата, цвет, ссылка, локальная картинка или видео (пробел — крупный просмотр), JSON внутри строки, число (как в файле и как double), контейнер. Само значение отдельно не показывается. У заголовка кнопка копирования: для контейнера JSON с отступами, с ⌥ — в одну строку.
+- **View.** A tree by default, text with folding as the second view. Expansion state and selection are shared between the views. The menu has a Text As in File item.
+- **Values and order:**
+  - key order is kept as in the file; alphabetical sorting is for display only;
+  - numbers are stored as the text from the file, integers above 2⁵³ are not rounded.
+- **Tree:**
+  - value colour by type;
+  - collapsed nodes show a preview and a count with proper plural forms;
+  - keyboard as in Finder;
+  - multiple selection as in Finder: ⌘-click, ⇧-click, ⌘A.
+- **A table** for arrays of similar objects; cells are clickable.
+- **Paths:** JSONPath (default), JavaScript, jq, JSON Pointer, each with correct escaping.
+- **Formats:** Auto, JSON (RFC 8259), JSONC, JSON Lines. The choice is remembered per file.
+- **The inspector** shows details by value type: date, colour, link, local image or video (space for a large preview), JSON inside a string, number (as in the file and as a double), container. The value itself is not repeated. The header has a copy button: indented JSON for a container, one line with ⌥.
 
 ## 7. Lectern for XML
 
-- **Дерево.** Атрибуты — первые строки внутри элемента (`@id "bk-101"`), их можно выделить, скопировать и взять к ним путь. Объявления `xmlns` приглушены. Элемент только с текстом занимает одну строку: `title  Мастер и Маргарита`. У свёрнутого элемента видны атрибуты и имена детей.
-- **Узлы.** Комментарии, CDATA, `#text` в смешанном содержимом и инструкции `<?…?>` показываются отдельными строками. Комментарии можно скрыть (Вид → Комментарии).
-- **Пространства имён.** Префикс приглушён, URI показан в инспекторе. Необъявленный префикс — ошибка.
-- **Таблица** для повторяющихся элементов (item, book). Колонки — `@атрибуты` и дочерние элементы, остальные дети родителя остаются строками дерева.
-- **Пути:** XPath (индекс только у повторов), XPath с индексами, CSS-селектор.
-- **Property List.** Корень `<plist>` распознаётся автоматически и показывается словарями и массивами с типами. Пути в формате PlistBuddy (`:a:0:b`), через точку или Swift. Есть пункт «Весь plist как JSON». Внизу окна можно переключиться на обычный XML.
-- **Ошибки разбора, все сразу:**
-  - значение атрибута без кавычек или без значения;
-  - повтор атрибута;
-  - `&` без сущности, неизвестная сущность;
-  - `<` в тексте;
-  - незакрытый тег;
-  - закрывающий тег не совпадает (в том числе по регистру);
-  - лишний закрывающий тег;
-  - второй корневой элемент;
-  - текст вне корня;
-  - незакрытые комментарий или CDATA, `--` внутри комментария;
-  - `<?xml?>` не в начале файла;
-  - необъявленный префикс.
-- **Формат и кодировка** в плашке внизу: «XML 1.0 · UTF-8 (авто)».
-- **Не входит в версию 1:** проверка по XSD/DTD и показ SVG картинкой.
+- **Tree.** Attributes are the first rows inside an element (`@id "bk-101"`); they can be selected and copied, and have paths. `xmlns` declarations are dimmed. An element with only text takes one row: `title  The Master and Margarita`. A collapsed element shows its attributes and the names of its children.
+- **Nodes.** Comments, CDATA, `#text` in mixed content and `<?…?>` instructions are separate rows. Comments can be hidden (View → Comments).
+- **Namespaces.** The prefix is dimmed, the URI is shown in the inspector. An undeclared prefix is an error.
+- **A table** for repeated elements (item, book). Columns are `@attributes` and child elements; the parent's other children stay tree rows.
+- **Paths:** XPath (index only on repeats), XPath with indexes, CSS selector.
+- **Property List.** A `<plist>` root is detected automatically and shown as dictionaries and arrays with types. Paths in PlistBuddy format (`:a:0:b`), dotted, or Swift. There is a Copy Whole plist as JSON item. At the bottom of the window you can switch to plain XML.
+- **Parse errors, all at once:**
+  - attribute value without quotes or without a value;
+  - duplicate attribute;
+  - `&` without an entity, unknown entity;
+  - `<` in text;
+  - unclosed tag;
+  - closing tag does not match (including case);
+  - extra closing tag;
+  - second root element;
+  - text outside the root;
+  - unclosed comment or CDATA, `--` inside a comment;
+  - `<?xml?>` not at the start of the file;
+  - undeclared prefix.
+- **Format and encoding** in the bottom overlay: "XML 1.0 · UTF-8 (auto)".
+- **Not in version 1:** validation against XSD/DTD and showing SVG as an image.
 
-## 8. Лицензия и участие
+## 8. Licence and contributing
 
-- **Лицензия: PolyForm Noncommercial 1.0.0.** Читать, форкать, дорабатывать и распространять можно в некоммерческих целях. Коммерческое использование запрещено без отдельного разрешения автора. Проект **source-available**, а не open source по определению OSI. В README это написано прямо.
-- **Файл `LICENSE`** кладётся в корень репозитория вручную: GitHub не предлагает эту лицензию в списке. Это официальный текст с polyformproject.org. Строка `Required Notice: Copyright (c) 2026 <правообладатель>` добавляется в `LICENSE` или `NOTICE`.
-- **CLA.** Чужие PR принимаются только после подписания простого соглашения через CLA Assistant (GitHub-приложение, текст в Gist). Участник оставляет за собой авторство и даёт автору право распространять свой вклад на любых условиях, в том числе коммерческих и под другой лицензией. Тогда чужой код не мешает автору менять лицензию или продавать приложение.
-- **Репозиторий** создан с объектами SHA-1 (формат Git по умолчанию, совместим со всеми хостингами и инструментами).
+- **Licence: PolyForm Noncommercial 1.0.0.** Reading, forking, modifying and distributing are allowed for noncommercial purposes. Commercial use needs separate permission from the author. The project is **source-available**, not open source by the OSI definition. The README says so plainly.
+- **The `LICENSE` file** is added to the repository root by hand: GitHub does not offer this licence in its list. It is the official text from polyformproject.org. The line `Required Notice: Copyright (c) 2026 <copyright holder>` goes into `LICENSE` or `NOTICE`.
+- **CLA.** Outside pull requests are accepted only after signing a simple agreement through CLA Assistant (a GitHub app, text in a Gist). Contributors keep authorship and give the author the right to distribute their contribution on any terms, including commercial ones and under another licence. That way outside code does not stop the author from changing the licence or selling the app.
+- **The repository** uses SHA-1 objects (Git's default format, compatible with every host and tool).
 
-## 9. Поддержка автора (отложено)
+## 9. Supporting the author (postponed)
 
-Обсуждалось и отложено до выхода первой версии:
-- в настройках необязательная кнопка «Поддержать» без ограничения функций;
-- способы: Boosty (для России), GitHub Sponsors, при продаже в App Store — In-App Purchase в виде «чаевых»;
-- «лицензия сторонника» — подписанный офлайн-ключ Ed25519, который активируется ссылкой `lectern://activate`, без сервера и аккаунта.
+Discussed and postponed until after the first release:
+- an optional Support button in Settings, with no feature limits;
+- channels: Boosty (for Russia), GitHub Sponsors, and, if sold on the App Store, an In-App Purchase "tip";
+- a "supporter licence": a signed offline Ed25519 key activated by a `lectern://activate` link, with no server and no account.
 
-Ограничения: Stripe и PayPal не выплачивают на российские счета, приём зарубежных карт на Boosty не проверен.
+Constraints: Stripe and PayPal do not pay out to Russian accounts; accepting foreign cards on Boosty has not been checked.
 
-## 10. Открытые вопросы
+## 10. Open questions
 
-- Насколько полноценным делать редактор: живое превью Markdown, продолжение списков.
-- Прототип ⇧ в Quick Look-расширении.
-- JSON5, сравнение двух файлов, фильтр в духе jq, JSON Schema.
-- Для XML: XSD/DTD, просмотр SVG, потоковый разбор файлов больше 1 ГБ.
-- Финальная проверка, свободно ли название Lectern в App Store и Homebrew.
+- How complete the editor should be: live Markdown preview, list continuation.
+- A ⇧ prototype in the Quick Look extension.
+- JSON5, comparing two files, a jq-style filter, JSON Schema.
+- For XML: XSD/DTD, SVG preview, streaming parsing of files over 1 GB.
+- A final check that the name Lectern is free on the App Store and in Homebrew.

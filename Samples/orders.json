@@ -14,54 +14,54 @@
       "createdAt": "2026-12-08T09:12:44Z",
       "customer": {
         "id": 5521,
-        "name": "Анна Ковалёва",
+        "name": "Anna Kovaleva",
         "email": "anna.k@example.com",
         "vip": true
       },
       "items": [
-        { "sku": "LCT-MUG-01", "title": "Кружка «Пюпитр»", "qty": 2, "price": 890, "image": "images/mug.png" },
-        { "sku": "LCT-NB-A5", "title": "Блокнот A5 в точку", "qty": 1, "price": 1290.5, "image": "images/notebook.png" }
+        { "sku": "LCT-MUG-01", "title": "“Lectern” mug", "qty": 2, "price": 890, "image": "images/mug.png" },
+        { "sku": "LCT-NB-A5", "title": "A5 dot-grid notebook", "qty": 1, "price": 1290.5, "image": "images/notebook.png" }
       ],
       "total": 3070.5,
       "currency": "RUB",
       "trackingId": 9007199254740993,
-      "metadata": "{\"giftWrap\":true,\"card\":\"С днём рождения!\",\"deliverAfter\":\"18:00\"}",
+      "metadata": "{\"giftWrap\":true,\"card\":\"Happy birthday!\",\"deliverAfter\":\"18:00\"}",
       "notes": null
     },
     {
       "id": "ord_1043",
       "status": "processing",
       "createdAt": "2026-12-08T18:40:02+03:00",
-      "customer": { "id": 6102, "name": "Илья Смирнов", "email": "ilya@example.com", "vip": false },
+      "customer": { "id": 6102, "name": "Ilya Smirnov", "email": "ilya@example.com", "vip": false },
       "items": [
-        { "sku": "LCT-PEN-BK", "title": "Ручка гелевая, чёрная", "qty": 5, "price": 120, "image": "images/pens.png" }
+        { "sku": "LCT-PEN-BK", "title": "Gel pen, black", "qty": 5, "price": 120, "image": "images/pens.png" }
       ],
       "discount": { "code": "WINTER10", "percent": 10 },
       "total": 540,
       "currency": "RUB",
       "trackingId": null,
-      "notes": "Позвонить за час до доставки"
+      "notes": "Call an hour before delivery"
     },
     {
       "id": "ord_1044",
       "status": "cancelled",
       "createdAt": "2026-12-09T07:05:19Z",
-      "customer": { "id": 5521, "name": "Анна Ковалёва", "email": "anna.k@example.com", "vip": true },
+      "customer": { "id": 5521, "name": "Anna Kovaleva", "email": "anna.k@example.com", "vip": true },
       "items": [],
       "total": 0,
       "currency": "RUB",
       "trackingId": null,
-      "cancelReason": "Покупатель передумал",
+      "cancelReason": "Customer changed their mind",
       "notes": null
     },
     {
       "id": "ord_1045",
       "status": "paid",
       "createdAt": "2026-12-09T10:58:31Z",
-      "customer": { "id": 7310, "name": "Мария Лебедева", "email": "m.lebedeva@example.com", "vip": false },
+      "customer": { "id": 7310, "name": "Maria Lebedeva", "email": "m.lebedeva@example.com", "vip": false },
       "items": [
-        { "sku": "LCT-MUG-01", "title": "Кружка «Пюпитр»", "qty": 1, "price": 890, "image": "images/mug.png" },
-        { "sku": "LCT-STK-12", "title": "Набор стикеров, 12 шт.", "qty": 3, "price": 350, "image": "images/stickers.png" }
+        { "sku": "LCT-MUG-01", "title": "“Lectern” mug", "qty": 1, "price": 890, "image": "images/mug.png" },
+        { "sku": "LCT-STK-12", "title": "Sticker set, 12 pcs", "qty": 3, "price": 350, "image": "images/stickers.png" }
       ],
       "total": 1940,
       "currency": "RUB",

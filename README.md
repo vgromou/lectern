@@ -1,15 +1,15 @@
 # Lectern
 
-Семейство лёгких читалок для macOS: Lectern for Markdown, Lectern for JSON и Lectern for XML (включая Property List). Файл открывается в режиме чтения, исходный текст можно править. Приложения нативные, по умолчанию не ходят в сеть, используют Liquid Glass.
+A family of lightweight macOS readers: Lectern for Markdown, Lectern for JSON and Lectern for XML (including Property Lists). A file opens for reading, and its source text can be edited. The apps are native, do not touch the network by default, and use Liquid Glass.
 
-Проект в разработке. Решения и требования собраны в [спецификации](docs/SPEC.md).
+The project is in development. Decisions and requirements are collected in the [specification](docs/SPEC.md).
 
-## Лицензия
+## Licence
 
-[PolyForm Noncommercial 1.0.0](LICENSE). Код можно читать, форкать, дорабатывать и распространять в некоммерческих целях. Коммерческое использование без отдельного разрешения автора запрещено.
+[PolyForm Noncommercial 1.0.0](LICENSE). You may read, fork, modify and distribute the code for noncommercial purposes. Commercial use requires separate permission from the author.
 
-Это **source-available**, а не open source по определению OSI.
+This is **source-available**, not open source by the OSI definition.
 
-## Участие
+## Contributing
 
-Pull request принимается после подписания CLA через CLA Assistant: автор вклада остаётся автором и разрешает распространять свой вклад на любых условиях.
+Pull requests are accepted after signing the CLA through CLA Assistant: contributors stay the authors of their work and allow it to be distributed on any terms.

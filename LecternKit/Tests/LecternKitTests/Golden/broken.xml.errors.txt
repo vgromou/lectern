@@ -1,7 +1,7 @@
 3:33 4 unquotedAttributeValue
-4:20 1 ampersandWithoutEntity
+4:19 1 ampersandWithoutEntity
 6:5 4 unclosedTag
 10:32 4 duplicateAttribute
 10:51 7 closingTagCaseMismatch
-12:17 1 lessThanInText
+12:21 1 lessThanInText
 14:1 6 secondRoot

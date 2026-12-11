@@ -1,27 +1,27 @@
 ---
-автор: Команда платформы
-обновлено: 1 декабря 2026
-теги: git, процессы
+author: Platform team
+updated: 1 December 2026
+tags: git, process
 ---
 
-# Гайд по Git для команды
+# Git Guide for the Team
 
-Короткие правила, которых мы держимся, чтобы история репозитория оставалась читаемой, а релизы — предсказуемыми. Обсуждение правил идёт в задаче MD-142, новичкам сначала стоит прочитать [[Онбординг]].
+Short rules we follow so the repository history stays readable and releases stay predictable. The rules are discussed in issue MD-142; newcomers should read [[Onboarding]] first.
 
 > [!NOTE]
-> Файл открыт только для чтения. Правки вносятся через пулреквест в репозиторий `docs`.
+> This file is read-only. Changes go through a pull request to the `docs` repository.
 
-## Ветки
+## Branches
 
-Основная ветка — `main`. Она **всегда** собирается и проходит тесты, напрямую в неё никто не пишет.
+The main branch is `main`. It **always** builds and passes the tests, and nobody pushes to it directly.
 
 ```mermaid
 gitGraph
   commit id: "init"
   branch feature
   checkout feature
-  commit id: "поиск"
-  commit id: "тесты"
+  commit id: "search"
+  commit id: "tests"
   checkout main
   merge feature
   branch release
@@ -30,37 +30,37 @@ gitGraph
   merge release
 ```
 
-### Именование веток
+### Branch names
 
-| Префикс | Назначение | Пример |
+| Prefix | Purpose | Example |
 | --- | --- | --- |
-| `feature/` | Новая функциональность | `feature/search-panel` |
-| `fix/` | Исправление ошибки | `fix/MD-142` |
-| `chore/` | Зависимости, сборка, конфиги | `chore/bump-swift` |
+| `feature/` | New functionality | `feature/search-panel` |
+| `fix/` | Bug fix | `fix/MD-142` |
+| `chore/` | Dependencies, build, configs | `chore/bump-swift` |
 
-### Защищённые ветки
+### Protected branches
 
-Ветки `main` и `release/*` защищены: слияние только через пулреквест с одобрением ревьюера и зелёной сборкой.
+The `main` and `release/*` branches are protected: merging only through a pull request with a reviewer's approval and a green build.
 
 > [!WARNING]
-> Никогда не делайте `git push --force` в защищённые ветки: это ~~переписывает~~ уничтожает чужую работу.
+> Never run `git push --force` on protected branches: it ~~rewrites~~ destroys other people's work.
 
-## Коммиты
+## Commits
 
-Один коммит — одно логическое изменение. Лучше три маленьких коммита, чем один на всю задачу.
+One commit, one logical change. Three small commits are better than one for the whole task.
 
-### Формат сообщения
+### Message format
 
-Первая строка до 72 символов, в повелительном наклонении. Тело объясняет, ==зачем== нужно изменение, а не что поменялось в коде.
+The first line is up to 72 characters, in the imperative mood. The body explains ==why== the change is needed, not what changed in the code.
 
 ```text
-feat(reader): добавить поиск по документу
+feat(reader): add search in the document
 
-Поиск подсвечивает совпадения и переходит
-к следующему по Enter. Closes MD-142.
+Search highlights matches and moves
+to the next one on Enter. Closes MD-142.
 ```
 
-Формат проверяет хук `commit-msg`. Язык блока ниже в разметке не указан, читалка определила его сама:
+The `commit-msg` hook checks the format. The block below has no language in the markup; the reader detected it on its own:
 
 ```
 import re, sys
@@ -71,7 +71,7 @@ def main(path: str) -> int:
     with open(path, encoding="utf-8") as f:
         title = f.readline().strip()
     if not PATTERN.match(title):
-        print("Неверный формат коммита:", title)
+        print("Invalid commit format:", title)
         return 1
     return 0
 
@@ -79,45 +79,45 @@ if __name__ == "__main__":
     sys.exit(main(sys.argv[1]))
 ```
 
-## Код-ревью
+## Code review
 
-Ревьюер отвечает в течение рабочего дня. Автор не сливает ветку, пока не закрыты все обсуждения.
+The reviewer answers within a working day. The author does not merge the branch until every discussion is resolved.
 
 ```
 @startuml
-actor Автор
+actor Author
 participant "CI" as CI
-participant "Ревьюер" as R
-Автор -> CI : push в feature/*
-CI --> Автор : сборка зелёная
-Автор -> R : пулреквест
-R --> Автор : замечания
-Автор -> R : правки
-R -> CI : одобрение и merge
+participant "Reviewer" as R
+Author -> CI : push to feature/*
+CI --> Author : build is green
+Author -> R : pull request
+R --> Author : comments
+Author -> R : fixes
+R -> CI : approval and merge
 @enduml
 ```
 
-> Ревью — это разговор о коде, а не оценка автора.
+> A review is a conversation about the code, not a judgement of the author.
 
-Перед тем как звать ревьюера:
+Before asking for a review:
 
-- [x] Сборка зелёная
+- [x] The build is green
 
-- [x] В описании есть ссылка на задачу
+- [x] The description links to the issue
 
-- [ ] Обновлена документация
+- [ ] The documentation is updated
 
 <details>
-<summary>Что делать, если ревьюер молчит больше суток</summary>
+<summary>What to do if the reviewer has been silent for more than a day</summary>
 
-Напишите в канал команды и переназначьте ревью на дежурного. Дежурный указан в закреплённом сообщении.
+Write in the team channel and reassign the review to the person on duty. The person on duty is named in the pinned message.
 </details>
 
-Доступ к тестовому стенду: логин `review`, пароль — ||спросите у дежурного||.
+Access to the test server: login `review`, password ||ask the person on duty||.
 
-## Сборка и CI
+## Build and CI
 
-Каждый пулреквест прогоняет тесты на macOS:
+Every pull request runs the tests on macOS:
 
 ```yaml
 name: CI
@@ -132,33 +132,33 @@ jobs:
       - run: swift test --parallel
 ```
 
-Целевое время цикла — ==не больше суток== от первого коммита до слияния:
+The target cycle time is ==no more than a day== from the first commit to the merge:
 
 ```latex
 T_{\text{cycle}} = \sum_{i=1}^{n} \left( t^{\text{review}}_i + t^{\text{CI}}_i \right) \le 24\,\text{h}
 ```
 
-## Релизы
+## Releases
 
-Релизная ветка `release/x.y` создаётся от `main` в понедельник. В неё попадают только исправления, которые затем вливаются обратно в `main`[^1].
+The release branch `release/x.y` is cut from `main` on Monday. It only takes fixes, which are then merged back into `main`[^1].
 
 ```
 flowchart LR
-  A[main] -->|понедельник| B[release/x.y]
-  B --> C{Тесты прошли?}
-  C -->|да| D[Тег vX.Y.Z]
-  C -->|нет| E[fix в release]
+  A[main] -->|Monday| B[release/x.y]
+  B --> C{Tests passed?}
+  C -->|yes| D[Tag vX.Y.Z]
+  C -->|no| E[fix in release]
   E --> B
-  D --> F[merge в main]
+  D --> F[merge into main]
 ```
 
-### Теги версий
+### Version tags
 
-Каждый релиз помечается тегом по правилам семантического версионирования.
+Every release is tagged following semantic versioning.
 
 ```bash
-git tag -a v2.4.0 -m "Релиз 2.4.0"
+git tag -a v2.4.0 -m "Release 2.4.0"
 git push origin v2.4.0
 ```
 
-[^1]: Так исправление не потеряется в следующем релизе. Подробнее — [semver.org](https://semver.org).
+[^1]: This way a fix is not lost in the next release. More at [semver.org](https://semver.org).
