@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XCODE" ]; then sudo xcode-select -s "$XCODE/Contents/Developer"; fi
+          xcodebuild -version
+      - name: LecternKit tests
+        run: swift test --package-path LecternKit
+      - name: Build and test all
+        run: |
+          xcodebuild -scheme LecternAll -destination 'platform=macOS' \
+            -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO build test
