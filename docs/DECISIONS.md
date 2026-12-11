@@ -54,3 +54,16 @@ One line per non-obvious decision. Order of authority: SPEC, then mockup, then t
 - The XML Text view prints pretty XML with folds shared with the tree, line numbers of the fully expanded text and a grey "N nodes" note on folded lines; in Property List mode it shows the file as written, since a pretty-printed plist would read the same.
 - In Property List mode a path typed with slashes (`/a/0/b`) is accepted as well as PlistBuddy colons (`:a:0:b`).
 - XML comments are on by default and the View ▸ Comments choice is remembered app-wide, not per file.
+- The Markdown renderer is a bundled markdown-it page served from a `lectern:` URL scheme into a `WebPage` with a strict CSP; the page has no network access, and remote images or the PlantUML server go through Swift only after a click or the Settings toggle.
+- The web bundle (renderer, highlight.js, Mermaid, KaTeX) is built by `scripts/build-web.sh` from the pinned `web/package-lock.json` and committed, so Xcode and CI builds need no Node.
+- Mermaid is pinned to 11.17.2 because 12.x bundles elkjs (EPL-2.0 or GPL-3.0), which is not a permissive licence.
+- Wiki links, issue IDs, spoilers, `$…$` math, MkDocs `!!!`/`???` admonitions, Azure `::: mermaid`, `$$` blocks and `[[_TOC_]]` are small own rules instead of extra plugins, so every dialect's exact syntax is covered by one tested file.
+- The Markdown source view highlights code inside fences with the same highlight.js build, run in JavaScriptCore and cached per block.
+- Heading ids in the rendered page come from the Swift outline, so the contents, search counts and the Rendered/Source position share one set of ids.
+- A language picked by hand is remembered per file under a hash of the block's code plus its occurrence number, so edits elsewhere don't move it.
+- The Markdown toolbar is View, Edit, a zoom capsule (− | 1:1 | +), Copy ▾ and search, with no inspector, as in the mockup.
+- The floating contents is a native overlay: a rail of dashes that opens into a glass panel on hover (at most a third of the window high), hidden while the Contents sidebar is shown.
+- A short ⇧ tap is detected with a local `flagsChanged` monitor on the window: ⇧ alone, released within 0.4 s, no key or click in between, no text field focused.
+- PlantUML uses a local `plantuml` (Smetana layout, no Graphviz) first; otherwise the source shows with "Render on Server…", which asks once and can remember the answer, or the Settings toggle.
+- Dialect Auto renders every construct; a chosen dialect turns off the constructs it lacks, which then show as plain text and are counted next to the dialect capsule.
+- Rendered text is 16 px at the default text size and follows the shared zoom (⌘+/⌘−), so Rendered and Source zoom together.

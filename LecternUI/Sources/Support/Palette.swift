@@ -29,6 +29,13 @@ public enum Palette {
         case .punctuation, .url, .codeFence: nsColor("SyntaxPunctuation")
         case .link, .quote: .controlAccentColor
         case .math: nsColor("SyntaxNumber")
+        case .codeKeyword: nsColor("SyntaxLiteral")
+        case .codeTitle: nsColor("SyntaxKey")
+        case .codeType: nsColor("SyntaxCodeType")
+        case .codeBuiltIn: nsColor("SyntaxCodeBuiltIn")
+        case .codeAttribute: nsColor("SyntaxCodeAttribute")
+        case .codeVariable: nsColor("SyntaxCodeVariable")
+        case .codeMeta: nsColor("SyntaxCodeMeta")
         case .invalid: nsColor("ErrorText")
         case .heading, .strong, .emphasis, .plain: nil
         }

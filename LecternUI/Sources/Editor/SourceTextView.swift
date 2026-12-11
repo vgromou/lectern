@@ -23,12 +23,15 @@ public struct SourceTextView: NSViewRepresentable {
     public var onEscape: (() -> Void)?
     public var onToggleFold: ((Int, Bool) -> Void)?
     public var onClickLine: ((Int, NSEvent.ModifierFlags) -> Void)?
+    /// 0-based line at the top of the viewport, reported as the reader scrolls.
+    public var onTopLine: ((Int) -> Void)?
 
     public init(text: String, isEditable: Bool = false, wraps: Bool = false, fontSize: CGFloat = 13,
                 syntax: SyntaxDecorations = .init(), search: SearchDecorations = .init(), reveal: RevealRequest? = nil,
                 lineNumbers: [Int]? = nil, folds: [Int: Bool] = [:], selectedLines: IndexSet = [],
                 onTextChange: ((String) -> Void)? = nil, onEscape: (() -> Void)? = nil,
-                onToggleFold: ((Int, Bool) -> Void)? = nil, onClickLine: ((Int, NSEvent.ModifierFlags) -> Void)? = nil) {
+                onToggleFold: ((Int, Bool) -> Void)? = nil, onClickLine: ((Int, NSEvent.ModifierFlags) -> Void)? = nil,
+                onTopLine: ((Int) -> Void)? = nil) {
         self.text = text
         self.isEditable = isEditable
         self.wraps = wraps
@@ -43,6 +46,7 @@ public struct SourceTextView: NSViewRepresentable {
         self.onEscape = onEscape
         self.onToggleFold = onToggleFold
         self.onClickLine = onClickLine
+        self.onTopLine = onTopLine
     }
 
     public func makeCoordinator() -> Coordinator { Coordinator() }
@@ -187,6 +191,7 @@ public struct SourceTextView: NSViewRepresentable {
         var syntaxVersion = -1
         var lastSearch: SearchDecorations?
         var lastReveal: RevealRequest?
+        var lastTopLine = -1
         var isEditingFromView = false
         /// Chunks of the text (by UTF-16 offset / chunkSize) that already have colours.
         private var appliedChunks = Set<Int>()
@@ -220,6 +225,13 @@ public struct SourceTextView: NSViewRepresentable {
             guard let top = tlm.textLayoutFragment(for: CGPoint(x: 0, y: visible.minY)) ?? tlm.textLayoutFragment(for: tlm.documentRange.location) else { return }
             let bottom = tlm.textLayoutFragment(for: CGPoint(x: 0, y: visible.maxY))
             let startOffset = tcm.offset(from: tlm.documentRange.location, to: top.rangeInElement.location)
+            if let report = parent?.onTopLine, let lines {
+                let line = lines.line(at: startOffset)
+                if line != lastTopLine {
+                    lastTopLine = line
+                    DispatchQueue.main.async { report(line) }
+                }
+            }
             let endOffset = bottom.map { tcm.offset(from: tlm.documentRange.location, to: $0.rangeInElement.endLocation) } ?? (lines?.length ?? 0)
             let first = max(0, startOffset / chunkSize - 1)
             let last = endOffset / chunkSize + 1
@@ -278,7 +290,14 @@ public struct SourceTextView: NSViewRepresentable {
             if let tr = textRange(range) {
                 tv.textLayoutManager?.ensureLayout(for: tr)
             }
-            tv.scrollRangeToVisible(range)
+            if r.atTop, let rect = rects(for: NSRange(location: range.location, length: 0)).first ?? rects(for: range).first,
+               let clip = tv.enclosingScrollView?.contentView {
+                let y = max(0, rect.minY - tv.textContainerInset.height - clip.contentInsets.top)
+                clip.scroll(to: NSPoint(x: clip.bounds.minX, y: y - 0))
+                tv.enclosingScrollView?.reflectScrolledClipView(clip)
+            } else {
+                tv.scrollRangeToVisible(range)
+            }
             if r.select {
                 tv.setSelectedRange(range)
                 tv.window?.makeFirstResponder(tv)

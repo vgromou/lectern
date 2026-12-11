@@ -42,7 +42,10 @@ targets:
       - path: LecternUI/Sources
       - path: LecternUI/Resources
         buildPhase: resources
-        excludes: ["Localizable.xcstrings"]
+        excludes: ["Localizable.xcstrings", "Web", "Web/**"]
+      - path: LecternUI/Resources/Web
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: LecternKit
         product: LecternKit

@@ -36,6 +36,8 @@ public final class ShellState {
     public var fontSize: CGFloat = Preferences.defaultFontSize
     public var toast: Toast?
     public var folderFiles: [FolderFile] = []
+    /// Opens another document in Lectern (links to Markdown files).
+    @ObservationIgnored public var openDocument: ((URL) -> Void)?
 
     /// Index of the error shown in the error capsule.
     public var issueIndex = 0
@@ -87,8 +89,8 @@ public final class ShellState {
         UserDefaults.standard.set(Double(fontSize), forKey: Preferences.editorFontSizeKey)
     }
 
-    public func requestReveal(utf16 location: Int, length: Int = 0, select: Bool = false) {
-        reveal = RevealRequest(location: location, length: length, select: select)
+    public func requestReveal(utf16 location: Int, length: Int = 0, select: Bool = false, atTop: Bool = false) {
+        reveal = RevealRequest(location: location, length: length, select: select, atTop: atTop)
     }
 }
 
@@ -97,6 +99,8 @@ public struct RevealRequest: Equatable {
     public var location: Int
     public var length: Int
     public var select: Bool
+    /// Scroll so the range starts at the top of the view (table of contents) instead of just into view.
+    public var atTop = false
     public var id = UUID()
 }
 

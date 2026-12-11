@@ -111,6 +111,11 @@ public struct ReaderCommands: Commands {
                 .keyboardShortcut("1")
             Toggle(String(localized: "Source"), isOn: binding(s.contentMode == .text) { run(.contentMode(.text)) })
                 .keyboardShortcut("2")
+            Divider()
+            Toggle(String(localized: "Floating Table of Contents"), isOn: binding(s.floatingTOC) { run(.toggleFloatingTOC) })
+                .keyboardShortcut("t", modifiers: [.command, .option])
+            Toggle(String(localized: "Narrow Column"), isOn: binding(!s.wideColumn) { run(.columnWidth(wide: false)) })
+            Toggle(String(localized: "Full Width"), isOn: binding(s.wideColumn) { run(.columnWidth(wide: true)) })
         case .json, .xml:
             Toggle(String(localized: "Tree"), isOn: binding(s.contentMode == .structured) { run(.contentMode(.structured)) })
                 .keyboardShortcut("1")

@@ -9,6 +9,8 @@ public enum SyntaxKind: UInt8, Sendable, Hashable {
     case tagName, attributeName, namespaceAttribute, attributeValue, entity, cdata, declaration, processingInstruction, doctype
     // Markdown
     case heading, emphasis, strong, inlineCode, codeFence, link, url, quote, listMarker, frontMatter, html, math
+    // Code inside Markdown fences (highlight.js scopes)
+    case codeKeyword, codeType, codeBuiltIn, codeTitle, codeAttribute, codeVariable, codeMeta
     case invalid
 }
 

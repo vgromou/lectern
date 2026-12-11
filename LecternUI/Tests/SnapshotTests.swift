@@ -78,6 +78,29 @@ import SwiftUI
         }) { XMLFormat(shell: $0) }
     }
 
+    @Test func markdownWindows() async throws {
+        for name in ["git-guide.md", "api-handbook.md"] {
+            FileMemory.set(nil, UISamples.url(name), "view")
+            FileMemory.set(nil, UISamples.url(name), "dialect")
+            let rep = try await render(name, family: .markdown) { MarkdownFormat(shell: $0) }
+            #expect(rep.pixelsWide > 0)
+        }
+        _ = try await render("git-guide.md", tag: "-source", family: .markdown, configure: { (f: MarkdownFormat) in
+            _ = f.perform(.contentMode(.text))
+        }) { MarkdownFormat(shell: $0) }
+        _ = try await render("git-guide.md", tag: "-results", family: .markdown, configure: { (f: MarkdownFormat) in
+            _ = f.perform(.contentMode(.text))
+            f.shell.sidebarMode = .results
+            f.shell.query = "review"
+            f.runSearch()
+        }) { MarkdownFormat(shell: $0) }
+        _ = try await render("git-guide.md", tag: "-commonmark", family: .markdown, configure: { (f: MarkdownFormat) in
+            f.setDialect(.commonMark)
+        }) { MarkdownFormat(shell: $0) }
+        FileMemory.set(nil, UISamples.url("git-guide.md"), "view")
+        FileMemory.set(nil, UISamples.url("git-guide.md"), "dialect")
+    }
+
     @Test func jsonDetails() async throws {
         let orders = UISamples.url("orders.json")
         FileMemory.set(nil, orders, "view")

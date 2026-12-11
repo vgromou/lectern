@@ -57,6 +57,7 @@ public struct ReaderWindow<F: ReaderFormat>: View {
             controller.write = write
             let open = openDocument
             controller.openURL = { url in Task { try? await open(at: url) } }
+            shell.openDocument = controller.openURL
             await controller.initialLoad()
         }
     }
@@ -163,6 +164,14 @@ public struct ReaderWindow<F: ReaderFormat>: View {
 
     // MARK: Toolbar
 
+    private var editButton: some View {
+        Button { controller.perform(.toggleEdit) } label: {
+            Label(shell.isEditing ? String(localized: "Finish Editing") : String(localized: "Edit Text"),
+                  systemImage: shell.isEditing ? "pencil.slash" : "pencil")
+        }
+        .help(shell.isEditing ? String(localized: "Finish Editing (Esc)") : String(localized: "Edit Source Text"))
+    }
+
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .navigation) {
             Menu {
@@ -176,6 +185,14 @@ public struct ReaderWindow<F: ReaderFormat>: View {
                     Text(String(localized: "Search Results")).tag(SidebarMode.results)
                 }
                 .pickerStyle(.inline)
+                if shell.family == .markdown {
+                    let st = controller.commandState
+                    Divider()
+                    Toggle(String(localized: "Floating Table of Contents"), isOn: Binding(get: { st.floatingTOC }, set: { _ in controller.perform(.toggleFloatingTOC) }))
+                    Divider()
+                    Toggle(String(localized: "Narrow Column"), isOn: Binding(get: { !st.wideColumn }, set: { _ in controller.perform(.columnWidth(wide: false)) }))
+                    Toggle(String(localized: "Full Width"), isOn: Binding(get: { st.wideColumn }, set: { _ in controller.perform(.columnWidth(wide: true)) }))
+                }
             } label: {
                 Label(String(localized: "Sidebar"), systemImage: "sidebar.left")
             } primaryAction: {
@@ -232,6 +249,22 @@ public struct ReaderWindow<F: ReaderFormat>: View {
             }
         }
 
+        if shell.family == .markdown {
+            ToolbarSpacer(.fixed)
+            ToolbarItem {
+                editButton
+            }
+            ToolbarSpacer(.fixed)
+            ToolbarItemGroup {
+                Button { controller.perform(.zoomOut) } label: { Label(String(localized: "Zoom Out"), systemImage: "minus.magnifyingglass") }
+                    .help(String(localized: "Zoom Out (⌘−)"))
+                Button { controller.perform(.zoomReset) } label: { Label(String(localized: "Actual Size"), systemImage: "1.magnifyingglass") }
+                    .help(String(localized: "Actual Size (⌘0)"))
+                Button { controller.perform(.zoomIn) } label: { Label(String(localized: "Zoom In"), systemImage: "plus.magnifyingglass") }
+                    .help(String(localized: "Zoom In (⌘+)"))
+            }
+        }
+
         ToolbarSpacer(.fixed)
 
         ToolbarItemGroup {
@@ -249,17 +282,15 @@ public struct ReaderWindow<F: ReaderFormat>: View {
             }
             .help(format.copyPrimaryTitle)
 
-            Button { controller.perform(.toggleEdit) } label: {
-                Label(shell.isEditing ? String(localized: "Finish Editing") : String(localized: "Edit Text"),
-                      systemImage: shell.isEditing ? "pencil.slash" : "pencil")
-            }
-            .help(shell.isEditing ? String(localized: "Finish Editing (Esc)") : String(localized: "Edit Source Text"))
+            if shell.family != .markdown {
+                editButton
 
-            Button { controller.perform(.toggleInspector) } label: {
-                Label(String(localized: "Inspector"), systemImage: "info.circle")
+                Button { controller.perform(.toggleInspector) } label: {
+                    Label(String(localized: "Inspector"), systemImage: "info.circle")
+                }
+                .disabled(!format.inspectorAvailable)
+                .help(String(localized: "Inspector (⌥⌘I)"))
             }
-            .disabled(!format.inspectorAvailable)
-            .help(String(localized: "Inspector (⌥⌘I)"))
         }
 
         if shell.hasQuery {

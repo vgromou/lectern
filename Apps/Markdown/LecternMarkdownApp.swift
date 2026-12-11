@@ -6,7 +6,7 @@ struct LecternMarkdownApp: App {
     var body: some Scene {
         DocumentGroup(newDocument: MarkdownFileDocument()) { file in
             ReaderWindow(data: file.document.data, fileURL: file.fileURL, family: .markdown, write: { file.document.data = $0 }) { shell in
-                SourceFormat(shell: shell)
+                MarkdownFormat(shell: shell)
             }
         }
         .commands { ReaderCommands(family: .markdown) }

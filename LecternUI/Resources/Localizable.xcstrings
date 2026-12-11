@@ -228,6 +228,7 @@
         }
       }
     },
+    "%lld min read" : {},
     "%lld nodes" : {
       "localizations" : {
         "en" : {
@@ -394,6 +395,29 @@
         }
       }
     },
+    "%lld words" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld word"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld words"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "==highlight==" : {},
     "A name is required after “<?”" : {
       "comment" : "Parse error"
     },
@@ -403,10 +427,15 @@
     },
     "Above 2⁵³: a plain JSON.parse would round this number." : {},
     "Actual Size" : {},
+    "Actual Size (⌘0)" : {},
     "Added a comma after %@" : {},
     "Added the closing “%@”" : {},
     "All" : {},
+    "All constructs in the document are recognized." : {},
+    "Always send diagrams to the server" : {},
     "Array" : {},
+    "As Plain Text" : {},
+    "As Rich Text" : {},
     "As double" : {},
     "As in file" : {},
     "As written in the file, each date in its own time zone" : {},
@@ -443,8 +472,10 @@
         }
       }
     },
+    "Auto: found constructs from %@, all rendered. Code, Mermaid, PlantUML and formulas are recognized in any dialect." : {},
     "Auto: no <?xml?> declaration, read as UTF-8." : {},
     "Auto: one JSON value per line, so it opened as JSON Lines." : {},
+    "Auto: only standard Markdown found. Code, Mermaid, PlantUML and formulas are recognized in any dialect." : {},
     "Auto: strict JSON, RFC 8259." : {},
     "Auto: the file has comments or trailing commas, so it opened as JSONC." : {},
     "Auto: the root is <plist>, so it shows as dictionaries and arrays." : {},
@@ -456,6 +487,9 @@
       "comment" : "Parse error"
     },
     "CSS Selector" : {},
+    "Cancel" : {},
+    "Caution" : {},
+    "Change Language" : {},
     "Child elements" : {},
     "Click to copy" : {},
     "Click to switch between local and original time" : {},
@@ -470,19 +504,26 @@
         }
       }
     },
+    "Code" : {},
+    "Code copied" : {},
     "Collapse All" : {},
     "Comments" : {},
     "Comments aren’t allowed in JSON" : {
       "comment" : "Parse error"
     },
+    "Constructs this dialect doesn’t understand and shows as plain text" : {},
     "Contents" : {},
     "Copied" : {},
+    "Copied as Markdown" : {},
     "Copied as in file" : {},
+    "Copied as plain text" : {},
+    "Copied as rich text" : {},
     "Copied on one line" : {},
     "Copy" : {},
     "Copy %lld Nodes" : {},
     "Copy As in File" : {},
     "Copy As in File, with Comments" : {},
+    "Copy Code" : {},
     "Copy JSON" : {},
     "Copy Path" : {},
     "Copy Paths" : {},
@@ -498,17 +539,25 @@
     "Copy as JSON" : {},
     "Copy as JSON (⌥ — on one line)" : {},
     "Copy as Markdown" : {},
+    "Copy as Markdown (⇧⌘C)" : {},
     "Copy as Plain Text" : {},
     "Copy as Rich Text" : {},
     "Copy as XML" : {},
     "Copy on One Line" : {},
+    "Couldn’t load the image." : {},
+    "Couldn’t render the diagram; the source is in the Code tab." : {},
+    "Couldn’t run plantuml." : {},
     "DOCTYPE must come before the root element" : {
       "comment" : "Parse error"
     },
     "Declares" : {},
     "Depth" : {},
     "Depth inside" : {},
+    "Details" : {},
+    "Detect Automatically" : {},
+    "Diagram" : {},
     "Diagram source is sent to this server. A local plantuml is used first when installed." : {},
+    "Dialect: %@" : {},
     "Duplicate attribute “%@”" : {
       "comment" : "Parse error"
     },
@@ -549,6 +598,7 @@
     "Files in “%@”" : {},
     "Find Next" : {},
     "Find Previous" : {},
+    "Find a Language" : {},
     "Find…" : {},
     "Finish Editing" : {},
     "Finish Editing (Esc)" : {},
@@ -556,12 +606,17 @@
     "Fix unambiguous errors · %lld" : {},
     "Fixed: %lld changes" : {},
     "Flat Document" : {},
+    "Floating Table of Contents" : {},
     "Format chosen manually for this file." : {},
     "Format: %@" : {},
     "Format: %@ (auto)" : {},
+    "Formula" : {},
+    "Full Width" : {},
     "Go to Path…" : {},
     "Hide Inspector" : {},
     "Hide Sidebar" : {},
+    "Important" : {},
+    "In this dialect these aren’t recognized: %@. Code and diagrams are always recognized." : {},
     "Inside the “%@” table. Show that as a tree first." : {},
     "Inspector" : {},
     "Inspector (⌥⌘I)" : {},
@@ -571,6 +626,7 @@
     "Invalid escape sequence %@" : {
       "comment" : "Parse error"
     },
+    "Issue" : {},
     "Item %lld" : {},
     "Items" : {},
     "JSON copied" : {},
@@ -583,6 +639,8 @@
     "Key, value or $.path" : {},
     "Key, value or :path" : {},
     "Keys" : {},
+    "LaTeX (math)" : {},
+    "Language chosen by hand" : {},
     "Length" : {},
     "Line %lld" : {
       "comment" : "Toolbar error menu in the editor"
@@ -602,11 +660,14 @@
       "comment" : "Parse error"
     },
     "Line in file" : {},
+    "Load Image from %@" : {},
     "Load remote image previews" : {},
+    "Loading…" : {},
     "Local" : {},
     "Local %@" : {
       "comment" : "Date switch: local time zone"
     },
+    "Markdown source" : {},
     "Missing colon" : {
       "comment" : "Parse error"
     },
@@ -622,9 +683,11 @@
     "Name, value or /path" : {},
     "Names" : {},
     "Namespace" : {},
+    "Narrow Column" : {},
     "Next Error" : {},
     "Next Match (Return)" : {},
     "No Structure" : {},
+    "No headings" : {},
     "No matches" : {},
     "No nested dictionaries or arrays: every value is at the top level." : {},
     "No nested elements: everything is at the top level." : {},
@@ -634,6 +697,9 @@
       "comment" : "Parse error"
     },
     "No such path" : {},
+    "Not recognized: %lld" : {},
+    "Note" : {},
+    "Nothing found" : {},
     "Nothing selected" : {},
     "Number" : {},
     "Object" : {},
@@ -659,6 +725,8 @@
     "Path Format" : {},
     "Path Format for Copying" : {},
     "Path copied" : {},
+    "Plain Text" : {},
+    "PlantUML isn’t installed, so the source is shown." : {},
     "Prefix “%@” isn’t declared" : {
       "comment" : "Parse error"
     },
@@ -670,7 +738,10 @@
     "Removed the extra comma at the end" : {},
     "Removed the extra comma before “%@”" : {},
     "Render PlantUML on a server" : {},
+    "Render on Server…" : {},
     "Rendered" : {},
+    "Rendered document" : {},
+    "Rendering diagram…" : {},
     "Repeats" : {},
     "Return to go" : {},
     "Revert to Saved" : {},
@@ -682,10 +753,13 @@
     "Scope" : {},
     "Search" : {},
     "Search Results" : {},
+    "Search in the search field; matches appear here with context." : {},
     "Search with the field in the toolbar. Matches in names and values appear here with their paths." : {},
     "Second root element <%@>: XML allows only one" : {
       "comment" : "Parse error"
     },
+    "Send" : {},
+    "Send the diagram to the PlantUML server?" : {},
     "Server" : {},
     "Show Files in Sidebar" : {},
     "Show Inspector" : {},
@@ -698,9 +772,11 @@
     "Size" : {},
     "Sort Keys Alphabetically" : {},
     "Source" : {},
+    "Spoiler: click to show" : {},
     "String" : {},
     "Structure" : {},
     "Table" : {},
+    "Table of Contents" : {},
     "Tag <%@> is cut off: missing “>”" : {
       "comment" : "Parse error"
     },
@@ -716,6 +792,9 @@
     "The <?xml …?> declaration must be at the very start of the file" : {
       "comment" : "Parse error"
     },
+    "The PlantUML server can’t be reached." : {},
+    "The PlantUML server didn’t return a diagram." : {},
+    "The diagram source is sent to %@." : {},
     "The file has a parse error" : {},
     "The file is empty" : {
       "comment" : "Parse error"
@@ -743,6 +822,7 @@
         }
       }
     },
+    "The language isn’t set in the markup and was detected automatically" : {},
     "There is no such path in the document" : {},
     "This is a path. Press Return in the search field to go there." : {},
     "Time" : {},
@@ -750,6 +830,7 @@
     "Time: Original" : {},
     "Times" : {},
     "Times in this Mac’s time zone" : {},
+    "Tip" : {},
     "Tree" : {},
     "Unclosed CDATA section: missing “]]>”" : {
       "comment" : "Parse error"
@@ -791,16 +872,26 @@
     "Value copied" : {},
     "Values" : {},
     "View" : {},
+    "Warning" : {},
     "Went to %@" : {},
+    "Whole Document as Markdown" : {},
+    "Wiki link" : {},
     "XML copied" : {},
     "XML tree" : {},
     "XPath with Indexes" : {},
     "Zoom In" : {},
+    "Zoom In (⌘+)" : {},
     "Zoom Out" : {},
+    "Zoom Out (⌘−)" : {},
+    "[!NOTE] alerts" : {},
     "above 2⁵³, shown exactly" : {},
     "array" : {},
     "attribute" : {},
+    "auto" : {
+      "comment" : "Badge on a code block whose language was detected"
+    },
     "boolean" : {},
+    "checkboxes" : {},
     "comment" : {},
     "comments, trailing commas" : {},
     "copy" : {
@@ -820,8 +911,13 @@
     "fixed" : {
       "comment" : "Suffix for a saved fixed copy: name (fixed).json"
     },
+    "footnotes [^1]" : {},
     "image not found next to the file" : {},
     "integer" : {},
+    "issue links MD-142" : {},
+    "manual" : {
+      "comment" : "Badge on a code block whose language was picked by hand"
+    },
     "namespace" : {},
     "no <plist> root" : {},
     "no value" : {},
@@ -831,9 +927,12 @@
     "parsed in %@ ms" : {
       "comment" : "Subtitle: how long parsing took"
     },
+    "plantuml couldn’t render the diagram." : {},
     "prefix “%@”" : {},
     "processing instruction" : {},
+    "properties (front matter)" : {},
     "real" : {},
+    "spoilers ||…||" : {},
     "strict" : {},
     "string" : {},
     "string, %lld characters" : {
@@ -858,11 +957,14 @@
         }
       }
     },
+    "tables" : {},
     "text" : {},
     "time zone not specified" : {},
     "video not found next to the file" : {},
     "video · Space to preview" : {},
     "whole document" : {},
+    "wiki links [[…]]" : {},
+    "~~strikethrough~~" : {},
     "“&” without an entity: replace it with &amp;" : {
       "comment" : "Parse error"
     },

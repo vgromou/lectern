@@ -101,3 +101,27 @@ import Foundation
         #expect(t.first { $0.kind == .heading }?.range == NSRange(location: 13, length: 6))
     }
 }
+
+@Suite struct MarkdownFenceTests {
+    @Test func findsFencesWithRanges() {
+        let text = "# T\n\n```swift\nlet a = 1\n```\n\n~~~\nplain\n~~~\n\n````\n```\nnested\n```\n````\n"
+        let fences = MarkdownFences.scan(text)
+        #expect(fences.map(\.info) == ["swift", "", ""])
+        #expect(fences.map(\.code) == ["let a = 1", "plain", "```\nnested\n```"])
+        let ns = text as NSString
+        #expect(ns.substring(with: fences[0].contentRange) == "let a = 1")
+        #expect(fences[0].line == 3)
+    }
+
+    @Test func keysMatchTheRenderer() {
+        // djb2 as in web/src/main.js: hash('let a = 1') computed in JavaScriptCore.
+        #expect(MarkdownFences.jsHash("") == "1505")
+        #expect(MarkdownFences.jsHash("a") == "2b606")
+        let twice = MarkdownFences.scan("```\nx\n```\n```\nx\n```\n")
+        #expect(twice.map(\.key) == ["\(MarkdownFences.jsHash("x")):0", "\(MarkdownFences.jsHash("x")):1"])
+    }
+
+    @Test func unclosedFenceIsIgnored() {
+        #expect(MarkdownFences.scan("```\nopen").isEmpty)
+    }
+}
