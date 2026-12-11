@@ -12,7 +12,7 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
 
     func preparePreviewOfFile(at url: URL) async throws {
         let data = try Data(contentsOf: url)
-        let host = NSHostingView(rootView: DocumentPlaceholderView(title: url.lastPathComponent, byteCount: data.count))
+        let host = NSHostingView(rootView: PreviewSourceView(data: data, family: PreviewTarget.family))
         host.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(host)
         NSLayoutConstraint.activate([
@@ -21,6 +21,5 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
             host.topAnchor.constraint(equalTo: view.topAnchor),
             host.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
-        _ = PreviewTarget.family
     }
 }

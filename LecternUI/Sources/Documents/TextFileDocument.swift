@@ -1,7 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-public extension UTType {
+nonisolated public extension UTType {
     /// JSON with comments (`.jsonc`), declared by Lectern JSON.
     static let lecternJSONC = UTType(exportedAs: "app.lectern.jsonc", conformingTo: .plainText)
     /// JSON Lines (`.jsonl`, `.ndjson`), declared by Lectern JSON.
@@ -15,7 +15,7 @@ public extension UTType {
 }
 
 /// The three document families.
-public enum DocumentFamily: String, Sendable, CaseIterable {
+nonisolated public enum DocumentFamily: String, Sendable, CaseIterable {
     case markdown, json, xml
 
     public var readableTypes: [UTType] {
@@ -36,13 +36,13 @@ public enum DocumentFamily: String, Sendable, CaseIterable {
 }
 
 /// A document kept as the bytes from disk. Parsing happens in the view model, off the main thread.
-public protocol LecternFileDocument: FileDocument, Sendable {
+nonisolated public protocol LecternFileDocument: FileDocument, Sendable {
     static var family: DocumentFamily { get }
     var data: Data { get set }
     init(data: Data)
 }
 
-public extension LecternFileDocument {
+nonisolated public extension LecternFileDocument {
     static var readableContentTypes: [UTType] { family.readableTypes }
     static var writableContentTypes: [UTType] { family.readableTypes }
 
@@ -60,19 +60,19 @@ public extension LecternFileDocument {
     var text: String { String(decoding: data, as: UTF8.self) }
 }
 
-public struct MarkdownFileDocument: LecternFileDocument {
+nonisolated public struct MarkdownFileDocument: LecternFileDocument {
     public static let family = DocumentFamily.markdown
     public var data: Data
     public init(data: Data = Data()) { self.data = data }
 }
 
-public struct JSONFileDocument: LecternFileDocument {
+nonisolated public struct JSONFileDocument: LecternFileDocument {
     public static let family = DocumentFamily.json
     public var data: Data
     public init(data: Data = Data("{\n}\n".utf8)) { self.data = data }
 }
 
-public struct XMLFileDocument: LecternFileDocument {
+nonisolated public struct XMLFileDocument: LecternFileDocument {
     public static let family = DocumentFamily.xml
     public var data: Data
     public init(data: Data = Data("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<root/>\n".utf8)) { self.data = data }

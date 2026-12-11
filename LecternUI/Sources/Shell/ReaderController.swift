@@ -1,0 +1,173 @@
+import SwiftUI
+import AppKit
+
+/// Owns a window's format model and shell state, runs re-parsing, and answers menu commands.
+@Observable @MainActor
+public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
+    public let format: F
+    public var shell: ShellState { format.shell }
+    /// Highlighting for the editor (only while editing).
+    public private(set) var editorSyntax = SyntaxDecorations()
+    public private(set) var isLoading = true
+
+    @ObservationIgnored var write: ((Data) -> Void)?
+    @ObservationIgnored var openURL: ((URL) -> Void)?
+    @ObservationIgnored private var reloadTask: Task<Void, Never>?
+    @ObservationIgnored private var searchTask: Task<Void, Never>?
+    @ObservationIgnored private var loadedVersion = -1
+
+    public init(format: F) {
+        self.format = format
+    }
+
+    // MARK: Loading
+
+    func initialLoad() async {
+        await reloadNow()
+        isLoading = false
+        shell.contentMode = FileMemory.value(shell.fileURL, "view", default: shell.contentMode)
+        if !format.structuredAvailable { shell.contentMode = .text }
+        let files = await FolderFiles.list(near: shell.fileURL, family: shell.family)
+        shell.folderFiles = files
+    }
+
+    func reloadNow() async {
+        let version = shell.buffer.version
+        let text = shell.buffer.text
+        await format.reload(text)
+        loadedVersion = version
+        if shell.isEditing { editorSyntax = format.editorDecorations(for: text, version: version) }
+        shell.issueIndex = min(shell.issueIndex, max(0, format.issues.count - 1))
+        if shell.hasQuery { format.runSearch() }
+    }
+
+    /// Text changed: parse again after a short pause.
+    func textChanged() {
+        reloadTask?.cancel()
+        reloadTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(shell.isEditing ? 220 : 0))
+            guard !Task.isCancelled else { return }
+            await reloadNow()
+        }
+    }
+
+    func queryChanged() {
+        searchTask?.cancel()
+        searchTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(120))
+            guard !Task.isCancelled else { return }
+            shell.matchIndex = 0
+            format.runSearch()
+        }
+    }
+
+    // MARK: Editing
+
+    public func setEditing(_ on: Bool) {
+        guard on != shell.isEditing else { return }
+        if on {
+            editorSyntax = format.editorDecorations(for: shell.buffer.text, version: shell.buffer.version)
+        }
+        withAnimation(.snappy) { shell.buffer.isEditing = on }
+        if !on, format.structuredAvailable, shell.contentMode == .text, FileMemory.string(shell.fileURL, "view") == nil {
+            shell.contentMode = .structured
+        }
+    }
+
+    public func save() {
+        guard shell.isDirty, let write else { return }
+        write(Data(shell.buffer.text.utf8))
+        shell.buffer.markSaved()
+        DispatchQueue.main.async {
+            NSApp.sendAction(#selector(NSDocument.save(_:)), to: nil, from: nil)
+        }
+    }
+
+    public func saveCopy() {
+        let url = DocumentWriter.saveCopy(shell.buffer.text, original: shell.fileURL, defaultName: shell.fileName) { [weak self] url in
+            self?.openURL?(url)
+        }
+        if let url { shell.show(String(localized: "Saved “\(url.lastPathComponent)”")) }
+    }
+
+    public func revert() {
+        shell.buffer.revert()
+        textChanged()
+    }
+
+    public func undoEdits() {
+        shell.buffer.undo()
+        textChanged()
+    }
+
+    // MARK: Errors
+
+    public func showIssue(_ index: Int) {
+        let issues = format.issues
+        guard !issues.isEmpty else { return }
+        let i = (index % issues.count + issues.count) % issues.count
+        shell.issueIndex = i
+        if !shell.isEditing { shell.contentMode = .text }
+        let lines = UTF16Lines(shell.buffer.text)
+        let mark = issues[i].textIssue(lines: lines)
+        shell.requestReveal(utf16: mark.range.location, length: mark.range.length, select: shell.isEditing)
+    }
+
+    // MARK: ReaderCommandTarget
+
+    public var commandState: CommandState {
+        var s = CommandState()
+        s.family = shell.family
+        s.isEditing = shell.isEditing
+        s.isDirty = shell.isDirty
+        s.isBroken = !format.structuredAvailable
+        s.canFix = format.canFix
+        s.contentMode = shell.contentMode
+        s.structuredAvailable = format.structuredAvailable
+        s.dateMode = shell.dateMode
+        s.sidebarVisible = shell.sidebarVisibility != .detailOnly
+        s.inspectorVisible = shell.inspectorShown
+        s.inspectorAvailable = format.inspectorAvailable
+        s.sidebarMode = shell.sidebarMode
+        s.folderName = shell.fileURL?.deletingLastPathComponent().lastPathComponent
+        s.folderFiles = shell.folderFiles.map(\.url)
+        s.currentFile = shell.fileURL
+        s.hasSearch = shell.hasQuery && shell.matchCount > 0
+        format.fill(&s)
+        return s
+    }
+
+    public func perform(_ command: ReaderCommand) {
+        if format.perform(command) { return }
+        switch command {
+        case .save: save()
+        case .saveAs: saveCopy()
+        case .revert: revert()
+        case .toggleEdit: setEditing(!shell.isEditing)
+        case .finishEditing: setEditing(false)
+        case .undoEdits: undoEdits()
+        case .find: shell.searchPresented = true
+        case .findNext: format.stepMatch(1)
+        case .findPrevious: format.stepMatch(-1)
+        case .contentMode(let m):
+            guard m == .text || format.structuredAvailable else { return }
+            shell.contentMode = m
+            FileMemory.set(m.rawValue, shell.fileURL, "view")
+        case .dateMode(let m): shell.dateMode = m
+        case .zoomIn: shell.zoom(1)
+        case .zoomOut: shell.zoom(-1)
+        case .zoomReset: shell.zoom(nil)
+        case .toggleSidebar:
+            withAnimation { shell.sidebarVisibility = shell.sidebarVisibility == .detailOnly ? .all : .detailOnly }
+        case .toggleInspector:
+            if format.inspectorAvailable { withAnimation { shell.inspectorShown.toggle() } }
+        case .sidebarMode(let m):
+            shell.sidebarMode = m
+            if shell.sidebarVisibility == .detailOnly { withAnimation { shell.sidebarVisibility = .all } }
+        case .showFilesInSidebar: perform(.sidebarMode(.files))
+        case .openFile(let url): if url != shell.fileURL { openURL?(url) }
+        case .copyWhole: format.copyPrimary()
+        default: break
+        }
+    }
+}

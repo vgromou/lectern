@@ -14,6 +14,7 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     SWIFT_APPROACHABLE_CONCURRENCY: YES
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     MACOSX_DEPLOYMENT_TARGET: "26.0"
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGN_STYLE: Manual
@@ -41,6 +42,7 @@ targets:
       - path: LecternUI/Sources
       - path: LecternUI/Resources
         buildPhase: resources
+        excludes: ["Localizable.xcstrings"]
     dependencies:
       - package: LecternKit
         product: LecternKit
@@ -76,6 +78,8 @@ targets:
       - path: Apps/Markdown
         excludes: ["Info.plist"]
       - path: Apps/Shared
+      - path: LecternUI/Resources/Localizable.xcstrings
+        buildPhase: resources
     dependencies:
       - target: LecternUI
       - target: LecternMarkdownQL
@@ -114,6 +118,8 @@ targets:
       - path: Apps/JSON
         excludes: ["Info.plist"]
       - path: Apps/Shared
+      - path: LecternUI/Resources/Localizable.xcstrings
+        buildPhase: resources
     dependencies:
       - target: LecternUI
       - target: LecternJSONQL
@@ -164,6 +170,8 @@ targets:
       - path: Apps/XML
         excludes: ["Info.plist"]
       - path: Apps/Shared
+      - path: LecternUI/Resources/Localizable.xcstrings
+        buildPhase: resources
     dependencies:
       - target: LecternUI
       - target: LecternXMLQL
@@ -224,6 +232,8 @@ targets:
       - path: QuickLook/MarkdownQL
         excludes: ["Info.plist"]
       - path: QuickLook/Shared
+      - path: LecternUI/Resources/Localizable.xcstrings
+        buildPhase: resources
     dependencies:
       - target: LecternUI
         embed: false
@@ -254,6 +264,8 @@ targets:
       - path: QuickLook/JSONQL
         excludes: ["Info.plist"]
       - path: QuickLook/Shared
+      - path: LecternUI/Resources/Localizable.xcstrings
+        buildPhase: resources
     dependencies:
       - target: LecternUI
         embed: false
@@ -284,6 +296,8 @@ targets:
       - path: QuickLook/XMLQL
         excludes: ["Info.plist"]
       - path: QuickLook/Shared
+      - path: LecternUI/Resources/Localizable.xcstrings
+        buildPhase: resources
     dependencies:
       - target: LecternUI
         embed: false

@@ -33,3 +33,12 @@ One line per non-obvious decision. Order of authority: SPEC, then mockup, then t
 - The dialect note lists only constructs the document actually uses that the chosen dialect can't render (the mockup listed every unsupported construct).
 - Code blocks without a language get a language from weighted keyword rules in LecternKit (same result in the app and in Quick Look); Mermaid and PlantUML are recognised by their first line.
 - The repository is English-only (owner's rule): SPEC, README and the sample files were translated from the Russian mockups; sample structure, line numbers and error kinds are unchanged, only positions in broken.xml moved (golden regenerated with the mockup parser). Russian exists only as the app localization.
+- App and framework targets use MainActor default isolation (Swift 6.2); value types used off the main thread (documents, decorations, formatting, folder scan) are marked `nonisolated`.
+- One String Catalog (`LecternUI/Resources/Localizable.xcstrings`) is compiled into each app and Quick Look extension, so framework code can use plain `String(localized:)` from the main bundle; `scripts/sync-strings.sh` merges the compiler's extracted strings into it after a build.
+- The sidebar toggle is replaced by a `Menu(primaryAction:)` toolbar button: click hides or shows the sidebar, the menu picks Structure / Files in Folder / Search Results, as in the spec and Preview.
+- The All / Keys / Values search scope lives in the sidebar's Search Results mode (spec §3.3 and the mockup) instead of `.searchScopes` under the toolbar.
+- The match counter and ↑/↓ sit in a toolbar item next to the search field, because `.searchable` cannot show text inside the field.
+- Edits stay in an in-memory buffer until ⌘S; Save writes through the DocumentGroup binding and then sends `save:`, so autosave never writes unsaved edits on its own and the "Edited · not saved" capsule stays truthful.
+- Syntax colours are TextKit 2 rendering attributes applied in 32K-character chunks around the viewport, so huge files open without colouring the whole text.
+- Wavy error underlines, error-line highlight and message pills are drawn in the text view's own draw pass from `enumerateTextSegments`, because AppKit has no wavy underline style.
+- Until a format has its own readable view, the apps use `SourceFormat` (highlighted source with all errors); Stages 4–6 replace it per app.

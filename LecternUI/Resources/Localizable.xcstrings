@@ -1,7 +1,476 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    " · not saved" : {
 
+    },
+    "%lld errors" : {
+
+    },
+    "%lld lines" : {
+
+    },
+    "%lld of %lld" : {
+      "comment" : "Search counter",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "A name is required after “<?”" : {
+      "comment" : "Parse error"
+    },
+    "A tag name is required after “</”" : {
+      "comment" : "Parse error"
+    },
+    "Actual Size" : {
+
+    },
+    "As written in the file, each date in its own time zone" : {
+
+    },
+    "Attribute value isn’t closed with a quote" : {
+      "comment" : "Parse error"
+    },
+    "Attribute value without quotes: %@=\"%@\"" : {
+      "comment" : "Parse error",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Attribute value without quotes: %1$@=\"%2$@\""
+          }
+        }
+      }
+    },
+    "Attribute “%@” has no value" : {
+      "comment" : "Parse error"
+    },
+    "Attributes need a space between them" : {
+      "comment" : "Parse error"
+    },
+    "Bracket “%@” isn’t closed" : {
+      "comment" : "Parse error"
+    },
+    "CDATA outside the root element" : {
+      "comment" : "Parse error"
+    },
+    "Closing </%@> doesn’t match <%@>: case matters" : {
+      "comment" : "Parse error",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Closing </%1$@> doesn’t match <%2$@>: case matters"
+          }
+        }
+      }
+    },
+    "Collapse All" : {
+
+    },
+    "Comments" : {
+
+    },
+    "Comments aren’t allowed in JSON" : {
+      "comment" : "Parse error"
+    },
+    "Copied" : {
+
+    },
+    "Copy" : {
+
+    },
+    "Copy Path" : {
+
+    },
+    "Copy Text" : {
+
+    },
+    "Copy Whole JSON" : {
+
+    },
+    "Copy Whole Property List" : {
+
+    },
+    "Copy Whole XML" : {
+
+    },
+    "Copy as Markdown" : {
+
+    },
+    "Copy as Plain Text" : {
+
+    },
+    "Copy as Rich Text" : {
+
+    },
+    "DOCTYPE must come before the root element" : {
+      "comment" : "Parse error"
+    },
+    "Diagram source is sent to this server. A local plantuml is used first when installed." : {
+
+    },
+    "Duplicate attribute “%@”" : {
+      "comment" : "Parse error"
+    },
+    "Edit Source Text" : {
+
+    },
+    "Edit Text" : {
+
+    },
+    "Edited" : {
+
+    },
+    "Editor" : {
+
+    },
+    "Error" : {
+
+    },
+    "Errors" : {
+
+    },
+    "Expand All" : {
+
+    },
+    "Expected a key" : {
+      "comment" : "Parse error"
+    },
+    "Expected “%@”" : {
+      "comment" : "Parse error"
+    },
+    "Expected “>” after </%@" : {
+      "comment" : "Parse error"
+    },
+    "Extra bracket" : {
+      "comment" : "Parse error"
+    },
+    "Extra closing tag </%@>" : {
+      "comment" : "Parse error"
+    },
+    "Extra colon" : {
+      "comment" : "Parse error"
+    },
+    "Extra comma" : {
+      "comment" : "Parse error"
+    },
+    "Extra content after the end of the document" : {
+      "comment" : "Parse error"
+    },
+    "Files in Folder" : {
+
+    },
+    "Files in “%@”" : {
+
+    },
+    "Find Next" : {
+
+    },
+    "Find Previous" : {
+
+    },
+    "Find…" : {
+
+    },
+    "Finish Editing" : {
+
+    },
+    "Finish Editing (Esc)" : {
+
+    },
+    "Fix" : {
+
+    },
+    "Fix unambiguous errors · %lld" : {
+
+    },
+    "Fixed: %lld changes" : {
+
+    },
+    "Go to Path…" : {
+
+    },
+    "Hide Inspector" : {
+
+    },
+    "Hide Sidebar" : {
+
+    },
+    "Inspector" : {
+
+    },
+    "Inspector (⌥⌘I)" : {
+
+    },
+    "Invalid character reference %@" : {
+      "comment" : "Parse error"
+    },
+    "Invalid escape sequence %@" : {
+      "comment" : "Parse error"
+    },
+    "Key without quotes" : {
+      "comment" : "Parse error"
+    },
+    "Line %lld" : {
+      "comment" : "Toolbar error menu in the editor"
+    },
+    "Line %lld: %@" : {
+      "comment" : "Error capsule: line number and message",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line %1$lld: %2$@"
+          }
+        }
+      }
+    },
+    "Line break inside a string; use \\n" : {
+      "comment" : "Parse error"
+    },
+    "Load remote image previews" : {
+
+    },
+    "Local" : {
+
+    },
+    "Local %@" : {
+      "comment" : "Date switch: local time zone"
+    },
+    "Missing colon" : {
+      "comment" : "Parse error"
+    },
+    "Missing comma" : {
+      "comment" : "Parse error"
+    },
+    "Missing value" : {
+      "comment" : "Parse error"
+    },
+    "Missing value after “=”" : {
+      "comment" : "Parse error"
+    },
+    "Next Error" : {
+
+    },
+    "Next Match (Return)" : {
+
+    },
+    "No matches" : {
+
+    },
+    "No other files" : {
+
+    },
+    "No root element" : {
+      "comment" : "Parse error"
+    },
+    "Off: nothing is sent over the network." : {
+
+    },
+    "Original" : {
+
+    },
+    "Path" : {
+
+    },
+    "Path Format" : {
+
+    },
+    "Path Format for Copying" : {
+
+    },
+    "Prefix “%@” isn’t declared" : {
+      "comment" : "Parse error"
+    },
+    "Previous Match (⇧Return)" : {
+
+    },
+    "Render PlantUML on a server" : {
+
+    },
+    "Rendered" : {
+
+    },
+    "Revert to Saved" : {
+
+    },
+    "Save" : {
+
+    },
+    "Save (⌘S)" : {
+
+    },
+    "Save As…" : {
+
+    },
+    "Save As… (⇧⌘S)" : {
+
+    },
+    "Saved “%@”" : {
+
+    },
+    "Search" : {
+
+    },
+    "Search Results" : {
+
+    },
+    "Second root element <%@>: XML allows only one" : {
+      "comment" : "Parse error"
+    },
+    "Server" : {
+
+    },
+    "Show Files in Sidebar" : {
+
+    },
+    "Show Inspector" : {
+
+    },
+    "Show Sidebar" : {
+
+    },
+    "Show in Text" : {
+
+    },
+    "Sidebar" : {
+
+    },
+    "Sort Keys Alphabetically" : {
+
+    },
+    "Source" : {
+
+    },
+    "Structure" : {
+
+    },
+    "Tag <%@> is cut off: missing “>”" : {
+      "comment" : "Parse error"
+    },
+    "Tag <%@> isn’t closed" : {
+      "comment" : "Parse error"
+    },
+    "Text" : {
+
+    },
+    "Text As in File" : {
+
+    },
+    "Text Size" : {
+
+    },
+    "Text outside the root element" : {
+      "comment" : "Parse error"
+    },
+    "The <?xml …?> declaration must be at the very start of the file" : {
+      "comment" : "Parse error"
+    },
+    "The file has a parse error" : {
+
+    },
+    "The file is empty" : {
+      "comment" : "Parse error"
+    },
+    "Time" : {
+
+    },
+    "Time: Local" : {
+
+    },
+    "Time: Original" : {
+
+    },
+    "Times" : {
+
+    },
+    "Times in this Mac’s time zone" : {
+
+    },
+    "Tree" : {
+
+    },
+    "Unclosed CDATA section: missing “]]>”" : {
+      "comment" : "Parse error"
+    },
+    "Unclosed comment" : {
+      "comment" : "Parse error"
+    },
+    "Unclosed comment: missing “-->”" : {
+      "comment" : "Parse error"
+    },
+    "Unclosed processing instruction: missing “?>”" : {
+      "comment" : "Parse error"
+    },
+    "Unclosed string" : {
+      "comment" : "Parse error"
+    },
+    "Unclosed “<!” construct" : {
+      "comment" : "Parse error"
+    },
+    "Undo" : {
+
+    },
+    "Undo Edits" : {
+
+    },
+    "Unexpected character “%@” in tag" : {
+      "comment" : "Parse error"
+    },
+    "Unknown entity %@" : {
+      "comment" : "Parse error"
+    },
+    "Unknown value" : {
+      "comment" : "Parse error"
+    },
+    "Unknown “<!” construct" : {
+      "comment" : "Parse error"
+    },
+    "Untitled" : {
+
+    },
+    "Use double quotes" : {
+      "comment" : "Parse error"
+    },
+    "View" : {
+
+    },
+    "Zoom In" : {
+
+    },
+    "Zoom Out" : {
+
+    },
+    "copy" : {
+      "comment" : "Suffix for a saved copy: name (copy).json"
+    },
+    "error" : {
+      "comment" : "Badge on a broken file in the sidebar"
+    },
+    "parsed in %@ ms" : {
+      "comment" : "Subtitle: how long parsing took"
+    },
+    "whole document" : {
+
+    },
+    "“&” without an entity: replace it with &amp;" : {
+      "comment" : "Parse error"
+    },
+    "“--” isn’t allowed inside a comment" : {
+      "comment" : "Parse error"
+    },
+    "“<” in text: replace it with &lt;" : {
+      "comment" : "Parse error"
+    },
+    "“]]>” isn’t allowed in text" : {
+      "comment" : "Parse error"
+    }
   },
   "version" : "1.0"
 }

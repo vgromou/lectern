@@ -1,0 +1,103 @@
+import SwiftUI
+import AppKit
+
+/// A short message shown at the bottom of the window ("Path copied"), or a HUD.
+public struct Toast: Equatable {
+    public var text: String
+    public var id = UUID()
+}
+
+/// State shared by every reader window regardless of format: file, edit buffer,
+/// view mode, sidebar, inspector, search, zoom and transient messages.
+@Observable @MainActor
+public final class ShellState {
+    public let family: DocumentFamily
+    public var fileURL: URL?
+    public var fileName: String
+    public let buffer: EditBuffer
+
+    public var contentMode: ContentMode = .structured
+    public var sidebarMode: SidebarMode = .structure
+    public var sidebarVisibility: NavigationSplitViewVisibility = .all
+    public var inspectorShown = false
+
+    // Search
+    public var query = ""
+    public var searchPresented = false
+    public var searchScope: SearchScope = .all
+    public var filterOnly = false
+    /// 0-based index of the current match, and number of matches (set by the format).
+    public var matchIndex = 0
+    public var matchCount = 0
+
+    public var dateMode: DateDisplayMode = .local
+    public var fontSize: CGFloat = Preferences.defaultFontSize
+    public var toast: Toast?
+    public var folderFiles: [FolderFile] = []
+
+    /// Index of the error shown in the error capsule.
+    public var issueIndex = 0
+    /// Ask the visible text view (or editor) to reveal a UTF-16 location; set and observed.
+    public var reveal: RevealRequest?
+
+    /// How long the last parse took, shown in the subtitle.
+    public var parseSeconds: TimeInterval = 0
+
+    public init(family: DocumentFamily, fileURL: URL?, text: String) {
+        self.family = family
+        self.fileURL = fileURL
+        self.fileName = fileURL?.lastPathComponent ?? String(localized: "Untitled")
+        self.buffer = EditBuffer(text: text)
+        if let size = UserDefaults.standard.object(forKey: Preferences.editorFontSizeKey) as? Double {
+            fontSize = CGFloat(size)
+        }
+        if let raw = UserDefaults.standard.string(forKey: Preferences.defaultDateModeKey), let m = DateDisplayMode(rawValue: raw) {
+            dateMode = m
+        }
+    }
+
+    public var isEditing: Bool { buffer.isEditing }
+    public var isDirty: Bool { buffer.isDirty }
+    public var hasQuery: Bool { query.trimmingCharacters(in: .whitespaces).count >= 2 }
+
+    public func show(_ text: String) {
+        withAnimation(.snappy) { toast = Toast(text: text) }
+        let id = toast?.id
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.6))
+            if self.toast?.id == id { withAnimation(.snappy) { self.toast = nil } }
+        }
+    }
+
+    public func copy(_ string: String, toast message: String? = nil) {
+        let pb = NSPasteboard.general
+        pb.clearContents()
+        pb.setString(string, forType: .string)
+        show(message ?? String(localized: "Copied"))
+    }
+
+    public func zoom(_ delta: CGFloat?) {
+        if let delta {
+            fontSize = min(28, max(9, fontSize + delta))
+        } else {
+            fontSize = Preferences.defaultFontSize
+        }
+        UserDefaults.standard.set(Double(fontSize), forKey: Preferences.editorFontSizeKey)
+    }
+
+    public func requestReveal(utf16 location: Int, length: Int = 0, select: Bool = false) {
+        reveal = RevealRequest(location: location, length: length, select: select)
+    }
+}
+
+/// A request to scroll a text view to a range (and optionally select it).
+public struct RevealRequest: Equatable {
+    public var location: Int
+    public var length: Int
+    public var select: Bool
+    public var id = UUID()
+}
+
+extension Preferences {
+    public static let defaultFontSize: CGFloat = 13
+}
