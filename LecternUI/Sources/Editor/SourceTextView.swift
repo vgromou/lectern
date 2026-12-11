@@ -99,11 +99,13 @@ public struct SourceTextView: NSViewRepresentable {
         c.observer = NotificationCenter.default.addObserver(forName: NSView.boundsDidChangeNotification, object: scroll.contentView, queue: .main) { [weak c] _ in
             MainActor.assumeIsolated { c?.viewportChanged() }
         }
+        scroll.applyOverlayInsets(context.environment.overlayInsets)
         update(c, force: true)
         return scroll
     }
 
     public func updateNSView(_ scroll: NSScrollView, context: Context) {
+        scroll.applyOverlayInsets(context.environment.overlayInsets)
         update(context.coordinator, force: false)
     }
 

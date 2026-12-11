@@ -81,8 +81,8 @@ public struct DocumentWriter {
         }
     }
 
-    /// Writes `name (copy).ext` next to the original (numbered when taken) and opens it.
-    public static func saveCopy(_ text: String, original: URL?, defaultName: String, open: @escaping (URL) -> Void) -> URL? {
+    /// Writes `name (copy).ext` — or `name (fixed).ext` after Fix — next to the original (numbered when taken) and opens it.
+    public static func saveCopy(_ text: String, original: URL?, defaultName: String, fixed: Bool = false, open: @escaping (URL) -> Void) -> URL? {
         let dir: URL
         let base: String
         let ext: String
@@ -95,7 +95,9 @@ public struct DocumentWriter {
             base = (defaultName as NSString).deletingPathExtension
             ext = (defaultName as NSString).pathExtension
         }
-        let copyWord = String(localized: "copy", comment: "Suffix for a saved copy: name (copy).json")
+        let copyWord = fixed
+            ? String(localized: "fixed", comment: "Suffix for a saved fixed copy: name (fixed).json")
+            : String(localized: "copy", comment: "Suffix for a saved copy: name (copy).json")
         var n = 1
         var url: URL
         repeat {

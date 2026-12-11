@@ -5,6 +5,8 @@ import AppKit
 /// search, inspector, floating glass overlays and the lazily created editor.
 public struct ReaderWindow<F: ReaderFormat>: View {
     @State private var controller: ReaderController<F>
+    @State private var topOverlayHeight: CGFloat = 0
+    @State private var bottomOverlayHeight: CGFloat = 0
     private let data: Data
     private let write: (Data) -> Void
     @Environment(\.openDocument) private var openDocument
@@ -94,8 +96,13 @@ public struct ReaderWindow<F: ReaderFormat>: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay(alignment: .top) { topOverlays }
-        .overlay(alignment: .bottom) { bottomOverlays }
+        .environment(\.overlayInsets, EdgeInsets(top: topOverlayHeight, leading: 0, bottom: bottomOverlayHeight, trailing: 0))
+        .overlay(alignment: .top) {
+            topOverlays.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topOverlayHeight = $0 }
+        }
+        .overlay(alignment: .bottom) {
+            bottomOverlays.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bottomOverlayHeight = $0 }
+        }
     }
 
     @ViewBuilder private var topOverlays: some View {
@@ -258,7 +265,7 @@ public struct ReaderWindow<F: ReaderFormat>: View {
         if shell.hasQuery {
             ToolbarItem {
                 HStack(spacing: 2) {
-                    Text(shell.matchCount == 0 ? String(localized: "No matches") : String(localized: "\(shell.matchIndex + 1) of \(shell.matchCount)", comment: "Search counter"))
+                    Text(shell.searchNote ?? (shell.matchCount == 0 ? String(localized: "No matches") : String(localized: "\(shell.matchIndex + 1) of \(shell.matchCount)", comment: "Search counter")))
                         .font(.callout.monospacedDigit())
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 4)

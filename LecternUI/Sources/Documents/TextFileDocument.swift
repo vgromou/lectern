@@ -69,7 +69,7 @@ nonisolated public struct MarkdownFileDocument: LecternFileDocument {
 nonisolated public struct JSONFileDocument: LecternFileDocument {
     public static let family = DocumentFamily.json
     public var data: Data
-    public init(data: Data = Data("{\n}\n".utf8)) { self.data = data }
+    public init(data: Data = Data("{\n  \n}\n".utf8)) { self.data = data }
 }
 
 nonisolated public struct XMLFileDocument: LecternFileDocument {

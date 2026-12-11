@@ -196,6 +196,26 @@ public struct PathCrumb: Identifiable, Hashable {
 
 /// Bottom path bar: "Path  data › [0] › customer", copy button and a path-format menu.
 public struct PathBar<Format: Hashable>: View {
+    /// The crumbs, leaving out the first `dropping` ones behind an ellipsis when the bar is too narrow.
+    private func crumbRow(dropping: Int) -> some View {
+        HStack(spacing: 2) {
+            if let prefix { Text(prefix).foregroundStyle(.secondary) }
+            if crumbs.isEmpty && prefix == nil {
+                Text(String(localized: "whole document")).foregroundStyle(.secondary)
+            }
+            if dropping > 0 { Text("…").foregroundStyle(.secondary) }
+            ForEach(Array(crumbs.enumerated()).dropFirst(dropping), id: \.element.id) { i, c in
+                if i > dropping || (dropping > 0 && i == dropping) { Image(systemName: "chevron.compact.right").foregroundStyle(.tertiary) }
+                Button(c.title) { select(c.id) }
+                    .buttonStyle(.borderless)
+                    .help(c.help)
+            }
+        }
+        .font(.callout.monospaced())
+        .lineLimit(1)
+        .fixedSize()
+    }
+
     let crumbs: [PathCrumb]
     let prefix: String?
     let formats: [(Format, String, String)]
@@ -218,24 +238,11 @@ public struct PathBar<Format: Hashable>: View {
     public var body: some View {
         GlassCapsule {
             Text(String(localized: "Path")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 2) {
-                    if let prefix { Text(prefix).foregroundStyle(.secondary) }
-                    if crumbs.isEmpty && prefix == nil {
-                        Text(String(localized: "whole document")).foregroundStyle(.secondary)
-                    }
-                    ForEach(Array(crumbs.enumerated()), id: \.element.id) { i, c in
-                        if i > 0 { Image(systemName: "chevron.compact.right").foregroundStyle(.tertiary) }
-                        Button(c.title) { select(c.id) }
-                            .buttonStyle(.borderless)
-                            .help(c.help)
-                    }
+            ViewThatFits(in: .horizontal) {
+                ForEach(0..<max(1, crumbs.count), id: \.self) { drop in
+                    crumbRow(dropping: drop)
                 }
-                .font(.callout.monospaced())
-                .lineLimit(1)
             }
-            .frame(maxWidth: 520)
-            .fixedSize(horizontal: false, vertical: true)
             CapsuleIconButton("doc.on.doc", help: String(localized: "Copy Path"), action: copy)
             Menu {
                 Section(String(localized: "Path Format for Copying")) {

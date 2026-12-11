@@ -5,7 +5,7 @@
 | 1. Skeleton | done | XcodeGen project, 3 apps, 3 Quick Look extensions, LecternUI framework, UTIs, samples, CI |
 | 2. LecternKit | done | JSON/JSONC/JSON Lines, XML and plist parsers with all-errors lists, Fix, paths, serialisers, lexers, value analysis, search, Markdown outline/stats/dialects/code languages; 65 tests, 345 assertions |
 | 3. Shell UI | done | ReaderWindow (sidebar modes, toolbar capsules, search, inspector, glass error/dirty capsules, toast, bottom overlays), TextKit 2 SourceTextView (line numbers, folds, lazy colours, wavy errors, pills), edit buffer with Save / Save As copy / Revert, menus, Settings, colour assets, string catalog sync; 14 UI tests |
-| 4. JSON app | not started | |
+| 4. JSON app | done | NSOutlineView tree (type colours, previews, counts, date/colour/big-number/JSON-in-string hints, thumbnails, hover actions, multi-select copy), folded text view with file line numbers, in-place tables, inspector cards, format menu, date switch, path bar with 4 formats, Structure and Search Results sidebars, `$.path` queries, Fix and Open as JSONC; 13 new UI tests including offscreen snapshots |
 | 5. XML app | not started | |
 | 6. Markdown app | not started | |
 | 7. Quick Look | not started | |

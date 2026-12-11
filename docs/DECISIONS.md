@@ -42,3 +42,10 @@ One line per non-obvious decision. Order of authority: SPEC, then mockup, then t
 - Syntax colours are TextKit 2 rendering attributes applied in 32K-character chunks around the viewport, so huge files open without colouring the whole text.
 - Wavy error underlines, error-line highlight and message pills are drawn in the text view's own draw pass from `enumerateTextSegments`, because AppKit has no wavy underline style.
 - Until a format has its own readable view, the apps use `SourceFormat` (highlighted source with all errors); Stages 4–6 replace it per app.
+- The JSON tree is an `NSOutlineView` (lazy rows, native Finder-like keys, ⌥-click and ⌥→ recursive expand, multi-selection); arrays of objects switch in place to a SwiftUI `Table` with `TableColumnForEach`, shown as a single child row.
+- Tree and text view share one expansion set: the text view prints collapsed containers as `{ … }` / `[ … ]` and keeps the file's line numbers by skipping the folded line counts, as in the mockup.
+- Floating glass overlays report their height through the environment; the tree and text scroll views add it as a content inset, so content scrolls under the glass but the first and last rows can scroll clear of it.
+- Path crumbs that do not fit drop from the left behind "…" (`ViewThatFits`), so the selected node's own name always stays visible.
+- English count strings get plural variations from `scripts/plurals.py` (run by `sync-strings.sh`), so the UI says "1 item", never "1 items".
+- A new untitled document opens in the editor, and Save As after Fix names the copy "name (fixed).json", as in the mockup.
+- Offscreen snapshot tests render each reader window (and the sidebar/inspector panels on their own, because offscreen capture skips the split view's materials); they run in CI as layout smoke tests and write PNGs only when LECTERN_SNAPSHOT_DIR is set.

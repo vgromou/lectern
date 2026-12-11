@@ -1,0 +1,131 @@
+import Testing
+import AppKit
+import SwiftUI
+@testable import LecternUI
+
+/// Renders reader windows offscreen. Always checks that the window lays out without
+/// crashing; writes PNGs when LECTERN_SNAPSHOT_DIR is set (used for visual review).
+@MainActor @Suite(.serialized) struct SnapshotTests {
+    func render<F: ReaderFormat>(_ name: String, tag: String = "", family: DocumentFamily, size: CGSize = CGSize(width: 1180, height: 760),
+                                 dark: Bool = false, configure: @escaping (F) -> Void = { _ in },
+                                 make: @escaping (ShellState) -> F) async throws -> NSBitmapImageRep {
+        let url = UISamples.url(name)
+        let data = try Data(contentsOf: url)
+        var format: F?
+        let view = ReaderWindow(data: data, fileURL: url, family: family, write: { _ in }) { shell in
+            let f = make(shell)
+            format = f
+            return f
+        }
+        let window = NSWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: [.titled, .closable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        let host = NSHostingView(rootView: view)
+        host.wantsLayer = true
+        window.contentView = host
+        window.layoutIfNeeded()
+        for _ in 0..<30 {
+            try await Task.sleep(for: .milliseconds(50))
+            window.contentView?.layoutSubtreeIfNeeded()
+        }
+        if let format { configure(format) }
+        for _ in 0..<10 {
+            try await Task.sleep(for: .milliseconds(50))
+            window.contentView?.layoutSubtreeIfNeeded()
+        }
+        let content = try #require(window.contentView)
+        let rep = try #require(content.bitmapImageRepForCachingDisplay(in: content.bounds))
+        // Layer rendering also captures SwiftUI lists and scroll views, which cacheDisplay skips.
+        if let layer = content.layer, let ctx = NSGraphicsContext(bitmapImageRep: rep) {
+            ctx.cgContext.translateBy(x: 0, y: content.bounds.height)
+            ctx.cgContext.scaleBy(x: 1, y: -1)
+            layer.render(in: ctx.cgContext)
+        } else {
+            content.cacheDisplay(in: content.bounds, to: rep)
+        }
+        if let dir = ProcessInfo.processInfo.environment["LECTERN_SNAPSHOT_DIR"] {
+            func tables(_ v: NSView) -> [NSTableView] { (v as? NSTableView).map { [$0] } ?? v.subviews.flatMap(tables) }
+            print("SNAPSHOT \(name)\(tag): tables", tables(content).map { "\(type(of: $0)) rows=\($0.numberOfRows) frame=\($0.frame) hidden=\($0.isHiddenOrHasHiddenAncestor) window=\($0.visibleRect)" })
+            let file = URL(fileURLWithPath: dir).appendingPathComponent("\(name)\(tag)\(dark ? "-dark" : "").png")
+            try rep.representation(using: .png, properties: [:])?.write(to: file)
+        }
+        window.close()
+        return rep
+    }
+
+    @Test func jsonWindows() async throws {
+        for name in ["orders.json", "broken.json", "settings.jsonc", "events.jsonl"] {
+            FileMemory.set(nil, UISamples.url(name), "view")
+            FileMemory.set(nil, UISamples.url(name), "format")
+            let rep = try await render(name, family: .json) { JSONFormat(shell: $0) }
+            #expect(rep.pixelsWide > 0)
+        }
+        _ = try await render("orders.json", family: .json, dark: true) { JSONFormat(shell: $0) }
+    }
+
+    @Test func jsonDetails() async throws {
+        let orders = UISamples.url("orders.json")
+        FileMemory.set(nil, orders, "view")
+        func node(_ f: JSONFormat, _ path: String) -> Int { JSONPathQuery.parse(path).resolve(in: f.doc!)! }
+        _ = try await render("orders.json", tag: "-inspector-date", family: .json, configure: { f in
+            f.select(node(f, "$.data[0].createdAt"))
+            f.shell.inspectorShown = true
+        }) { JSONFormat(shell: $0) }
+        _ = try await render("orders.json", tag: "-inspector-json", family: .json, configure: { f in
+            f.select(node(f, "$.data[0].metadata"))
+            f.shell.inspectorShown = true
+        }) { JSONFormat(shell: $0) }
+        _ = try await render("orders.json", tag: "-table", family: .json, configure: { f in
+            let items = node(f, "$.data[0].items")
+            f.setExpanded(items, true)
+            f.tables.insert(items)
+            f.select(items)
+        }) { JSONFormat(shell: $0) }
+        _ = try await render("orders.json", tag: "-text", family: .json, configure: { f in
+            f.perform(.collapseAll)
+            f.setExpanded(node(f, "$.data"), true)
+            _ = f.perform(.contentMode(.text))
+        }) { JSONFormat(shell: $0) }
+        FileMemory.set(nil, orders, "view")
+        _ = try await render("orders.json", tag: "-search", family: .json, configure: { f in
+            f.shell.query = "ord_104"
+            f.shell.sidebarMode = .results
+            f.runSearch()
+        }) { JSONFormat(shell: $0) }
+        _ = try await render("settings.jsonc", tag: "-color", family: .json, configure: { f in
+            f.select(node(f, "$['workbench.colorCustomizations']['statusBar.background']"))
+            f.shell.inspectorShown = true
+        }) { JSONFormat(shell: $0) }
+        FileMemory.set(nil, orders, "view")
+    }
+
+    /// Panels that live in the sidebar and inspector, rendered on their own
+    /// (offscreen capture skips the split view's sidebar and inspector materials).
+    @Test func jsonPanels() async throws {
+        let url = UISamples.url("orders.json")
+        FileMemory.set(nil, url, "view")
+        let shell = ShellState(family: .json, fileURL: url, text: UISamples.text("orders.json"))
+        let c = ReaderController(format: JSONFormat(shell: shell))
+        await c.initialLoad()
+        let f = c.format
+        func node(_ p: String) -> Int { JSONPathQuery.parse(p).resolve(in: f.doc!)! }
+        func shoot(_ tag: String, _ view: some View, size: CGSize) throws {
+            let host = NSHostingView(rootView: view.frame(width: size.width, height: size.height).background(.background))
+            host.frame = CGRect(origin: .zero, size: size)
+            host.layoutSubtreeIfNeeded()
+            let rep = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds, to: rep)
+            if let dir = ProcessInfo.processInfo.environment["LECTERN_SNAPSHOT_DIR"] {
+                try rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir).appendingPathComponent("panel-\(tag).png"))
+            }
+        }
+        for (tag, path) in [("date", "$.data[0].createdAt"), ("json", "$.data[0].metadata"), ("container", "$.data[0].items"), ("number", "$.data[0].trackingId"), ("url", "$.links.next"), ("image", "$.data[0].items[0].image")] {
+            f.select(node(path), reveal: false)
+            try shoot("inspector-\(tag)", JSONInspector(model: f), size: CGSize(width: 300, height: 640))
+        }
+        try shoot("structure", JSONStructureSidebar(model: f), size: CGSize(width: 260, height: 640))
+        shell.query = "ord_104"
+        f.runSearch()
+        try shoot("results", JSONResultsSidebar(model: f), size: CGSize(width: 260, height: 640))
+    }
+}

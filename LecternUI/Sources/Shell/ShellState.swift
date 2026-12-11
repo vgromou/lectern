@@ -29,6 +29,8 @@ public final class ShellState {
     /// 0-based index of the current match, and number of matches (set by the format).
     public var matchIndex = 0
     public var matchCount = 0
+    /// Replaces the match counter (path queries: "Return to go", "No such path").
+    public var searchNote: String?
 
     public var dateMode: DateDisplayMode = .local
     public var fontSize: CGFloat = Preferences.defaultFontSize

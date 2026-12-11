@@ -131,6 +131,10 @@ import Foundation
     @Test func editingAndRevert() async {
         let c = make("{}")
         await c.initialLoad()
+        // An untitled document (no file URL) opens in the editor.
+        #expect(c.shell.isEditing)
+        c.perform(.toggleEdit)
+        #expect(!c.shell.isEditing)
         c.perform(.toggleEdit)
         #expect(c.shell.isEditing)
         c.shell.buffer.text = "{\"x\": }"

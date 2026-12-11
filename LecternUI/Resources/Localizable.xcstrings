@@ -1,14 +1,273 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    " · not saved" : {
-
+    "" : {},
+    " · not saved" : {},
+    "#" : {},
+    "%lld" : {},
+    "%lld arrays" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld array"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld arrays"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld booleans" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld boolean"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld booleans"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld characters" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld character"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld characters"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld errors" : {
-
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld error"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld errors"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld items" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld keys" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld key"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld keys"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld lines" : {
-
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld line"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lines"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld matches" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld match"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld matches"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld nodes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld node"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nodes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld nodes copied" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld node copied"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nodes copied"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld numbers" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld number"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld numbers"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld objects" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld object"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld objects"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld of %lld" : {
       "comment" : "Search counter",
@@ -21,18 +280,67 @@
         }
       }
     },
+    "%lld paths copied" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld path copied"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paths copied"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld selected ·" : {},
+    "%lld strings" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld string"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld strings"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "A name is required after “<?”" : {
       "comment" : "Parse error"
     },
+    "A plain JSON.parse would round it to %@" : {},
     "A tag name is required after “</”" : {
       "comment" : "Parse error"
     },
-    "Actual Size" : {
-
-    },
-    "As written in the file, each date in its own time zone" : {
-
-    },
+    "Above 2⁵³: a plain JSON.parse would round this number." : {},
+    "Actual Size" : {},
+    "Added a comma after %@" : {},
+    "Added the closing “%@”" : {},
+    "All" : {},
+    "Array" : {},
+    "As double" : {},
+    "As in file" : {},
+    "As written in the file, each date in its own time zone" : {},
     "Attribute value isn’t closed with a quote" : {
       "comment" : "Parse error"
     },
@@ -53,12 +361,18 @@
     "Attributes need a space between them" : {
       "comment" : "Parse error"
     },
+    "Auto" : {},
+    "Auto: one JSON value per line, so it opened as JSON Lines." : {},
+    "Auto: strict JSON, RFC 8259." : {},
+    "Auto: the file has comments or trailing commas, so it opened as JSONC." : {},
+    "Boolean" : {},
     "Bracket “%@” isn’t closed" : {
       "comment" : "Parse error"
     },
     "CDATA outside the root element" : {
       "comment" : "Parse error"
     },
+    "Click to copy" : {},
     "Closing </%@> doesn’t match <%@>: case matters" : {
       "comment" : "Parse error",
       "localizations" : {
@@ -70,75 +384,45 @@
         }
       }
     },
-    "Collapse All" : {
-
-    },
-    "Comments" : {
-
-    },
+    "Collapse All" : {},
+    "Comments" : {},
     "Comments aren’t allowed in JSON" : {
       "comment" : "Parse error"
     },
-    "Copied" : {
-
-    },
-    "Copy" : {
-
-    },
-    "Copy Path" : {
-
-    },
-    "Copy Text" : {
-
-    },
-    "Copy Whole JSON" : {
-
-    },
-    "Copy Whole Property List" : {
-
-    },
-    "Copy Whole XML" : {
-
-    },
-    "Copy as Markdown" : {
-
-    },
-    "Copy as Plain Text" : {
-
-    },
-    "Copy as Rich Text" : {
-
-    },
+    "Contents" : {},
+    "Copied" : {},
+    "Copied as in file" : {},
+    "Copied on one line" : {},
+    "Copy" : {},
+    "Copy As in File" : {},
+    "Copy JSON" : {},
+    "Copy Path" : {},
+    "Copy Selection" : {},
+    "Copy Text" : {},
+    "Copy Value" : {},
+    "Copy Whole JSON" : {},
+    "Copy Whole Property List" : {},
+    "Copy Whole XML" : {},
+    "Copy as JSON (⌥ — on one line)" : {},
+    "Copy as Markdown" : {},
+    "Copy as Plain Text" : {},
+    "Copy as Rich Text" : {},
+    "Copy on One Line" : {},
     "DOCTYPE must come before the root element" : {
       "comment" : "Parse error"
     },
-    "Diagram source is sent to this server. A local plantuml is used first when installed." : {
-
-    },
+    "Depth" : {},
+    "Diagram source is sent to this server. A local plantuml is used first when installed." : {},
     "Duplicate attribute “%@”" : {
       "comment" : "Parse error"
     },
-    "Edit Source Text" : {
-
-    },
-    "Edit Text" : {
-
-    },
-    "Edited" : {
-
-    },
-    "Editor" : {
-
-    },
-    "Error" : {
-
-    },
-    "Errors" : {
-
-    },
-    "Expand All" : {
-
-    },
+    "Edit Source Text" : {},
+    "Edit Text" : {},
+    "Edited" : {},
+    "Editor" : {},
+    "Error" : {},
+    "Errors" : {},
+    "Expand All" : {},
     "Expected a key" : {
       "comment" : "Parse error"
     },
@@ -163,60 +447,42 @@
     "Extra content after the end of the document" : {
       "comment" : "Parse error"
     },
-    "Files in Folder" : {
-
-    },
-    "Files in “%@”" : {
-
-    },
-    "Find Next" : {
-
-    },
-    "Find Previous" : {
-
-    },
-    "Find…" : {
-
-    },
-    "Finish Editing" : {
-
-    },
-    "Finish Editing (Esc)" : {
-
-    },
-    "Fix" : {
-
-    },
-    "Fix unambiguous errors · %lld" : {
-
-    },
-    "Fixed: %lld changes" : {
-
-    },
-    "Go to Path…" : {
-
-    },
-    "Hide Inspector" : {
-
-    },
-    "Hide Sidebar" : {
-
-    },
-    "Inspector" : {
-
-    },
-    "Inspector (⌥⌘I)" : {
-
-    },
+    "File not found next to the document" : {},
+    "Files in Folder" : {},
+    "Files in “%@”" : {},
+    "Find Next" : {},
+    "Find Previous" : {},
+    "Find…" : {},
+    "Finish Editing" : {},
+    "Finish Editing (Esc)" : {},
+    "Fix" : {},
+    "Fix unambiguous errors · %lld" : {},
+    "Fixed: %lld changes" : {},
+    "Flat Document" : {},
+    "Format chosen manually for this file." : {},
+    "Format: %@" : {},
+    "Format: %@ (auto)" : {},
+    "Go to Path…" : {},
+    "Hide Inspector" : {},
+    "Hide Sidebar" : {},
+    "Inspector" : {},
+    "Inspector (⌥⌘I)" : {},
     "Invalid character reference %@" : {
       "comment" : "Parse error"
     },
     "Invalid escape sequence %@" : {
       "comment" : "Parse error"
     },
+    "Items" : {},
+    "JSON copied" : {},
+    "JSON in string" : {},
+    "JSON tree" : {},
     "Key without quotes" : {
       "comment" : "Parse error"
     },
+    "Key, value or $.path" : {},
+    "Keys" : {},
+    "Length" : {},
     "Line %lld" : {
       "comment" : "Toolbar error menu in the editor"
     },
@@ -234,12 +500,9 @@
     "Line break inside a string; use \\n" : {
       "comment" : "Parse error"
     },
-    "Load remote image previews" : {
-
-    },
-    "Local" : {
-
-    },
+    "Line in file" : {},
+    "Load remote image previews" : {},
+    "Local" : {},
     "Local %@" : {
       "comment" : "Date switch: local time zone"
     },
@@ -255,147 +518,105 @@
     "Missing value after “=”" : {
       "comment" : "Parse error"
     },
-    "Next Error" : {
-
-    },
-    "Next Match (Return)" : {
-
-    },
-    "No matches" : {
-
-    },
-    "No other files" : {
-
-    },
+    "Next Error" : {},
+    "Next Match (Return)" : {},
+    "No Structure" : {},
+    "No matches" : {},
+    "No nested objects or arrays: every value is at the top level." : {},
+    "No other files" : {},
     "No root element" : {
       "comment" : "Parse error"
     },
-    "Off: nothing is sent over the network." : {
-
+    "No such path" : {},
+    "Nothing selected" : {},
+    "Number" : {},
+    "Object" : {},
+    "Off: nothing is sent over the network." : {},
+    "On one line" : {},
+    "Only matches in tree" : {},
+    "Open Link in Browser" : {},
+    "Open in Browser" : {},
+    "Original" : {},
+    "Original: %@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Original: %1$@ %2$@"
+          }
+        }
+      }
     },
-    "Original" : {
-
-    },
-    "Path" : {
-
-    },
-    "Path Format" : {
-
-    },
-    "Path Format for Copying" : {
-
-    },
+    "Original: Unix time" : {},
+    "Original: time zone not specified" : {},
+    "Path" : {},
+    "Path Format" : {},
+    "Path Format for Copying" : {},
+    "Path copied" : {},
     "Prefix “%@” isn’t declared" : {
       "comment" : "Parse error"
     },
-    "Previous Match (⇧Return)" : {
-
-    },
-    "Render PlantUML on a server" : {
-
-    },
-    "Rendered" : {
-
-    },
-    "Revert to Saved" : {
-
-    },
-    "Save" : {
-
-    },
-    "Save (⌘S)" : {
-
-    },
-    "Save As…" : {
-
-    },
-    "Save As… (⇧⌘S)" : {
-
-    },
-    "Saved “%@”" : {
-
-    },
-    "Search" : {
-
-    },
-    "Search Results" : {
-
-    },
+    "Preview (Space)" : {},
+    "Previous Match (⇧Return)" : {},
+    "Removed the extra comma at the end" : {},
+    "Removed the extra comma before “%@”" : {},
+    "Render PlantUML on a server" : {},
+    "Rendered" : {},
+    "Return to go" : {},
+    "Revert to Saved" : {},
+    "Save" : {},
+    "Save (⌘S)" : {},
+    "Save As…" : {},
+    "Save As… (⇧⌘S)" : {},
+    "Saved “%@”" : {},
+    "Scope" : {},
+    "Search" : {},
+    "Search Results" : {},
+    "Search with the field in the toolbar. Matches in keys and values appear here with their paths." : {},
     "Second root element <%@>: XML allows only one" : {
       "comment" : "Parse error"
     },
-    "Server" : {
-
-    },
-    "Show Files in Sidebar" : {
-
-    },
-    "Show Inspector" : {
-
-    },
-    "Show Sidebar" : {
-
-    },
-    "Show in Text" : {
-
-    },
-    "Sidebar" : {
-
-    },
-    "Sort Keys Alphabetically" : {
-
-    },
-    "Source" : {
-
-    },
-    "Structure" : {
-
-    },
+    "Server" : {},
+    "Show Files in Sidebar" : {},
+    "Show Inspector" : {},
+    "Show Sidebar" : {},
+    "Show as Table" : {},
+    "Show as Tree" : {},
+    "Show in Text" : {},
+    "Show the array of objects as a table" : {},
+    "Sidebar" : {},
+    "Sort Keys Alphabetically" : {},
+    "Source" : {},
+    "String" : {},
+    "Structure" : {},
+    "Table" : {},
     "Tag <%@> is cut off: missing “>”" : {
       "comment" : "Parse error"
     },
     "Tag <%@> isn’t closed" : {
       "comment" : "Parse error"
     },
-    "Text" : {
-
-    },
-    "Text As in File" : {
-
-    },
-    "Text Size" : {
-
-    },
+    "Text" : {},
+    "Text As in File" : {},
+    "Text Size" : {},
     "Text outside the root element" : {
       "comment" : "Parse error"
     },
     "The <?xml …?> declaration must be at the very start of the file" : {
       "comment" : "Parse error"
     },
-    "The file has a parse error" : {
-
-    },
+    "The file has a parse error" : {},
     "The file is empty" : {
       "comment" : "Parse error"
     },
-    "Time" : {
-
-    },
-    "Time: Local" : {
-
-    },
-    "Time: Original" : {
-
-    },
-    "Times" : {
-
-    },
-    "Times in this Mac’s time zone" : {
-
-    },
-    "Tree" : {
-
-    },
+    "The file isn’t parsed. The error is shown in the window." : {},
+    "The query starts with $, so it is a path. Press Return in the search field." : {},
+    "Time" : {},
+    "Time: Local" : {},
+    "Time: Original" : {},
+    "Times" : {},
+    "Times in this Mac’s time zone" : {},
+    "Tree" : {},
     "Unclosed CDATA section: missing “]]>”" : {
       "comment" : "Parse error"
     },
@@ -414,12 +635,8 @@
     "Unclosed “<!” construct" : {
       "comment" : "Parse error"
     },
-    "Undo" : {
-
-    },
-    "Undo Edits" : {
-
-    },
+    "Undo" : {},
+    "Undo Edits" : {},
     "Unexpected character “%@” in tag" : {
       "comment" : "Parse error"
     },
@@ -432,33 +649,66 @@
     "Unknown “<!” construct" : {
       "comment" : "Parse error"
     },
-    "Untitled" : {
-
-    },
+    "Untitled" : {},
     "Use double quotes" : {
       "comment" : "Parse error"
     },
-    "View" : {
-
-    },
-    "Zoom In" : {
-
-    },
-    "Zoom Out" : {
-
-    },
+    "Value copied" : {},
+    "Values" : {},
+    "View" : {},
+    "Went to %@" : {},
+    "Zoom In" : {},
+    "Zoom Out" : {},
+    "[]" : {},
+    "above 2⁵³, shown exactly" : {},
+    "array" : {},
+    "boolean" : {},
+    "comments, trailing commas" : {},
     "copy" : {
       "comment" : "Suffix for a saved copy: name (copy).json"
     },
     "error" : {
       "comment" : "Badge on a broken file in the sidebar"
     },
+    "fixed" : {
+      "comment" : "Suffix for a saved fixed copy: name (fixed).json"
+    },
+    "image not found next to the file" : {},
+    "no key" : {},
+    "number" : {},
+    "object" : {},
+    "one value per line" : {},
     "parsed in %@ ms" : {
       "comment" : "Subtitle: how long parsing took"
     },
-    "whole document" : {
-
+    "strict" : {},
+    "string, %lld characters" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "string, %lld character"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "string, %lld characters"
+                }
+              }
+            }
+          }
+        }
+      }
     },
+    "time zone not specified" : {},
+    "video not found next to the file" : {},
+    "video · Space to preview" : {},
+    "whole document" : {},
+    "{}" : {},
     "“&” without an entity: replace it with &amp;" : {
       "comment" : "Parse error"
     },
@@ -470,7 +720,8 @@
     },
     "“]]>” isn’t allowed in text" : {
       "comment" : "Parse error"
-    }
+    },
+    "…" : {}
   },
   "version" : "1.0"
 }

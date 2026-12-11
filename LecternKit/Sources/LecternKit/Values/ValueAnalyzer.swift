@@ -53,6 +53,8 @@ public struct ValueAnalysis: Sendable, Hashable {
     /// The string itself holds a JSON object or array.
     public var embeddedJSON: Bool = false
 
+    public init() {}
+
     public var isEmpty: Bool { date == nil && color == nil && url == nil && media == nil && !embeddedJSON }
 }
 

@@ -11,3 +11,6 @@ while IFS= read -r -d '' f; do
 done < <(find "$BUILD" -name '*.stringsdata' ! -path '*LecternUITests*' -print0)
 xcrun xcstringstool sync "$ROOT/LecternUI/Resources/Localizable.xcstrings" "${args[@]}"
 echo "Synced $(( ${#args[@]} / 2 )) stringsdata files."
+PY="$(command -v python3)"
+[ -x /opt/homebrew/bin/python3 ] && PY=/opt/homebrew/bin/python3
+"$PY" "$ROOT/scripts/plurals.py" "$ROOT/LecternUI/Resources/Localizable.xcstrings"

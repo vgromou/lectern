@@ -27,6 +27,8 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
         isLoading = false
         shell.contentMode = FileMemory.value(shell.fileURL, "view", default: shell.contentMode)
         if !format.structuredAvailable { shell.contentMode = .text }
+        // A new, untitled document opens ready for typing.
+        if shell.fileURL == nil && !shell.isEditing { setEditing(true) }
         let files = await FolderFiles.list(near: shell.fileURL, family: shell.family)
         shell.folderFiles = files
     }
@@ -84,7 +86,7 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
     }
 
     public func saveCopy() {
-        let url = DocumentWriter.saveCopy(shell.buffer.text, original: shell.fileURL, defaultName: shell.fileName) { [weak self] url in
+        let url = DocumentWriter.saveCopy(shell.buffer.text, original: shell.fileURL, defaultName: shell.fileName, fixed: shell.buffer.fixDescription != nil) { [weak self] url in
             self?.openURL?(url)
         }
         if let url { shell.show(String(localized: "Saved “\(url.lastPathComponent)”")) }
