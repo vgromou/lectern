@@ -47,7 +47,11 @@ struct MarkdownChrome: ViewModifier {
                         .padding(.trailing, 10)
                 }
             }
-            .background(ShiftTapDetector(isBlocked: { model.renderer.pageInputFocused }) { model.toggleContentMode() })
+            .background {
+                if !model.shell.isPreview {
+                    ShiftTapDetector(isBlocked: { model.renderer.pageInputFocused }) { model.toggleContentMode() }
+                }
+            }
     }
 }
 
@@ -231,66 +235,3 @@ struct MarkdownStatusBar: View {
     }
 }
 
-/// Detects a short tap of ⇧ alone (pressed and released within 0.4 s, no other key or click),
-/// while the window is key and no text field has focus.
-struct ShiftTapDetector: NSViewRepresentable {
-    let isBlocked: () -> Bool
-    let action: () -> Void
-
-    func makeNSView(context: Context) -> TapView {
-        let v = TapView()
-        v.isBlocked = isBlocked
-        v.action = action
-        return v
-    }
-
-    func updateNSView(_ v: TapView, context: Context) {
-        v.isBlocked = isBlocked
-        v.action = action
-    }
-
-    static func dismantleNSView(_ v: TapView, coordinator: ()) { v.stop() }
-
-    final class TapView: NSView {
-        var isBlocked: () -> Bool = { false }
-        var action: () -> Void = {}
-        private var monitor: Any?
-        private var downAt: TimeInterval?
-
-        override func viewDidMoveToWindow() {
-            super.viewDidMoveToWindow()
-            stop()
-            guard window != nil else { return }
-            monitor = NSEvent.addLocalMonitorForEvents(matching: [.flagsChanged, .keyDown, .leftMouseDown, .rightMouseDown, .scrollWheel]) { [weak self] e in
-                self?.handle(e)
-                return e
-            }
-        }
-
-        func stop() {
-            if let monitor { NSEvent.removeMonitor(monitor) }
-            monitor = nil
-        }
-
-        private func handle(_ e: NSEvent) {
-            guard e.window === window else { downAt = nil; return }
-            guard e.type == .flagsChanged else { downAt = nil; return }
-            let flags = e.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.capsLock, .numericPad, .function])
-            if flags == .shift {
-                downAt = e.timestamp
-            } else if flags.isEmpty, let t = downAt {
-                downAt = nil
-                guard e.timestamp - t < 0.4, !isBlocked(), !textInputFocused() else { return }
-                action()
-            } else {
-                downAt = nil
-            }
-        }
-
-        private func textInputFocused() -> Bool {
-            guard let r = window?.firstResponder else { return false }
-            if let tv = r as? NSTextView { return tv.isEditable || tv.isFieldEditor }
-            return r is NSTextField
-        }
-    }
-}

@@ -36,6 +36,8 @@ public final class ShellState {
     public var fontSize: CGFloat = Preferences.defaultFontSize
     public var toast: Toast?
     public var folderFiles: [FolderFile] = []
+    /// True in a Quick Look preview: nothing is remembered per file and there is no sidebar or editor.
+    public var isPreview = false
     /// Opens another document in Lectern (links to Markdown files).
     @ObservationIgnored public var openDocument: ((URL) -> Void)?
 

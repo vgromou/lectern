@@ -7,6 +7,7 @@
     "%@ (auto)" : {
       "comment" : "Format capsule, e.g. XML 1.0 · UTF-8 (auto)"
     },
+    "%@ isn’t available: the file is damaged" : {},
     "%lld" : {},
     "%lld arrays" : {
       "localizations" : {
@@ -593,6 +594,28 @@
     "Extra content after the end of the document" : {
       "comment" : "Parse error"
     },
+    "File is damaged · %lld errors" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "File is damaged · %lld error"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "File is damaged · %lld errors"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "File not found next to the document" : {},
     "Files in Folder" : {},
     "Files in “%@”" : {},
@@ -707,7 +730,9 @@
     "On one line" : {},
     "Only matches in tree" : {},
     "Open Link in Browser" : {},
+    "Open in %@" : {},
     "Open in Browser" : {},
+    "Open in Lectern" : {},
     "Original" : {},
     "Original: %@ %@" : {
       "localizations" : {

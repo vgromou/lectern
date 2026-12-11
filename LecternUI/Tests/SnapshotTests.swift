@@ -101,6 +101,33 @@ import SwiftUI
         FileMemory.set(nil, UISamples.url("git-guide.md"), "dialect")
     }
 
+    @Test func quickLookPreviews() async throws {
+        for (name, family) in [("orders.json", DocumentFamily.json), ("broken.json", .json), ("catalog.xml", .xml), ("broken.xml", .xml), ("git-guide.md", .markdown)] {
+            let url = UISamples.url(name)
+            let data = try Data(contentsOf: url)
+            let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 900, height: 640), styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            let host = NSHostingView(rootView: QuickLookPreview.view(data: data, url: url, family: family))
+            host.wantsLayer = true
+            window.contentView = host
+            for _ in 0..<(family == .markdown ? 50 : 25) {
+                try await Task.sleep(for: .milliseconds(50))
+                host.layoutSubtreeIfNeeded()
+            }
+            let rep = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            if let layer = host.layer, let ctx = NSGraphicsContext(bitmapImageRep: rep) {
+                ctx.cgContext.translateBy(x: 0, y: host.bounds.height)
+                ctx.cgContext.scaleBy(x: 1, y: -1)
+                layer.render(in: ctx.cgContext)
+            }
+            #expect(rep.pixelsWide > 0)
+            if let dir = ProcessInfo.processInfo.environment["LECTERN_SNAPSHOT_DIR"] {
+                try rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir).appendingPathComponent("ql-\(name).png"))
+            }
+            window.close()
+        }
+    }
+
     @Test func jsonDetails() async throws {
         let orders = UISamples.url("orders.json")
         FileMemory.set(nil, orders, "view")

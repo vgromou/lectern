@@ -67,3 +67,8 @@ One line per non-obvious decision. Order of authority: SPEC, then mockup, then t
 - PlantUML uses a local `plantuml` (Smetana layout, no Graphviz) first; otherwise the source shows with "Render on Server…", which asks once and can remember the answer, or the Settings toggle.
 - Dialect Auto renders every construct; a chosen dialect turns off the constructs it lacks, which then show as plain text and are counted next to the dialect capsule.
 - Rendered text is 16 px at the default text size and follows the shared zoom (⌘+/⌘−), so Rendered and Source zoom together.
+- Quick Look previews reuse each app's format and views in a compact layout (no sidebar, toolbar or editor) and never remember a view per file; the readable view always opens first.
+- ⇧ in Quick Look: the preview's window belongs to the Quick Look panel, so besides the local `flagsChanged` monitor the view samples `NSEvent.modifierFlags` every 30 ms while it is on screen and stops sampling once the monitor receives events; a 0.3 s debounce keeps one tap from firing twice. Verified that `qlmanage -p` loads all three extensions; key delivery itself needs a person at the keyboard.
+- "Open in Lectern" in Quick Look opens the file with the extension's host app (`App.app/Contents/PlugIns/X.appex`) through `NSWorkspace`, so it works for whichever Lectern apps are installed.
+- In Quick Look the HUD and corner switch use the app's view names (Tree/Text, Rendered/Source) rather than the mockup's "Structure", so one window and its preview read the same.
+- SVG files keep the system's image preview in Quick Look (the system previewer wins for `public.svg-image`); Lectern XML still opens them as XML.

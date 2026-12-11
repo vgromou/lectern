@@ -318,7 +318,7 @@ public final class MarkdownFormat: ReaderFormat {
         guard m != shell.contentMode else { return }
         let section = activeHeading
         shell.contentMode = m
-        FileMemory.set(m.rawValue, shell.fileURL, "view")
+        if !shell.isPreview { FileMemory.set(m.rawValue, shell.fileURL, "view") }
         if let section {
             if m == .structured { renderer.scrollTo(section) } else if let h = analysis.headings.first(where: { $0.slug == section }) {
                 sourceActive = section
