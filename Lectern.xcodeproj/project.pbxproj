@@ -1,0 +1,1376 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		06346E26F4131832BE27EADE /* PreviewTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0CF63A4D65A7D02A242C73 /* PreviewTarget.swift */; };
+		0730109CB288DD90B3D9A61C /* LecternJSONApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE46E08C1EBA8D79A81799EB /* LecternJSONApp.swift */; };
+		17549467C494D7774091981E /* LecternUI.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5E8263E19BB9EF54FC7DD1D9 /* LecternUI.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		195E761598E7C0855A133302 /* LecternUI.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5E8263E19BB9EF54FC7DD1D9 /* LecternUI.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		1DF1445F37580E82FD79A50A /* Exports.swift in Sources */ = {isa = PBXBuildFile; fileRef = 872CF6194F5EC03867D896C0 /* Exports.swift */; };
+		21E6522277BB7F1A9263D2D4 /* PreviewTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CEB7DE66651609ADFAAB908 /* PreviewTarget.swift */; };
+		27F9B1435EF488DCB8268508 /* AppSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEF68D0C62DAF0E025A1DE92 /* AppSupport.swift */; };
+		29C999DBCC768D29598D5BCF /* LecternUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5E8263E19BB9EF54FC7DD1D9 /* LecternUI.framework */; };
+		370AA545EC705F3324553B45 /* LecternMarkdownApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 590E81872747734C7A38D18E /* LecternMarkdownApp.swift */; };
+		3C41AFAD22DF36A34B90A8DD /* LecternXMLApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10D65FADE12FC387D1490B4D /* LecternXMLApp.swift */; };
+		4408F83EF9D63E3E87F92883 /* LecternUI.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5E8263E19BB9EF54FC7DD1D9 /* LecternUI.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		4EF5ADE1CF33953ED6E7CB24 /* PreviewTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 009EC30239852FFAF340EB01 /* PreviewTarget.swift */; };
+		611D473B3B0F53547C57ABF9 /* AppSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEF68D0C62DAF0E025A1DE92 /* AppSupport.swift */; };
+		67A6EEEFD85D183199B52A46 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7D6E8C4CB4102BC8DC544D6A /* Assets.xcassets */; };
+		69EA7B876C8973A81F7DDA00 /* LecternUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5E8263E19BB9EF54FC7DD1D9 /* LecternUI.framework */; };
+		72B1C2B5727CBCF6FD998E6E /* LecternUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BAF39E7CDEC307FF351CF17 /* LecternUITests.swift */; };
+		77CCF56C231799DDF63D63DF /* LecternUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5E8263E19BB9EF54FC7DD1D9 /* LecternUI.framework */; };
+		900633D9BCB825218DDD51F9 /* TextFileDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DE5294685BEECA556AE2693 /* TextFileDocument.swift */; };
+		92A1540D3E58B9426311C603 /* LecternJSONQL.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A7AF6AACB6A93728B88DAA16 /* LecternJSONQL.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		994ADA4F511C88C438BEC67E /* PreviewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9888D55D8EE9EBC1A11022CB /* PreviewViewController.swift */; };
+		9E72566F95713F4EFB4D0793 /* PreviewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9888D55D8EE9EBC1A11022CB /* PreviewViewController.swift */; };
+		AB0F97B420A4F15425FD474F /* LecternUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5E8263E19BB9EF54FC7DD1D9 /* LecternUI.framework */; };
+		AB966036754CA48A4611CF69 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F100EAA1CA2FCCB31266C7DF /* Assets.xcassets */; };
+		B02B88554793B95020FB573C /* LecternKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6B76A66A6FDFDC4F50523CCB /* LecternKit */; };
+		B6A5305C599C21F9CF5BB451 /* AppSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEF68D0C62DAF0E025A1DE92 /* AppSupport.swift */; };
+		BE4D4F6F3BA1DDADD7633547 /* LecternUI.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 5E8263E19BB9EF54FC7DD1D9 /* LecternUI.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		C512F2C42644B2155AD95B4C /* LecternUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5E8263E19BB9EF54FC7DD1D9 /* LecternUI.framework */; };
+		D9F16582904CFB7F3C13B3AE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F5B2DDF78D87F2A1F449A85B /* Assets.xcassets */; };
+		DBCCEF52F06139E1F900527F /* LecternMarkdownQL.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CE6032E9FE40BDB85C8682AB /* LecternMarkdownQL.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E2D952707D08FEFB8C1343E9 /* LecternXMLQL.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1E67ED19E5BB702EFBEC0741 /* LecternXMLQL.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E38E01CC9F417C4F2D27829D /* LecternUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5E8263E19BB9EF54FC7DD1D9 /* LecternUI.framework */; };
+		EED126AE965462A2FD08FD3C /* PreviewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9888D55D8EE9EBC1A11022CB /* PreviewViewController.swift */; };
+		F1AC94EBEB8B73933215B21D /* DocumentPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00F50F0B3588DF0A4F09638A /* DocumentPlaceholderView.swift */; };
+		F85C51BCBFE1C2A15879CDF2 /* LecternUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5E8263E19BB9EF54FC7DD1D9 /* LecternUI.framework */; };
+		FEFD3B2930F5063794D05788 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C9CFD10C67F8D530907739B8 /* Localizable.xcstrings */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		04B32FEB0AE513D371CAFF7C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B6C67E24FE9C135E16D7C182 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EABC771BFFF977BD92C0B34D;
+			remoteInfo = LecternUI;
+		};
+		1089217FEA3EEA3791326315 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B6C67E24FE9C135E16D7C182 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4662B2793B2464BE4F6D92EE;
+			remoteInfo = LecternXMLQL;
+		};
+		662C95E0A0F585DB1BE09EC2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B6C67E24FE9C135E16D7C182 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EABC771BFFF977BD92C0B34D;
+			remoteInfo = LecternUI;
+		};
+		9622653202F844B7C65A49A9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B6C67E24FE9C135E16D7C182 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 614ED1C16615DFCBFA553115;
+			remoteInfo = LecternMarkdownQL;
+		};
+		BFCB8B26056D81BE0C38B4B8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B6C67E24FE9C135E16D7C182 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EABC771BFFF977BD92C0B34D;
+			remoteInfo = LecternUI;
+		};
+		D746DA5DAC66D8350F4270ED /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B6C67E24FE9C135E16D7C182 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EABC771BFFF977BD92C0B34D;
+			remoteInfo = LecternUI;
+		};
+		DE83A237E4F3B56D26BF3326 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B6C67E24FE9C135E16D7C182 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EABC771BFFF977BD92C0B34D;
+			remoteInfo = LecternUI;
+		};
+		E62A290CC78D0AB67BA4B691 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B6C67E24FE9C135E16D7C182 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D98F1C50F0C010765F4A514C;
+			remoteInfo = LecternJSONQL;
+		};
+		E9D6EDAD2B44931A8D912F94 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B6C67E24FE9C135E16D7C182 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EABC771BFFF977BD92C0B34D;
+			remoteInfo = LecternUI;
+		};
+		ED67AC9E1D1AB39C808983C2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B6C67E24FE9C135E16D7C182 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EABC771BFFF977BD92C0B34D;
+			remoteInfo = LecternUI;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		43DB6939D7DDE45E0B180E9B /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				195E761598E7C0855A133302 /* LecternUI.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		51CDE69A3A9A50FA13CBDDD3 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				92A1540D3E58B9426311C603 /* LecternJSONQL.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		68BB167176225A1EA96C1CCC /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				4408F83EF9D63E3E87F92883 /* LecternUI.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E164707913A593804C72C743 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				E2D952707D08FEFB8C1343E9 /* LecternXMLQL.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E44463C0A0A0AC8FE5758AB8 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				DBCCEF52F06139E1F900527F /* LecternMarkdownQL.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ED2A4F7DAA074E295A93429C /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				BE4D4F6F3BA1DDADD7633547 /* LecternUI.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FDEA0710535ED84BCD5C598B /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				17549467C494D7774091981E /* LecternUI.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		009EC30239852FFAF340EB01 /* PreviewTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewTarget.swift; sourceTree = "<group>"; };
+		00F50F0B3588DF0A4F09638A /* DocumentPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentPlaceholderView.swift; sourceTree = "<group>"; };
+		0BAF39E7CDEC307FF351CF17 /* LecternUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LecternUITests.swift; sourceTree = "<group>"; };
+		10D65FADE12FC387D1490B4D /* LecternXMLApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LecternXMLApp.swift; sourceTree = "<group>"; };
+		16699435DB487DBCB97C6A73 /* Lectern Markdown.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Lectern Markdown.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		1E67ED19E5BB702EFBEC0741 /* LecternXMLQL.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LecternXMLQL.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		590E81872747734C7A38D18E /* LecternMarkdownApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LecternMarkdownApp.swift; sourceTree = "<group>"; };
+		5CEB7DE66651609ADFAAB908 /* PreviewTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewTarget.swift; sourceTree = "<group>"; };
+		5E8263E19BB9EF54FC7DD1D9 /* LecternUI.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = LecternUI.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		5F0CF63A4D65A7D02A242C73 /* PreviewTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewTarget.swift; sourceTree = "<group>"; };
+		7D6E8C4CB4102BC8DC544D6A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		872CF6194F5EC03867D896C0 /* Exports.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Exports.swift; sourceTree = "<group>"; };
+		8875E668B08D37A7C1FE78D8 /* LecternUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LecternUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8DE5294685BEECA556AE2693 /* TextFileDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextFileDocument.swift; sourceTree = "<group>"; };
+		95A4B2B22C6DB2DA04EC54C3 /* XML.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = XML.entitlements; sourceTree = "<group>"; };
+		9888D55D8EE9EBC1A11022CB /* PreviewViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewViewController.swift; sourceTree = "<group>"; };
+		9DE9E68BEDE49826AD848A4C /* Lectern XML.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Lectern XML.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A7AF6AACB6A93728B88DAA16 /* LecternJSONQL.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LecternJSONQL.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AE46E08C1EBA8D79A81799EB /* LecternJSONApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LecternJSONApp.swift; sourceTree = "<group>"; };
+		C9CFD10C67F8D530907739B8 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		CAFE270A9DAE33707A27C461 /* Markdown.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Markdown.entitlements; sourceTree = "<group>"; };
+		CE6032E9FE40BDB85C8682AB /* LecternMarkdownQL.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LecternMarkdownQL.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D2341E0551FE0FA65CD4C42F /* Lectern JSON.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Lectern JSON.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		F100EAA1CA2FCCB31266C7DF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F1766A3F7B3A479F5113599B /* LecternKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LecternKit; path = LecternKit; sourceTree = SOURCE_ROOT; };
+		F5B2DDF78D87F2A1F449A85B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FEF68D0C62DAF0E025A1DE92 /* AppSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSupport.swift; sourceTree = "<group>"; };
+		FFB58C8C50C576658E1F5699 /* JSON.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = JSON.entitlements; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0A53F75EA8BBCEA06FF52911 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E38E01CC9F417C4F2D27829D /* LecternUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		174A96B8A91EE856DEF1B2CC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				29C999DBCC768D29598D5BCF /* LecternUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2917EE835168313124F2FEE8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				77CCF56C231799DDF63D63DF /* LecternUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9248A84C936038B434C57B4F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B02B88554793B95020FB573C /* LecternKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9AA0BB60C6AEEB35ABF71336 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				69EA7B876C8973A81F7DDA00 /* LecternUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AC9781750F51CADB290881AB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F85C51BCBFE1C2A15879CDF2 /* LecternUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F4DBB8D8A140A0221DAF2B16 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB0F97B420A4F15425FD474F /* LecternUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FA8444F6299BC669A2DCF778 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C512F2C42644B2155AD95B4C /* LecternUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		057359AF7F4FA8D4D50F5C18 /* MarkdownQL */ = {
+			isa = PBXGroup;
+			children = (
+				5F0CF63A4D65A7D02A242C73 /* PreviewTarget.swift */,
+			);
+			path = MarkdownQL;
+			sourceTree = "<group>";
+		};
+		06869EAA39C35671A63979B1 /* JSONQL */ = {
+			isa = PBXGroup;
+			children = (
+				5CEB7DE66651609ADFAAB908 /* PreviewTarget.swift */,
+			);
+			path = JSONQL;
+			sourceTree = "<group>";
+		};
+		0B88053FC00DFA0629FD05D1 /* Apps */ = {
+			isa = PBXGroup;
+			children = (
+				E434E9224A52A78B5747A002 /* JSON */,
+				AA83046D3040B1621F955E52 /* Markdown */,
+				4247F2C9286366FABA0DE947 /* Shared */,
+				69156CC1E55F7F0409FE0410 /* XML */,
+			);
+			path = Apps;
+			sourceTree = "<group>";
+		};
+		21E10300DB84FEF21F8978E8 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				9888D55D8EE9EBC1A11022CB /* PreviewViewController.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		2AD869AC3E6231F292F5226A /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				F1766A3F7B3A479F5113599B /* LecternKit */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		4200280ECC8AA9627F16F256 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				0BAF39E7CDEC307FF351CF17 /* LecternUITests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		4247F2C9286366FABA0DE947 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				FEF68D0C62DAF0E025A1DE92 /* AppSupport.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		69156CC1E55F7F0409FE0410 /* XML */ = {
+			isa = PBXGroup;
+			children = (
+				F5B2DDF78D87F2A1F449A85B /* Assets.xcassets */,
+				10D65FADE12FC387D1490B4D /* LecternXMLApp.swift */,
+				95A4B2B22C6DB2DA04EC54C3 /* XML.entitlements */,
+			);
+			path = XML;
+			sourceTree = "<group>";
+		};
+		77C832194A39C5A473F85B1A /* XMLQL */ = {
+			isa = PBXGroup;
+			children = (
+				009EC30239852FFAF340EB01 /* PreviewTarget.swift */,
+			);
+			path = XMLQL;
+			sourceTree = "<group>";
+		};
+		8F455F8B0960C3D33679CC3C /* LecternUI */ = {
+			isa = PBXGroup;
+			children = (
+				D19CF2B77D550DD2D9CFC1E1 /* Resources */,
+				B99EF212DF6C8721DB1833BB /* Sources */,
+				4200280ECC8AA9627F16F256 /* Tests */,
+			);
+			path = LecternUI;
+			sourceTree = "<group>";
+		};
+		9E7EB93F69A5755C8FE019FE = {
+			isa = PBXGroup;
+			children = (
+				0B88053FC00DFA0629FD05D1 /* Apps */,
+				8F455F8B0960C3D33679CC3C /* LecternUI */,
+				2AD869AC3E6231F292F5226A /* Packages */,
+				D6C292AC3A92824ECB70AA6E /* QuickLook */,
+				B1133EDA37CBDBCDC1469416 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A18B65A17845610C246F1793 /* Documents */ = {
+			isa = PBXGroup;
+			children = (
+				00F50F0B3588DF0A4F09638A /* DocumentPlaceholderView.swift */,
+				8DE5294685BEECA556AE2693 /* TextFileDocument.swift */,
+			);
+			path = Documents;
+			sourceTree = "<group>";
+		};
+		AA83046D3040B1621F955E52 /* Markdown */ = {
+			isa = PBXGroup;
+			children = (
+				7D6E8C4CB4102BC8DC544D6A /* Assets.xcassets */,
+				590E81872747734C7A38D18E /* LecternMarkdownApp.swift */,
+				CAFE270A9DAE33707A27C461 /* Markdown.entitlements */,
+			);
+			path = Markdown;
+			sourceTree = "<group>";
+		};
+		B1133EDA37CBDBCDC1469416 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D2341E0551FE0FA65CD4C42F /* Lectern JSON.app */,
+				16699435DB487DBCB97C6A73 /* Lectern Markdown.app */,
+				9DE9E68BEDE49826AD848A4C /* Lectern XML.app */,
+				A7AF6AACB6A93728B88DAA16 /* LecternJSONQL.appex */,
+				CE6032E9FE40BDB85C8682AB /* LecternMarkdownQL.appex */,
+				5E8263E19BB9EF54FC7DD1D9 /* LecternUI.framework */,
+				8875E668B08D37A7C1FE78D8 /* LecternUITests.xctest */,
+				1E67ED19E5BB702EFBEC0741 /* LecternXMLQL.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B99EF212DF6C8721DB1833BB /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				A18B65A17845610C246F1793 /* Documents */,
+				E3958CD8563B3B827DAC45BE /* Support */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		D19CF2B77D550DD2D9CFC1E1 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				C9CFD10C67F8D530907739B8 /* Localizable.xcstrings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		D6C292AC3A92824ECB70AA6E /* QuickLook */ = {
+			isa = PBXGroup;
+			children = (
+				06869EAA39C35671A63979B1 /* JSONQL */,
+				057359AF7F4FA8D4D50F5C18 /* MarkdownQL */,
+				21E10300DB84FEF21F8978E8 /* Shared */,
+				77C832194A39C5A473F85B1A /* XMLQL */,
+			);
+			path = QuickLook;
+			sourceTree = "<group>";
+		};
+		E3958CD8563B3B827DAC45BE /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				872CF6194F5EC03867D896C0 /* Exports.swift */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+		E434E9224A52A78B5747A002 /* JSON */ = {
+			isa = PBXGroup;
+			children = (
+				F100EAA1CA2FCCB31266C7DF /* Assets.xcassets */,
+				FFB58C8C50C576658E1F5699 /* JSON.entitlements */,
+				AE46E08C1EBA8D79A81799EB /* LecternJSONApp.swift */,
+			);
+			path = JSON;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		069CFF12391FEC3D0EE11179 /* Lectern XML */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4CBA76B5079F2A866ABFBEB7 /* Build configuration list for PBXNativeTarget "Lectern XML" */;
+			buildPhases = (
+				ECC7D97204405D4BF73DC016 /* Sources */,
+				577515A802341DD45B5985AC /* Resources */,
+				AC9781750F51CADB290881AB /* Frameworks */,
+				E164707913A593804C72C743 /* Embed Foundation Extensions */,
+				43DB6939D7DDE45E0B180E9B /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9F1405C2029A2227E239EDF2 /* PBXTargetDependency */,
+				B9AC326839EA7033A964BA7F /* PBXTargetDependency */,
+			);
+			name = "Lectern XML";
+			packageProductDependencies = (
+			);
+			productName = "Lectern XML";
+			productReference = 9DE9E68BEDE49826AD848A4C /* Lectern XML.app */;
+			productType = "com.apple.product-type.application";
+		};
+		4662B2793B2464BE4F6D92EE /* LecternXMLQL */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 91BB372E0A53D568B851FD02 /* Build configuration list for PBXNativeTarget "LecternXMLQL" */;
+			buildPhases = (
+				5F2C8293B1DD9A31B1D3E8DE /* Sources */,
+				0A53F75EA8BBCEA06FF52911 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2D7D989922E6E4036369151E /* PBXTargetDependency */,
+			);
+			name = LecternXMLQL;
+			packageProductDependencies = (
+			);
+			productName = LecternXMLQL;
+			productReference = 1E67ED19E5BB702EFBEC0741 /* LecternXMLQL.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		614ED1C16615DFCBFA553115 /* LecternMarkdownQL */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6F3F67502EE113DC8DBA2E5C /* Build configuration list for PBXNativeTarget "LecternMarkdownQL" */;
+			buildPhases = (
+				64469D86F38288D9E37A5858 /* Sources */,
+				9AA0BB60C6AEEB35ABF71336 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				09112D531C62C4E3D3329F37 /* PBXTargetDependency */,
+			);
+			name = LecternMarkdownQL;
+			packageProductDependencies = (
+			);
+			productName = LecternMarkdownQL;
+			productReference = CE6032E9FE40BDB85C8682AB /* LecternMarkdownQL.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		9CFFF65EB96C9D7398722812 /* LecternUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1B8BEE0B396092A02825A918 /* Build configuration list for PBXNativeTarget "LecternUITests" */;
+			buildPhases = (
+				BA594C328C693D091685F6A4 /* Sources */,
+				2917EE835168313124F2FEE8 /* Frameworks */,
+				68BB167176225A1EA96C1CCC /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B6141B99FAD77BF8198F6E4D /* PBXTargetDependency */,
+			);
+			name = LecternUITests;
+			packageProductDependencies = (
+			);
+			productName = LecternUITests;
+			productReference = 8875E668B08D37A7C1FE78D8 /* LecternUITests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A8A4D20FE9F9971EAE96665B /* Lectern Markdown */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B3EB297B8544E4D3A184C781 /* Build configuration list for PBXNativeTarget "Lectern Markdown" */;
+			buildPhases = (
+				7504F0C3046835A5D7E0A5BC /* Sources */,
+				CFCC145853F97CA2DA8ABE6D /* Resources */,
+				F4DBB8D8A140A0221DAF2B16 /* Frameworks */,
+				E44463C0A0A0AC8FE5758AB8 /* Embed Foundation Extensions */,
+				FDEA0710535ED84BCD5C598B /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9A4A939D2FF9CD7B34FBD9C6 /* PBXTargetDependency */,
+				B1156EEFA7D16C361D3BE78B /* PBXTargetDependency */,
+			);
+			name = "Lectern Markdown";
+			packageProductDependencies = (
+			);
+			productName = "Lectern Markdown";
+			productReference = 16699435DB487DBCB97C6A73 /* Lectern Markdown.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C47B8E2AC7EA2222A0C84561 /* Lectern JSON */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 38F8A7C6234FAA640A8FC46B /* Build configuration list for PBXNativeTarget "Lectern JSON" */;
+			buildPhases = (
+				F2A5AB2374C1290831959B6B /* Sources */,
+				9D7F793F3E9ABE744889FDBC /* Resources */,
+				FA8444F6299BC669A2DCF778 /* Frameworks */,
+				51CDE69A3A9A50FA13CBDDD3 /* Embed Foundation Extensions */,
+				ED2A4F7DAA074E295A93429C /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7CD7AD6477AB5B5083EDCB7F /* PBXTargetDependency */,
+				45AF1274B0C22EAE8B3BACF0 /* PBXTargetDependency */,
+			);
+			name = "Lectern JSON";
+			packageProductDependencies = (
+			);
+			productName = "Lectern JSON";
+			productReference = D2341E0551FE0FA65CD4C42F /* Lectern JSON.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D98F1C50F0C010765F4A514C /* LecternJSONQL */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 145894D4A7DBF53E6428A560 /* Build configuration list for PBXNativeTarget "LecternJSONQL" */;
+			buildPhases = (
+				BC4B6A318BEBC09BE01C05BA /* Sources */,
+				174A96B8A91EE856DEF1B2CC /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9A9ACAA26867E54E7AB7D434 /* PBXTargetDependency */,
+			);
+			name = LecternJSONQL;
+			packageProductDependencies = (
+			);
+			productName = LecternJSONQL;
+			productReference = A7AF6AACB6A93728B88DAA16 /* LecternJSONQL.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		EABC771BFFF977BD92C0B34D /* LecternUI */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 35730ACCDDA2BF9304D7DC75 /* Build configuration list for PBXNativeTarget "LecternUI" */;
+			buildPhases = (
+				3FD5ACD831558DCEEF1E7C80 /* Sources */,
+				8D202C84982BC00750E34A49 /* Resources */,
+				9248A84C936038B434C57B4F /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LecternUI;
+			packageProductDependencies = (
+				6B76A66A6FDFDC4F50523CCB /* LecternKit */,
+			);
+			productName = LecternUI;
+			productReference = 5E8263E19BB9EF54FC7DD1D9 /* LecternUI.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B6C67E24FE9C135E16D7C182 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					069CFF12391FEC3D0EE11179 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					4662B2793B2464BE4F6D92EE = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					614ED1C16615DFCBFA553115 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					9CFFF65EB96C9D7398722812 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					A8A4D20FE9F9971EAE96665B = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					C47B8E2AC7EA2222A0C84561 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					D98F1C50F0C010765F4A514C = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					EABC771BFFF977BD92C0B34D = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 260A8CBDEE671AE2024F232C /* Build configuration list for PBXProject "Lectern" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 9E7EB93F69A5755C8FE019FE;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				ACA7E6E1E84948DDAFFC6619 /* XCLocalSwiftPackageReference "LecternKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B1133EDA37CBDBCDC1469416 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				EABC771BFFF977BD92C0B34D /* LecternUI */,
+				9CFFF65EB96C9D7398722812 /* LecternUITests */,
+				A8A4D20FE9F9971EAE96665B /* Lectern Markdown */,
+				C47B8E2AC7EA2222A0C84561 /* Lectern JSON */,
+				069CFF12391FEC3D0EE11179 /* Lectern XML */,
+				614ED1C16615DFCBFA553115 /* LecternMarkdownQL */,
+				D98F1C50F0C010765F4A514C /* LecternJSONQL */,
+				4662B2793B2464BE4F6D92EE /* LecternXMLQL */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		577515A802341DD45B5985AC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D9F16582904CFB7F3C13B3AE /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8D202C84982BC00750E34A49 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FEFD3B2930F5063794D05788 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9D7F793F3E9ABE744889FDBC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB966036754CA48A4611CF69 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CFCC145853F97CA2DA8ABE6D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				67A6EEEFD85D183199B52A46 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3FD5ACD831558DCEEF1E7C80 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F1AC94EBEB8B73933215B21D /* DocumentPlaceholderView.swift in Sources */,
+				1DF1445F37580E82FD79A50A /* Exports.swift in Sources */,
+				900633D9BCB825218DDD51F9 /* TextFileDocument.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5F2C8293B1DD9A31B1D3E8DE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4EF5ADE1CF33953ED6E7CB24 /* PreviewTarget.swift in Sources */,
+				9E72566F95713F4EFB4D0793 /* PreviewViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		64469D86F38288D9E37A5858 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				06346E26F4131832BE27EADE /* PreviewTarget.swift in Sources */,
+				EED126AE965462A2FD08FD3C /* PreviewViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7504F0C3046835A5D7E0A5BC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B6A5305C599C21F9CF5BB451 /* AppSupport.swift in Sources */,
+				370AA545EC705F3324553B45 /* LecternMarkdownApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BA594C328C693D091685F6A4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				72B1C2B5727CBCF6FD998E6E /* LecternUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC4B6A318BEBC09BE01C05BA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				21E6522277BB7F1A9263D2D4 /* PreviewTarget.swift in Sources */,
+				994ADA4F511C88C438BEC67E /* PreviewViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ECC7D97204405D4BF73DC016 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				611D473B3B0F53547C57ABF9 /* AppSupport.swift in Sources */,
+				3C41AFAD22DF36A34B90A8DD /* LecternXMLApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F2A5AB2374C1290831959B6B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				27F9B1435EF488DCB8268508 /* AppSupport.swift in Sources */,
+				0730109CB288DD90B3D9A61C /* LecternJSONApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		09112D531C62C4E3D3329F37 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EABC771BFFF977BD92C0B34D /* LecternUI */;
+			targetProxy = DE83A237E4F3B56D26BF3326 /* PBXContainerItemProxy */;
+		};
+		2D7D989922E6E4036369151E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EABC771BFFF977BD92C0B34D /* LecternUI */;
+			targetProxy = E9D6EDAD2B44931A8D912F94 /* PBXContainerItemProxy */;
+		};
+		45AF1274B0C22EAE8B3BACF0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D98F1C50F0C010765F4A514C /* LecternJSONQL */;
+			targetProxy = E62A290CC78D0AB67BA4B691 /* PBXContainerItemProxy */;
+		};
+		7CD7AD6477AB5B5083EDCB7F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EABC771BFFF977BD92C0B34D /* LecternUI */;
+			targetProxy = ED67AC9E1D1AB39C808983C2 /* PBXContainerItemProxy */;
+		};
+		9A4A939D2FF9CD7B34FBD9C6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EABC771BFFF977BD92C0B34D /* LecternUI */;
+			targetProxy = BFCB8B26056D81BE0C38B4B8 /* PBXContainerItemProxy */;
+		};
+		9A9ACAA26867E54E7AB7D434 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EABC771BFFF977BD92C0B34D /* LecternUI */;
+			targetProxy = D746DA5DAC66D8350F4270ED /* PBXContainerItemProxy */;
+		};
+		9F1405C2029A2227E239EDF2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EABC771BFFF977BD92C0B34D /* LecternUI */;
+			targetProxy = 04B32FEB0AE513D371CAFF7C /* PBXContainerItemProxy */;
+		};
+		B1156EEFA7D16C361D3BE78B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 614ED1C16615DFCBFA553115 /* LecternMarkdownQL */;
+			targetProxy = 9622653202F844B7C65A49A9 /* PBXContainerItemProxy */;
+		};
+		B6141B99FAD77BF8198F6E4D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EABC771BFFF977BD92C0B34D /* LecternUI */;
+			targetProxy = 662C95E0A0F585DB1BE09EC2 /* PBXContainerItemProxy */;
+		};
+		B9AC326839EA7033A964BA7F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4662B2793B2464BE4F6D92EE /* LecternXMLQL */;
+			targetProxy = 1089217FEA3EEA3791326315 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		02518A50CDE4BE88CECC3DA1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Apps/Markdown/Markdown.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Apps/Markdown/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.lectern.markdown;
+				PRODUCT_NAME = "Lectern Markdown";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		0377E5B58EDDA8DA3759637F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = QuickLook/QuickLook.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = QuickLook/MarkdownQL/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.lectern.markdown.quicklook;
+				PRODUCT_NAME = LecternMarkdownQL;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		0EBFCB497655670DEB0A43AB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = QuickLook/QuickLook.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = QuickLook/JSONQL/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.lectern.json.quicklook;
+				PRODUCT_NAME = LecternJSONQL;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		0F0C741C0F60E341065B1743 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.lectern.ui.tests;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		21F5A103839B149AF2A1AB11 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = QuickLook/QuickLook.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = QuickLook/XMLQL/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.lectern.xml.quicklook;
+				PRODUCT_NAME = LecternXMLQL;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		274AE850A020761019AD4E20 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = QuickLook/QuickLook.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = QuickLook/JSONQL/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.lectern.json.quicklook;
+				PRODUCT_NAME = LecternJSONQL;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		4D146BA0C88BCB1C7B0F2EE7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Apps/Markdown/Markdown.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Apps/Markdown/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.lectern.markdown;
+				PRODUCT_NAME = "Lectern Markdown";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		61595058FE4F5DCCDB067FEA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_MODULE_VERIFIER = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		74B33E8C5EAEB4F26AB81C33 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_MODULE_VERIFIER = NO;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		79231583E2A1217C4C6A1139 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Apps/JSON/JSON.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Apps/JSON/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.lectern.json;
+				PRODUCT_NAME = "Lectern JSON";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		9400CFA1F6326A0612BA00C0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_IDENTITY = "";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Viktor Gromov";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.lectern.ui;
+				PRODUCT_NAME = LecternUI;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		A185857B89644E75CD22CD68 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.lectern.ui.tests;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		AF23E6C747DA6259F7255378 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = QuickLook/QuickLook.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = QuickLook/MarkdownQL/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.lectern.markdown.quicklook;
+				PRODUCT_NAME = LecternMarkdownQL;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		C37004D877795DA6589772E3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = QuickLook/QuickLook.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = QuickLook/XMLQL/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.lectern.xml.quicklook;
+				PRODUCT_NAME = LecternXMLQL;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		D699F40843E7025FFDC10DE3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Apps/JSON/JSON.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Apps/JSON/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.lectern.json;
+				PRODUCT_NAME = "Lectern JSON";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		E6F07ACFA2928DC7B7AEDD07 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Apps/XML/XML.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Apps/XML/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.lectern.xml;
+				PRODUCT_NAME = "Lectern XML";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		FA2C4424213C14C7A38B6D02 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Apps/XML/XML.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Apps/XML/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.lectern.xml;
+				PRODUCT_NAME = "Lectern XML";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		FCB72D1161A7986DC5143689 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_IDENTITY = "";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Viktor Gromov";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = app.lectern.ui;
+				PRODUCT_NAME = LecternUI;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		145894D4A7DBF53E6428A560 /* Build configuration list for PBXNativeTarget "LecternJSONQL" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				274AE850A020761019AD4E20 /* Debug */,
+				0EBFCB497655670DEB0A43AB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		1B8BEE0B396092A02825A918 /* Build configuration list for PBXNativeTarget "LecternUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A185857B89644E75CD22CD68 /* Debug */,
+				0F0C741C0F60E341065B1743 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		260A8CBDEE671AE2024F232C /* Build configuration list for PBXProject "Lectern" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				61595058FE4F5DCCDB067FEA /* Debug */,
+				74B33E8C5EAEB4F26AB81C33 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		35730ACCDDA2BF9304D7DC75 /* Build configuration list for PBXNativeTarget "LecternUI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9400CFA1F6326A0612BA00C0 /* Debug */,
+				FCB72D1161A7986DC5143689 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		38F8A7C6234FAA640A8FC46B /* Build configuration list for PBXNativeTarget "Lectern JSON" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D699F40843E7025FFDC10DE3 /* Debug */,
+				79231583E2A1217C4C6A1139 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4CBA76B5079F2A866ABFBEB7 /* Build configuration list for PBXNativeTarget "Lectern XML" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FA2C4424213C14C7A38B6D02 /* Debug */,
+				E6F07ACFA2928DC7B7AEDD07 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6F3F67502EE113DC8DBA2E5C /* Build configuration list for PBXNativeTarget "LecternMarkdownQL" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0377E5B58EDDA8DA3759637F /* Debug */,
+				AF23E6C747DA6259F7255378 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		91BB372E0A53D568B851FD02 /* Build configuration list for PBXNativeTarget "LecternXMLQL" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				21F5A103839B149AF2A1AB11 /* Debug */,
+				C37004D877795DA6589772E3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B3EB297B8544E4D3A184C781 /* Build configuration list for PBXNativeTarget "Lectern Markdown" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				02518A50CDE4BE88CECC3DA1 /* Debug */,
+				4D146BA0C88BCB1C7B0F2EE7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		ACA7E6E1E84948DDAFFC6619 /* XCLocalSwiftPackageReference "LecternKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = LecternKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		6B76A66A6FDFDC4F50523CCB /* LecternKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LecternKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = B6C67E24FE9C135E16D7C182 /* Project object */;
+}

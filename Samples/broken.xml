@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config version="2">
+  <server host="localhost" port=8080>
+    <name>Основной & резервный</name>
+    <timeout unit="s">30</timeout>
+    <tls enabled="true">
+  </server>
+  <users>
+    <user id="1" role="admin">anna</user>
+    <user id="2" role="viewer" role="editor">boris</User>
+  </users>
+  <limits>Порог < 5 мс</limits>
+</config>
+<extra/>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Lectern</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5E5CE6"/>
+      <stop offset="1" stop-color="#2C2A9E"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#bg)"/>
+  <path d="M36 40h56M36 58h56M36 76h36" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="90" cy="88" r="12" fill="#FF9F0A"/>
+</svg>

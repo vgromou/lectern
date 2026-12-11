@@ -1,0 +1,23 @@
+{
+  "name": "lectern-site",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Сайт и документация Lectern",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^5.1.0",
+    "@astrojs/mdx": "^4.0.2"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": { "node": ">=20" },
+  "repository": { "type": "git", "url": "https://github.com/example/lectern-site" },
+  "keywords": ["markdown", "json", "macos", "reader"]
+}

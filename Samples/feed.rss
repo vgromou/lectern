@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Заметки разработчика</title>
+    <link>https://example.com/blog</link>
+    <atom:link href="https://example.com/blog/feed.rss" rel="self" type="application/rss+xml"/>
+    <description>Swift, macOS и инструменты</description>
+    <language>ru</language>
+    <lastBuildDate>Thu, 10 Dec 2026 18:20:00 +0300</lastBuildDate>
+    <ttl>60</ttl>
+    <image>
+      <url>https://example.com/blog/cover.png</url>
+      <title>Заметки разработчика</title>
+      <link>https://example.com/blog</link>
+    </image>
+    <!-- Записи отсортированы по дате, новые сверху -->
+    <item>
+      <title>Liquid Glass в SwiftUI: тулбары без хаков</title>
+      <link>https://example.com/blog/liquid-glass-toolbars</link>
+      <guid isPermaLink="false">post-2026-112</guid>
+      <dc:creator>Анна Соколова</dc:creator>
+      <category>SwiftUI</category>
+      <pubDate>Thu, 10 Dec 2026 18:00:00 +0300</pubDate>
+      <description><![CDATA[<p>Собираем <b>тулбар</b> из ToolbarItemGroup и ToolbarSpacer.</p>]]></description>
+      <media:content url="https://example.com/media/toolbar.png" type="image/png" width="1280" height="720"/>
+    </item>
+    <item>
+      <title>Quick Look-расширение за вечер</title>
+      <link>https://example.com/blog/quick-look-extension</link>
+      <guid isPermaLink="false">post-2026-111</guid>
+      <dc:creator>Илья Петров</dc:creator>
+      <category>macOS</category>
+      <pubDate>Mon, 07 Dec 2026 09:30:00 +0000</pubDate>
+      <description><![CDATA[<p>QLPreviewingController, песочница и быстрый старт.</p>]]></description>
+    </item>
+    <item>
+      <title>Подсветка синтаксиса без WebView</title>
+      <link>https://example.com/blog/highlighting</link>
+      <guid isPermaLink="false">post-2026-110</guid>
+      <dc:creator>Анна Соколова</dc:creator>
+      <category>Swift</category>
+      <pubDate>Fri, 27 Nov 2026 20:15:00 +0300</pubDate>
+      <description>Tree-sitter, AttributedString и инкрементальный разбор.</description>
+    </item>
+    <item>
+      <title>Как читать большие XML потоком</title>
+      <link>https://example.com/blog/xml-streaming</link>
+      <guid isPermaLink="false">post-2026-109</guid>
+      <dc:creator>Илья Петров</dc:creator>
+      <category>Производительность</category>
+      <pubDate>Tue, 17 Nov 2026 07:45:00 -0500</pubDate>
+      <description>XMLParser против libxml2: замеры на файлах до 2 ГБ &amp; советы.</description>
+    </item>
+  </channel>
+</rss>
