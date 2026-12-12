@@ -46,6 +46,12 @@ public struct ReaderWindow<F: ReaderFormat>: View {
         // as in Preview, instead of starting below the toolbar with a hard edge.
         .inspector(isPresented: $shell.inspectorShown) {
             format.inspectorView()
+                // With toolbar items of its own the inspector gets its own part of the toolbar and runs the full
+                // height of the window, like the sidebar; its button moves above it while it is shown.
+                .toolbar {
+                    ToolbarSpacer(.flexible)
+                    ToolbarItem { inspectorButton }
+                }
                 .inspectorColumnWidth(min: 240, ideal: 286, max: 400)
         }
         .toolbar(removing: .sidebarToggle)
@@ -180,6 +186,14 @@ public struct ReaderWindow<F: ReaderFormat>: View {
 
     // MARK: Toolbar
 
+    private var inspectorButton: some View {
+        Button { controller.perform(.toggleInspector) } label: {
+            Label(String(localized: "Inspector"), systemImage: "info.circle")
+        }
+        .disabled(!format.inspectorAvailable)
+        .help(String(localized: "Inspector (⌥⌘I)"))
+    }
+
     private var editButton: some View {
         Button { controller.perform(.toggleEdit) } label: {
             Label(shell.isEditing ? String(localized: "Finish Editing") : String(localized: "Edit Text"),
@@ -308,12 +322,7 @@ public struct ReaderWindow<F: ReaderFormat>: View {
 
             if shell.family != .markdown {
                 editButton
-
-                Button { controller.perform(.toggleInspector) } label: {
-                    Label(String(localized: "Inspector"), systemImage: "info.circle")
-                }
-                .disabled(!format.inspectorAvailable)
-                .help(String(localized: "Inspector (⌥⌘I)"))
+                if !shell.inspectorShown { inspectorButton }
             }
         }
 

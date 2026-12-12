@@ -1,7 +1,7 @@
 import SwiftUI
 import AVKit
 
-/// The inspector column: a small "Inspector" heading with a close button, then the details, as on the board.
+/// The inspector column: the details of the selected node. Its show/hide button sits in the toolbar above it.
 struct InspectorPanel<Content: View>: View {
     let shell: ShellState
     @ViewBuilder let content: Content
@@ -9,27 +9,10 @@ struct InspectorPanel<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text(String(localized: "Inspector"))
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Button {
-                        withAnimation { shell.inspectorShown = false }
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 9, weight: .bold))
-                            .frame(width: 22, height: 22)
-                    }
-                    .buttonStyle(HoverCircleButtonStyle())
-                    .foregroundStyle(.secondary)
-                    .help(String(localized: "Hide Inspector"))
-                    .accessibilityLabel(String(localized: "Hide Inspector"))
-                }
                 content
             }
             .padding(.horizontal, 14)
-            .padding(.top, 8)
+            .padding(.top, 4)
             .padding(.bottom, 18)
             .frame(maxWidth: .infinity, alignment: .leading)
         }

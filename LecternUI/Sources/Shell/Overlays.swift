@@ -284,11 +284,17 @@ public struct PathBar<Format: Hashable>: View {
 
     public var body: some View {
         GlassCapsule {
-            Text(String(localized: "Path")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            // Narrow windows drop the leading crumbs first, then the "Path" label, instead of squashing the text.
             ViewThatFits(in: .horizontal) {
                 ForEach(0..<max(1, crumbs.count), id: \.self) { drop in
-                    crumbRow(dropping: drop)
+                    HStack(spacing: 6) {
+                        Text(String(localized: "Path")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .fixedSize()
+                        crumbRow(dropping: drop)
+                    }
                 }
+                crumbRow(dropping: max(0, crumbs.count - 1))
             }
             CapsuleIconButton("doc.on.doc", help: String(localized: "Copy Path"), action: copy)
             Menu {
