@@ -5,6 +5,7 @@ import AppKit
 /// search, inspector, floating glass overlays and the lazily created editor.
 public struct ReaderWindow<F: ReaderFormat>: View {
     @State private var box: ControllerBox<F>
+    @FocusState private var searchFocused: Bool
     private let data: Data
     private let write: (Data) -> Void
     @Environment(\.openDocument) private var openDocument
@@ -45,18 +46,13 @@ public struct ReaderWindow<F: ReaderFormat>: View {
             ReaderDetail(controller: controller)
         }
         // With the sidebar showing search results the field sits at the top of the sidebar, above them.
-        .searchable(text: $shell.query, isPresented: $shell.searchPresented, placement: searchInSidebar ? .sidebar : .toolbar,
-                    prompt: Text(format.searchPrompt))
-        .onSubmit(of: .search) {
-            if format.submitSearch() { return }
-            format.stepMatch(NSEvent.modifierFlags.contains(.shift) ? -1 : 1)
-        }
+        .modifier(SearchField(controller: controller, inSidebar: searchInSidebar))
         // Applied after the search so it is not scoped over the inspector (that would add a second search field above
         // it), and before the toolbar so the window's items stay over the content. The inspector runs the full
         // height of the window, like the sidebar: with toolbar items of its own it gets its own part of the toolbar,
         // and its button moves above it while it is shown.
         .inspector(isPresented: $shell.inspectorShown) {
-            format.inspectorView()
+            InspectorContent(controller: controller)
                 .toolbar {
                     if shell.inspectorShown {
                         ToolbarSpacer(.flexible)
@@ -67,9 +63,15 @@ public struct ReaderWindow<F: ReaderFormat>: View {
         }
         .toolbar(removing: .sidebarToggle)
         .toolbar { toolbar }
-        .onChange(of: shell.query) { controller.queryChanged() }
-        .onChange(of: searchInSidebar) { _, inSidebar in if inSidebar { shell.searchPresented = true } }
-        .onChange(of: shell.searchScope) { controller.queryChanged() }
+        // Focus is requested, not bound through `isPresented`: with the field in the sidebar that binding makes SwiftUI
+        // and AppKit flip it back and forth without end, which hung the window.
+        .searchFocused($searchFocused)
+        .onChange(of: shell.searchPresented) { _, requested in
+            guard requested else { return }
+            searchFocused = true
+            shell.searchPresented = false
+        }
+        .onChange(of: searchInSidebar) { _, inSidebar in if inSidebar { searchFocused = true } }
         .navigationSubtitle(subtitle)
         .background(WindowReader { window in
             shell.attach(to: window)
@@ -82,6 +84,7 @@ public struct ReaderWindow<F: ReaderFormat>: View {
         }
         .task {
             controller.write = write
+            shell.searchChanged = { [weak controller] in controller?.queryChanged() }
             let open = openDocument
             controller.openURL = { url in Task { try? await open(at: url) } }
             controller.openURLAndWait = { url in try? await open(at: url) }
@@ -224,19 +227,7 @@ public struct ReaderWindow<F: ReaderFormat>: View {
         ToolbarSpacer(.fixed)
 
         ToolbarItemGroup {
-            Menu {
-                ForEach(format.copyMenuItems()) { item in
-                    if item.separatorBefore { Divider() }
-                    Button(item.title, action: item.action)
-                        .keyboardShortcut(item.shortcut)
-                        .disabled(!item.isEnabled)
-                }
-            } label: {
-                Label(String(localized: "Copy"), systemImage: "doc.on.doc")
-            } primaryAction: {
-                format.copyPrimary()
-            }
-            .help(format.copyPrimaryTitle)
+            CopyMenu(controller: controller)
 
             if shell.family != .markdown {
                 editButton
@@ -244,22 +235,8 @@ public struct ReaderWindow<F: ReaderFormat>: View {
             }
         }
 
-        if shell.hasQuery {
-            ToolbarItem {
-                HStack(spacing: 2) {
-                    Text(shell.searchNote ?? (shell.matchCount == 0 ? String(localized: "No matches") : String(localized: "\(shell.matchIndex + 1) of \(shell.matchCount)", comment: "Search counter")))
-                        .font(.callout.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 4)
-                    if shell.matchCount > 1 {
-                        Button { format.stepMatch(-1) } label: { Image(systemName: "chevron.up") }
-                            .help(String(localized: "Previous Match (⇧Return)"))
-                        Button { format.stepMatch(1) } label: { Image(systemName: "chevron.down") }
-                            .help(String(localized: "Next Match (Return)"))
-                    }
-                }
-                .buttonStyle(.borderless)
-            }
+        if shell.searchActive {
+            ToolbarItem { SearchCounter(controller: controller) }
         }
     }
 }
@@ -458,6 +435,92 @@ private struct FoldAllButton<F: ReaderFormat>: View {
         }
         .help(title)
         .disabled(expand ? !controller.format.canExpandAll : !controller.format.canCollapseAll)
+    }
+}
+
+/// The inspector's content. SwiftUI keeps an inspector's view alive while it is closed, so this builds it only
+/// while it is open (and while it slides closed): otherwise every click updated the hidden inspector too.
+private struct InspectorContent<F: ReaderFormat>: View {
+    let controller: ReaderController<F>
+    @State private var live = false
+
+    var body: some View {
+        let shown = controller.shell.inspectorShown
+        Group {
+            if shown || live { controller.format.inspectorView() } else { Color.clear }
+        }
+        .task(id: shown) {
+            if shown {
+                live = true
+            } else {
+                try? await Task.sleep(for: .milliseconds(500))
+                if !Task.isCancelled { live = false }
+            }
+        }
+    }
+}
+
+/// The search field, with what Return does in it. A modifier of its own, so the query is read here and typing
+/// does not update the whole window.
+private struct SearchField<F: ReaderFormat>: ViewModifier {
+    let controller: ReaderController<F>
+    let inSidebar: Bool
+
+    func body(content: Content) -> some View {
+        @Bindable var shell = controller.shell
+        content
+            .searchable(text: $shell.query, placement: inSidebar ? .sidebar : .toolbar,
+                        prompt: Text(controller.format.searchPrompt))
+            .onSubmit(of: .search) {
+                let format = controller.format
+                if format.submitSearch() { return }
+                format.stepMatch(NSEvent.modifierFlags.contains(.shift) ? -1 : 1)
+            }
+    }
+}
+
+/// The toolbar's copy button and menu. Its own view: the items depend on the selection, and reading that in the
+/// window would lay the whole toolbar out again on every click.
+private struct CopyMenu<F: ReaderFormat>: View {
+    let controller: ReaderController<F>
+
+    var body: some View {
+        let format = controller.format
+        Menu {
+            ForEach(format.copyMenuItems()) { item in
+                if item.separatorBefore { Divider() }
+                Button(item.title, action: item.action)
+                    .keyboardShortcut(item.shortcut)
+                    .disabled(!item.isEnabled)
+            }
+        } label: {
+            Label(String(localized: "Copy"), systemImage: "doc.on.doc")
+        } primaryAction: {
+            format.copyPrimary()
+        }
+        .help(format.copyPrimaryTitle)
+    }
+}
+
+/// "3 of 11" with the previous and next buttons.
+private struct SearchCounter<F: ReaderFormat>: View {
+    let controller: ReaderController<F>
+
+    var body: some View {
+        let shell = controller.shell
+        HStack(spacing: 2) {
+            Text(shell.searchNote ?? (shell.matchCount == 0 ? String(localized: "No matches") : String(localized: "\(shell.matchIndex + 1) of \(shell.matchCount)", comment: "Search counter")))
+                .font(.callout.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 4)
+            if shell.matchCount > 1 {
+                Button { controller.format.stepMatch(-1) } label: { Image(systemName: "chevron.up") }
+                    .help(String(localized: "Previous Match (⇧Return)"))
+                Button { controller.format.stepMatch(1) } label: { Image(systemName: "chevron.down") }
+                    .help(String(localized: "Next Match (Return)"))
+            }
+        }
+        .buttonStyle(.borderless)
     }
 }
 

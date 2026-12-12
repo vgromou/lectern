@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// One container in the Structure sidebar.
-public struct StructureEntry: Identifiable {
+public struct StructureEntry: Identifiable, Equatable {
     public let id: Int
     public let depth: Int
     public let icon: String
@@ -36,24 +36,9 @@ struct StructureSidebar<Model: TreeSidebarModel>: View {
         List(selection: Binding<Int?>(get: { activeEntry(list) }, set: { if let id = $0 { model.goToStructureEntry(id) } })) {
             Section(String(localized: "Structure")) {
                 ForEach(list) { e in
-                    HStack(spacing: 6) {
-                        Text(e.icon).font(.caption.monospaced()).foregroundStyle(.secondary)
-                        Text(e.label).lineLimit(1)
-                        if let sub = e.sub { Text(sub).foregroundStyle(.secondary).lineLimit(1) }
-                        Spacer(minLength: 4)
-                        let hits = model.hitCount(under: e.id)
-                        if hits > 0 {
-                            Text("\(hits)")
-                                .font(.caption2.monospacedDigit().weight(.semibold))
-                                .padding(.horizontal, 5)
-                                .background(Palette.color("SearchMatch"), in: .capsule)
-                                .foregroundStyle(.black)
-                        } else {
-                            Text("\(e.count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                        }
-                    }
-                    .padding(.leading, CGFloat(e.depth) * 14)
-                    .tag(e.id)
+                    StructureRow(entry: e, hits: model.hitCount(under: e.id))
+                        .equatable()
+                        .tag(e.id)
                 }
             }
         }
@@ -70,6 +55,31 @@ struct StructureSidebar<Model: TreeSidebarModel>: View {
     }
 
     private func activeEntry(_ list: [StructureEntry]) -> Int? { model.activeStructureEntry(list) }
+}
+
+/// One structure entry. Equatable, so a click elsewhere in the sidebar does not lay every row out again.
+private struct StructureRow: View, Equatable {
+    let entry: StructureEntry
+    let hits: Int
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(verbatim: entry.icon).font(.caption.monospaced()).foregroundStyle(.secondary)
+            Text(verbatim: entry.label).lineLimit(1)
+            if let sub = entry.sub { Text(verbatim: sub).foregroundStyle(.secondary).lineLimit(1) }
+            Spacer(minLength: 4)
+            if hits > 0 {
+                Text(verbatim: "\(hits)")
+                    .font(.caption2.monospacedDigit().weight(.semibold))
+                    .padding(.horizontal, 5)
+                    .background(Palette.color("SearchMatch"), in: .capsule)
+                    .foregroundStyle(.black)
+            } else {
+                Text(verbatim: "\(entry.count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.leading, CGFloat(entry.depth) * 14)
+    }
 }
 
 extension TreeSidebarModel {

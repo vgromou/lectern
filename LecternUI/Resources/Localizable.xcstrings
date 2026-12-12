@@ -5003,16 +5003,6 @@
           }
         }
       }
-    },
-    "…" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "…"
-          }
-        }
-      }
     }
   },
   "version" : "1.0"

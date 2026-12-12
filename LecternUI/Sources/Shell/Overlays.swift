@@ -207,27 +207,71 @@ public struct PathCrumb: Identifiable, Hashable {
 }
 
 /// Bottom path bar: "Path  data › [0] › customer", copy button and a path-format menu.
-public struct PathBar<Format: Hashable>: View {
-    /// The crumbs, leaving out the first `dropping` ones behind an ellipsis when the bar is too narrow.
-    private func crumbRow(dropping: Int) -> some View {
-        HStack(spacing: 2) {
-            if let prefix { Text(prefix).foregroundStyle(.secondary) }
-            if crumbs.isEmpty && prefix == nil {
-                Text(String(localized: "whole document")).foregroundStyle(.secondary)
-            }
-            if dropping > 0 { Text("…").foregroundStyle(.secondary) }
-            ForEach(Array(crumbs.enumerated()).dropFirst(dropping), id: \.element.id) { i, c in
-                if i > dropping || (dropping > 0 && i == dropping) { Image(systemName: "chevron.compact.right").foregroundStyle(.tertiary) }
-                Button(c.title) { select(c.id) }
-                    .buttonStyle(.borderless)
-                    .help(c.help)
-            }
+/// The path bar's row: the "Path" label, a lead (prefix), an ellipsis, then the crumbs. Leading crumbs give way
+/// to the ellipsis when the row is too narrow, then the label goes. Hidden parts are placed out of sight.
+private struct CrumbsLayout: Layout {
+    private static let labelGap: CGFloat = 6
+    private static let gap: CGFloat = 2
+
+    /// The subviews shown, in order, for a row of `width`.
+    private func visible(_ sizes: [CGSize], width: CGFloat?) -> [Int] {
+        guard sizes.count >= 3 else { return Array(sizes.indices) }
+        let crumbs = sizes.count - 3
+        func parts(label: Bool, drop: Int) -> [Int] {
+            var out: [Int] = label ? [0] : []
+            if sizes[1].width > 0 { out.append(1) }
+            if drop > 0 { out.append(2) }
+            out += (3 + drop..<sizes.count).map { $0 }
+            return out
         }
-        .font(.callout.monospaced())
-        .lineLimit(1)
-        .fixedSize()
+        let available = width ?? .infinity
+        for drop in 0..<max(1, crumbs) {
+            let p = parts(label: true, drop: drop)
+            if rowWidth(p, sizes) <= available { return p }
+        }
+        return parts(label: false, drop: max(0, crumbs - 1))
     }
 
+    private func rowWidth(_ parts: [Int], _ sizes: [CGSize]) -> CGFloat {
+        var w: CGFloat = 0
+        for (n, i) in parts.enumerated() {
+            if n > 0 { w += parts[n - 1] == 0 ? Self.labelGap : Self.gap }
+            w += sizes[i].width
+        }
+        return w
+    }
+
+    func makeCache(subviews: Subviews) -> [CGSize] {
+        subviews.map { $0.sizeThatFits(.unspecified) }
+    }
+
+    func updateCache(_ cache: inout [CGSize], subviews: Subviews) {
+        cache = makeCache(subviews: subviews)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout [CGSize]) -> CGSize {
+        let sizes = cache
+        let parts = visible(sizes, width: proposal.width)
+        return CGSize(width: rowWidth(parts, sizes), height: sizes.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout [CGSize]) {
+        let sizes = cache
+        let parts = visible(sizes, width: bounds.width)
+        let shown = Set(parts)
+        var x = bounds.minX
+        for (n, i) in parts.enumerated() {
+            if n > 0 { x += parts[n - 1] == 0 ? Self.labelGap : Self.gap }
+            subviews[i].place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading, proposal: ProposedViewSize(sizes[i]))
+            x += sizes[i].width
+        }
+        for i in subviews.indices where !shown.contains(i) {
+            subviews[i].place(at: CGPoint(x: bounds.minX - 100_000, y: bounds.midY), anchor: .leading, proposal: .unspecified)
+        }
+    }
+}
+
+public struct PathBar<Format: Hashable>: View {
     let crumbs: [PathCrumb]
     let prefix: String?
     let formats: [(Format, String, String)]
@@ -250,17 +294,36 @@ public struct PathBar<Format: Hashable>: View {
     public var body: some View {
         GlassCapsule {
             // Narrow windows drop the leading crumbs first, then the "Path" label, instead of squashing the text.
-            ViewThatFits(in: .horizontal) {
-                ForEach(0..<max(1, crumbs.count), id: \.self) { drop in
-                    HStack(spacing: 6) {
-                        Text(String(localized: "Path")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .fixedSize()
-                        crumbRow(dropping: drop)
+            // One layout that measures each crumb once: a ViewThatFits with a candidate per crumb built the row
+            // again for every candidate, which made each click take tens of milliseconds.
+            CrumbsLayout {
+                Text(String(localized: "Path")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .fixedSize()
+                HStack(spacing: 2) {
+                    if let prefix { Text(prefix).foregroundStyle(.secondary) }
+                    if crumbs.isEmpty && prefix == nil {
+                        Text(String(localized: "whole document")).foregroundStyle(.secondary)
                     }
                 }
-                crumbRow(dropping: max(0, crumbs.count - 1))
+                .fixedSize()
+                HStack(spacing: 2) {
+                    Text(verbatim: "…").foregroundStyle(.secondary)
+                    Image(systemName: "chevron.compact.right").foregroundStyle(.tertiary)
+                }
+                .fixedSize()
+                ForEach(Array(crumbs.enumerated()), id: \.element.id) { i, c in
+                    HStack(spacing: 2) {
+                        if i > 0 { Image(systemName: "chevron.compact.right").foregroundStyle(.tertiary) }
+                        Button(c.title) { select(c.id) }
+                            .buttonStyle(.borderless)
+                            .help(c.help)
+                    }
+                    .fixedSize()
+                }
             }
+            .font(.callout.monospaced())
+            .lineLimit(1)
             CapsuleIconButton("doc.on.doc", help: String(localized: "Copy Path"), action: copy)
             Menu {
                 Section(String(localized: "Path Format for Copying")) {

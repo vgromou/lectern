@@ -20,6 +20,7 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
     public var focus: Int?
     public var tables: Set<Int> = [] { didSet { treeVersion += 1 } }
     public private(set) var treeVersion = 0
+    public private(set) var hitsVersion = 0
     public private(set) var expansionVersion = 0
     public var treeReveal: (node: Int, id: UUID)?
     public var previewURL: URL?
@@ -530,14 +531,14 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
         updateTextMatches()
         shell.matchCount = shell.contentMode == .text ? textMatches.count : hits.count
         shell.matchIndex = min(shell.matchIndex, max(0, shell.matchCount - 1))
-        treeVersion += 1
+        hitsVersion += 1
         revealCurrent()
     }
 
     private func clearSearch() {
         searchTask?.cancel()
         searchGeneration += 1
-        if !hits.isEmpty || !textMatches.isEmpty { treeVersion += 1 }
+        if !hits.isEmpty || !textMatches.isEmpty { hitsVersion += 1 }
         hits = []
         hitCounts = [:]
         hitNodes = []
@@ -625,8 +626,8 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
         case .copyAsInFile: copyAsInFile()
         case .copyPlistAsJSON: copyPlistJSON()
         case .expandAll:
-            guard let tree else { return true }
-            expanded = XMLFormat.foldable(tree)
+            guard tree != nil else { return true }
+            expanded = expandAllStep()
         case .collapseAll:
             expanded = []
         case .toggleComments:

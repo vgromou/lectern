@@ -48,7 +48,10 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
         nsView.applyOverlayInsets(context.environment.overlayInsets)
         let c = context.coordinator
         // Read observed state so SwiftUI calls us when it changes.
-        let signature = "\(model.treeVersion)|\(model.shell.dateMode)|\(model.shell.fontSize)|\(model.shell.matchIndex)|\(model.filtering)"
+        // What the rows are (a change rebuilds the outline), and how they look (a change redraws the rows in place).
+        // While only matches are shown, new matches change which rows there are.
+        let signature = "\(model.treeVersion)|\(model.filtering)|\(model.filtering ? model.hitsVersion : 0)"
+        let look = "\(model.shell.dateMode)|\(model.shell.fontSize)|\(model.shell.matchIndex)|\(model.hitsVersion)"
         let expansion = model.expansionVersion
         let reveal = model.treeReveal
         let selection = model.selection
@@ -63,10 +66,25 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
             }
             c.dateMode = model.shell.dateMode
             c.signature = signature
+            c.look = look
             c.reload()
-        } else if expansion != c.expansionVersion {
-            c.syncExpansion()
+        } else {
+            if look != c.look {
+                if c.dateMode != model.shell.dateMode, let layer = c.outline?.enclosingScrollView?.contentView.layer,
+                   !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                    let fade = CATransition()
+                    fade.type = .fade
+                    fade.duration = 0.25
+                    layer.add(fade, forKey: "dates")
+                }
+                let heights = c.fontSize != model.shell.fontSize
+                c.dateMode = model.shell.dateMode
+                c.look = look
+                c.refreshRows(heights: heights)
+            }
+            if expansion != c.expansionVersion { c.syncExpansion() }
         }
+        c.fontSize = model.shell.fontSize
         c.expansionVersion = expansion
         c.syncSelection(selection)
         if let reveal, reveal.id != c.lastReveal {
@@ -80,6 +98,8 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
         let model: Model
         weak var outline: TreeNSOutlineView?
         var signature = ""
+        var look = ""
+        var fontSize: CGFloat = 0
         var dateMode: DateDisplayMode?
         var expansionVersion = -1
         var lastReveal: UUID?
@@ -124,6 +144,7 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
             guard let outline else { return }
             syncing = true
             items.removeAll()
+            opened.removeAll()
             clearChildCache()
             outline.reloadData()
             applyExpansion(nil)
@@ -132,7 +153,30 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
             outline.updateHoverFromPointer()
         }
 
+        /// Redraws the rows that exist with what they show now (dates, font size, current match), without rebuilding
+        /// the outline: rebuilding made a date switch or a zoom step take over 100 ms even on a small file.
+        func refreshRows(heights: Bool) {
+            guard let outline else { return }
+            if heights, outline.numberOfRows > 0 {
+                NSAnimationContext.beginGrouping()
+                NSAnimationContext.current.duration = 0
+                outline.noteHeightOfRows(withIndexesChanged: IndexSet(integersIn: 0..<outline.numberOfRows))
+                NSAnimationContext.endGrouping()
+            }
+            outline.enumerateAvailableRowViews { rowView, row in
+                guard let cell = rowView.view(atColumn: 0) as? TreeRowCell,
+                      let it = outline.item(atRow: row) as? NodeItem, let id = it.nodeID else { return }
+                configure(cell, id)
+            }
+        }
+
         func syncExpansion() {
+            // Closing many rows one by one is slow (Collapse All on a big file took most of a second): build the
+            // outline again instead, which opens only what stays open.
+            if opened.count > 500, opened.count - opened.intersection(model.expanded).count > 500 {
+                reload()
+                return
+            }
             clearChildCache()
             syncing = true
             applyExpansion(nil)
@@ -140,7 +184,10 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
         }
 
         private func applyExpansion(_ parent: NodeItem?) {
+            // One batch: opening rows one by one updated the visible rows each time.
+            outline?.beginUpdates()
             applyExpansion(parent, expanded: model.expanded, filtering: model.filtering)
+            outline?.endUpdates()
         }
 
         /// Opens the model's expanded nodes and closes the rest. Only nodes that are expanded in the model or
@@ -311,7 +358,9 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
         }
 
         private func itemChanged(_ notification: Notification, open: Bool) {
-            if open, let id = (notification.userInfo?["NSObject"] as? NodeItem)?.nodeID { opened.insert(id) }
+            if let id = (notification.userInfo?["NSObject"] as? NodeItem)?.nodeID {
+                if open { opened.insert(id) } else { opened.remove(id) }
+            }
             guard !syncing, let it = notification.userInfo?["NSObject"] as? NodeItem, let id = it.nodeID else { return }
             model.setExpanded(id, open)
             expansionVersion = model.expansionVersion

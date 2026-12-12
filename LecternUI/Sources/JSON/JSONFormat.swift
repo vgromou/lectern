@@ -19,6 +19,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     public var tables: Set<Int> = [] { didSet { treeVersion += 1 } }
     /// Bumps when the tree must reload its rows.
     public private(set) var treeVersion = 0
+    public private(set) var hitsVersion = 0
     public private(set) var expansionVersion = 0
     /// Scroll the tree to a node.
     public var treeReveal: (node: Int, id: UUID)?
@@ -487,14 +488,14 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         updateTextMatches()
         shell.matchCount = shell.contentMode == .text ? textMatches.count : hits.count
         shell.matchIndex = min(shell.matchIndex, max(0, shell.matchCount - 1))
-        treeVersion += 1
+        hitsVersion += 1
         revealCurrent()
     }
 
     private func clearSearch() {
         searchTask?.cancel()
         searchGeneration += 1
-        if !hits.isEmpty || !textMatches.isEmpty { treeVersion += 1 }
+        if !hits.isEmpty || !textMatches.isEmpty { hitsVersion += 1 }
         hits = []
         hitCounts = [:]
         hitNodes = []
@@ -568,8 +569,8 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         case .copyWholeMinified: copyMinified()
         case .copyAsInFile: copyAsInFile()
         case .expandAll:
-            guard let doc else { return true }
-            expanded = Set((0..<doc.nodeCount).filter { doc.isContainer($0) && doc.childCount($0) > 0 })
+            guard doc != nil else { return true }
+            expanded = expandAllStep()
         case .collapseAll:
             guard let doc, let root = doc.root else { return true }
             expanded = [root]

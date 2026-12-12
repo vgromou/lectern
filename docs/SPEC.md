@@ -42,6 +42,7 @@ Distribution: separate small apps on a shared core (Swift package `LecternKit`).
   - Edit: copying, Find… ⌘F, Go to Path….
   - View: modes, expand and collapse, time, zoom ⌘+ ⌘− ⌘0, panels.
 - **Unavailable controls are disabled**, in the toolbar and in menus alike, never clickable with no effect. For example: Expand All when everything is open, Collapse All when everything is closed, zoom at its limits, Actual Size at the default size.
+- **Expand All opens up to 50 000 rows at a time**, level by level. A small file opens fully; a huge one opens further with each press, so the window never freezes.
 
 ## 3. Shared features
 

@@ -22,9 +22,25 @@ public final class ShellState {
     public var inspectorShown = false
 
     // Search
-    public var query = ""
+    public var query = "" {
+        didSet {
+            if query != oldValue { searchChanged?() }
+            let active = hasQuery
+            if searchActive != active { searchActive = active }
+        }
+    }
+
+    /// Whether a search runs (`hasQuery`), kept as its own value so that views showing only that do not update on
+    /// every keystroke.
+    public private(set) var searchActive = false
+    /// Set to put the focus in the search field; the window clears it once done.
     public var searchPresented = false
-    public var searchScope: SearchScope = .all
+    public var searchScope: SearchScope = .all {
+        didSet { if searchScope != oldValue { searchChanged?() } }
+    }
+    /// Called when the query or its scope changes (set by the window's controller). A call, not a view watching
+    /// the query, so typing does not lay the window out.
+    @ObservationIgnored public var searchChanged: (() -> Void)?
     public var filterOnly = false
     /// 0-based index of the current match, and number of matches (set by the format).
     public var matchIndex = 0

@@ -40,6 +40,25 @@ enum UISamples {
         #expect(f.topLevel.count == 3)
     }
 
+    @Test func expandAllOpensBigFilesInSteps() async throws {
+        // 80 objects of 1000 keys: 80 000 rows, more than one press opens.
+        let item = "{" + (0..<1000).map { "\"k\($0)\": {\"v\": \($0)}" }.joined(separator: ",") + "}"
+        let text = "[" + Array(repeating: item, count: 80).joined(separator: ",") + "]"
+        let shell = ShellState(family: .json, fileURL: nil, text: text)
+        let c = ReaderController(format: JSONFormat(shell: shell))
+        await c.initialLoad()
+        let f = c.format
+        _ = f.perform(.collapseAll)
+        _ = f.perform(.expandAll)
+        let first = f.expanded.count
+        #expect(f.canExpandAll)
+        #expect(first > 40)
+        _ = f.perform(.expandAll)
+        #expect(f.expanded.count > first)
+        for _ in 0..<10 where f.canExpandAll { _ = f.perform(.expandAll) }
+        #expect(!f.canExpandAll)
+    }
+
     @Test func structureSidebarEntries() async throws {
         let (_, f) = await load("orders.json")
         let entries = f.structureEntries
