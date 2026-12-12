@@ -18,3 +18,18 @@ extension NSScrollView {
         contentInsets = wanted
     }
 }
+
+extension NSScrollView {
+    /// How far from the top of the clip view content is hidden: the content inset, or the toolbar when the scroll
+    /// view runs under it, whichever is more.
+    var coveredTop: CGFloat {
+        let clip = contentView
+        var top = clip.contentInsets.top
+        if let window {
+            let layout = clip.convert(window.contentLayoutRect, from: nil)
+            let hidden = clip.isFlipped ? layout.minY - clip.bounds.minY : clip.bounds.maxY - layout.maxY
+            top = max(top, hidden)
+        }
+        return top
+    }
+}

@@ -290,11 +290,22 @@ public struct SourceTextView: NSViewRepresentable {
             if let tr = textRange(range) {
                 tv.textLayoutManager?.ensureLayout(for: tr)
             }
-            if r.atTop, let rect = rects(for: NSRange(location: range.location, length: 0)).first ?? rects(for: range).first,
-               let clip = tv.enclosingScrollView?.contentView {
-                let y = max(0, rect.minY - tv.textContainerInset.height - clip.contentInsets.top)
-                clip.scroll(to: NSPoint(x: clip.bounds.minX, y: y - 0))
-                tv.enclosingScrollView?.reflectScrolledClipView(clip)
+            if let rect = rects(for: NSRange(location: range.location, length: 0)).first ?? rects(for: range).first,
+               let scroll = tv.enclosingScrollView {
+                let clip = scroll.contentView
+                let insets = clip.contentInsets
+                let top = scroll.coveredTop
+                let shown = NSRect(x: 0, y: clip.bounds.minY + top, width: 1, height: clip.bounds.height - top - insets.bottom)
+                let y: CGFloat? = {
+                    if r.atTop { return rect.minY - tv.textContainerInset.height - top }
+                    // Already in view: stay. Otherwise bring it to the middle.
+                    if rect.minY >= shown.minY && rect.maxY <= shown.maxY { return nil }
+                    return rect.midY - top - shown.height / 2
+                }()
+                if let y {
+                    let maxY = max(-insets.top, tv.frame.height - clip.bounds.height + insets.bottom)
+                    glide(scroll, to: NSPoint(x: clip.bounds.minX, y: min(max(y, -insets.top), maxY)))
+                }
             } else {
                 tv.scrollRangeToVisible(range)
             }
@@ -304,6 +315,26 @@ public struct SourceTextView: NSViewRepresentable {
             }
             if range.length > 0 { tv.showFindIndicator(for: range) }
             viewportChanged()
+        }
+
+        /// Scrolls smoothly to a point, or at once with Reduce Motion or when the distance is tiny.
+        private func glide(_ scroll: NSScrollView, to target: NSPoint) {
+            let clip = scroll.contentView
+            if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion || abs(clip.bounds.minY - target.y) < 2 {
+                clip.scroll(to: target)
+                scroll.reflectScrolledClipView(clip)
+                return
+            }
+            NSAnimationContext.runAnimationGroup { ctx in
+                ctx.duration = 0.35
+                ctx.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                clip.animator().setBoundsOrigin(target)
+            } completionHandler: { [weak self] in
+                MainActor.assumeIsolated {
+                    scroll.reflectScrolledClipView(clip)
+                    self?.viewportChanged()
+                }
+            }
         }
 
         /// Rectangles (view coordinates) of a UTF-16 range.

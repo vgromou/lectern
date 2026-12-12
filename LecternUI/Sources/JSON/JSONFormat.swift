@@ -284,7 +284,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
             treeReveal = (id, UUID())
             if shell.contentMode == .text, let line = textModel()?.nodeLine[id], let m = cachedText?.model {
                 let lines = UTF16Lines(m.text)
-                shell.requestReveal(utf16: lines.starts[min(line, lines.starts.count - 1)])
+                shell.requestReveal(utf16: lines.starts[min(line, lines.starts.count - 1)], atTop: true)
             }
         }
     }

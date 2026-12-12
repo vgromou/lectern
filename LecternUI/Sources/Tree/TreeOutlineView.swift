@@ -190,13 +190,14 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
             guard let outline, let scroll = outline.enclosingScrollView else { return }
             let clip = scroll.contentView
             let insets = clip.contentInsets
+            let top = scroll.coveredTop
             let visible = clip.bounds
             let rowRect = outline.rect(ofRow: row)
-            let shownTop = visible.minY + insets.top
+            let shownTop = visible.minY + top
             let shownBottom = visible.maxY - insets.bottom
             guard rowRect.minY < shownTop || rowRect.maxY > shownBottom else { return }
             let maxY = max(-insets.top, outline.frame.height - clip.bounds.height + insets.bottom)
-            let y = min(max(rowRect.minY - insets.top - 8, -insets.top), maxY)
+            let y = min(max(rowRect.minY - top - 8, -insets.top), maxY)
             let target = NSPoint(x: clip.bounds.minX, y: y)
             if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
                 clip.scroll(to: target)
