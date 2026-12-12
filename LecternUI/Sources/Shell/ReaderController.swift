@@ -39,6 +39,12 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
         isLoading = false
         shell.contentMode = FileMemory.value(shell.fileURL, "view", default: shell.contentMode)
         if !format.structuredAvailable { shell.contentMode = .text }
+        if let dir = ProcessInfo.processInfo.environment["LECTERN_SNAPSHOT"], let name = shell.fileURL?.lastPathComponent {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2.5))
+                WindowSnapshot.write(named: name, to: dir)
+            }
+        }
         let created = shell.createdAt
         let bytes = shell.buffer.text.utf8.count
         let parse = shell.parseSeconds
@@ -193,5 +199,19 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
         case .copyWhole: format.copyPrimary()
         default: break
         }
+    }
+}
+
+/// Writes the front window as a PNG when the app runs with LECTERN_SNAPSHOT=<folder> (documentation screenshots
+/// and checking localizations without screen-recording access).
+@MainActor enum WindowSnapshot {
+    static func write(named name: String, to dir: String) {
+        guard let window = NSApp.windows.first(where: { $0.isVisible && $0.title.contains((name as NSString).deletingPathExtension) }) ?? NSApp.keyWindow,
+              let view = window.contentView?.superview else { return }
+        guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+        view.cacheDisplay(in: view.bounds, to: rep)
+        let lang = Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "en"
+        let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name)-\(lang).png")
+        try? rep.representation(using: .png, properties: [:])?.write(to: url)
     }
 }

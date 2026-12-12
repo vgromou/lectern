@@ -215,7 +215,7 @@ struct MarkdownStatusBar: View {
     var body: some View {
         HStack(spacing: 8) {
             FormatMenuCapsule(
-                label: String(localized: "Dialect: \(model.dialect.displayName)"),
+                label: String(localized: "Dialect: \(model.dialect == .auto ? String(localized: "Auto") : model.dialect.displayName)"),
                 note: model.dialectNote,
                 choices: MarkdownDialect.allCases.map { ($0, $0 == .auto ? String(localized: "Auto") : $0.displayName, nil as String?) },
                 selection: model.dialect,

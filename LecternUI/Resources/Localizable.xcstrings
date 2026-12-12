@@ -2,13 +2,57 @@
   "sourceLanguage" : "en",
   "strings" : {
     "" : {},
-    " · not saved" : {},
-    "#" : {},
-    "%@ (auto)" : {
-      "comment" : "Format capsule, e.g. XML 1.0 · UTF-8 (auto)"
+    " · not saved" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · не сохранено"
+          }
+        }
+      }
     },
-    "%@ isn’t available: the file is damaged" : {},
-    "%lld" : {},
+    "#" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#"
+          }
+        }
+      }
+    },
+    "%@ (auto)" : {
+      "comment" : "Format capsule, e.g. XML 1.0 · UTF-8 (auto)",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (авто)"
+          }
+        }
+      }
+    },
+    "%@ isn’t available: the file is damaged" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ недоступно: файл повреждён"
+          }
+        }
+      }
+    },
+    "%lld" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        }
+      }
+    },
     "%lld arrays" : {
       "localizations" : {
         "en" : {
@@ -24,6 +68,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld arrays"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld массива"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld массивов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld массив"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld массива"
                 }
               }
             }
@@ -50,6 +124,36 @@
               }
             }
           }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld логических"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld логических"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld логическое"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld логических"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -68,6 +172,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld bytes"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld байта"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld байт"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld байт"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld байта"
                 }
               }
             }
@@ -94,6 +228,36 @@
               }
             }
           }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld символа"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld символов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld символ"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld символа"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -112,6 +276,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld elements"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld элемента"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld элементов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld элемент"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld элемента"
                 }
               }
             }
@@ -138,6 +332,36 @@
               }
             }
           }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ошибки"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ошибок"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ошибка"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ошибки"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -156,6 +380,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld items"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld элемента"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld элементов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld элемент"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld элемента"
                 }
               }
             }
@@ -182,6 +436,36 @@
               }
             }
           }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ключа"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ключей"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ключ"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ключа"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -200,6 +484,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld lines"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld строки"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld строк"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld строка"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld строки"
                 }
               }
             }
@@ -226,10 +540,49 @@
               }
             }
           }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld совпадения"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld совпадений"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld совпадение"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld совпадения"
+                }
+              }
+            }
+          }
         }
       }
     },
-    "%lld min read" : {},
+    "%lld min read" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld мин чтения"
+          }
+        }
+      }
+    },
     "%lld nodes" : {
       "localizations" : {
         "en" : {
@@ -245,6 +598,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld nodes"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld узла"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld узлов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld узел"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld узла"
                 }
               }
             }
@@ -271,6 +654,36 @@
               }
             }
           }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопировано %lld узла"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопировано %lld узлов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопирован %lld узел"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопировано %lld узла"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -289,6 +702,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld nodes copied as XML"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопировано %lld узла как XML"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопировано %lld узлов как XML"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопирован %lld узел как XML"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопировано %lld узла как XML"
                 }
               }
             }
@@ -315,6 +758,36 @@
               }
             }
           }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld числа"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld чисел"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld число"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld числа"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -337,6 +810,36 @@
               }
             }
           }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld объекта"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld объектов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld объект"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld объекта"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -347,6 +850,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld of %2$lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld из %2$lld"
           }
         }
       }
@@ -370,10 +879,49 @@
               }
             }
           }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопировано %lld пути"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопировано %lld путей"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопирован %lld путь"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопировано %lld пути"
+                }
+              }
+            }
+          }
         }
       }
     },
-    "%lld selected ·" : {},
+    "%lld selected ·" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выделено: %lld ·"
+          }
+        }
+      }
+    },
     "%lld strings" : {
       "localizations" : {
         "en" : {
@@ -389,6 +937,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld strings"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld строки"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld строк"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld строка"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld строки"
                 }
               }
             }
@@ -415,34 +993,241 @@
               }
             }
           }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld слова"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld слов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld слово"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld слова"
+                }
+              }
+            }
+          }
         }
       }
     },
-    "==highlight==" : {},
+    "==highlight==" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "==выделение=="
+          }
+        }
+      }
+    },
     "A name is required after “<?”" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После «<?» нужно имя"
+          }
+        }
+      }
     },
-    "A plain JSON.parse would round it to %@" : {},
+    "A plain JSON.parse would round it to %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обычный JSON.parse округлил бы до %@"
+          }
+        }
+      }
+    },
     "A tag name is required after “</”" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После «</» нужно имя тега"
+          }
+        }
+      }
     },
-    "Above 2⁵³: a plain JSON.parse would round this number." : {},
-    "Actual Size" : {},
-    "Actual Size (⌘0)" : {},
-    "Added a comma after %@" : {},
-    "Added the closing “%@”" : {},
-    "All" : {},
-    "All constructs in the document are recognized." : {},
-    "Always send diagrams to the server" : {},
-    "Array" : {},
-    "As Plain Text" : {},
-    "As Rich Text" : {},
-    "As double" : {},
-    "As in file" : {},
-    "As written in the file, each date in its own time zone" : {},
-    "Attribute value copied" : {},
+    "Above 2⁵³: a plain JSON.parse would round this number." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше 2⁵³: обычный JSON.parse округлит это число."
+          }
+        }
+      }
+    },
+    "Actual Size" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фактический размер"
+          }
+        }
+      }
+    },
+    "Actual Size (⌘0)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фактический размер (⌘0)"
+          }
+        }
+      }
+    },
+    "Added a comma after %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавлена запятая после %@"
+          }
+        }
+      }
+    },
+    "Added the closing “%@”" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавлена закрывающая «%@»"
+          }
+        }
+      }
+    },
+    "All" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё"
+          }
+        }
+      }
+    },
+    "All constructs in the document are recognized." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все конструкции документа распознаны."
+          }
+        }
+      }
+    },
+    "Always send diagrams to the server" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всегда отправлять диаграммы на сервер"
+          }
+        }
+      }
+    },
+    "Array" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Массив"
+          }
+        }
+      }
+    },
+    "As Plain Text" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как обычный текст"
+          }
+        }
+      }
+    },
+    "As Rich Text" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как форматированный текст"
+          }
+        }
+      }
+    },
+    "As double" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как double"
+          }
+        }
+      }
+    },
+    "As in file" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как в файле"
+          }
+        }
+      }
+    },
+    "As written in the file, each date in its own time zone" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как записано в файле, у каждой даты свой пояс"
+          }
+        }
+      }
+    },
+    "Attribute value copied" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значение атрибута скопировано"
+          }
+        }
+      }
+    },
     "Attribute value isn’t closed with a quote" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значение атрибута не закрыто кавычкой"
+          }
+        }
+      }
     },
     "Attribute value without quotes: %@=\"%@\"" : {
       "comment" : "Parse error",
@@ -452,17 +1237,57 @@
             "state" : "new",
             "value" : "Attribute value without quotes: %1$@=\"%2$@\""
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значение атрибута без кавычек: %1$@=\"%2$@\""
+          }
         }
       }
     },
     "Attribute “%@” has no value" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У атрибута «%@» нет значения"
+          }
+        }
+      }
     },
-    "Attributes" : {},
+    "Attributes" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Атрибуты"
+          }
+        }
+      }
+    },
     "Attributes need a space between them" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Между атрибутами нужен пробел"
+          }
+        }
+      }
     },
-    "Auto" : {},
+    "Auto" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Авто"
+          }
+        }
+      }
+    },
     "Auto: declared as <?xml version=\"%@\" encoding=\"%@\"?>." : {
       "localizations" : {
         "en" : {
@@ -470,30 +1295,187 @@
             "state" : "new",
             "value" : "Auto: declared as <?xml version=\"%1$@\" encoding=\"%2$@\"?>."
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Авто: объявлен как <?xml version=\"%1$@\" encoding=\"%2$@\"?>."
+          }
         }
       }
     },
-    "Auto: found constructs from %@, all rendered. Code, Mermaid, PlantUML and formulas are recognized in any dialect." : {},
-    "Auto: no <?xml?> declaration, read as UTF-8." : {},
-    "Auto: one JSON value per line, so it opened as JSON Lines." : {},
-    "Auto: only standard Markdown found. Code, Mermaid, PlantUML and formulas are recognized in any dialect." : {},
-    "Auto: strict JSON, RFC 8259." : {},
-    "Auto: the file has comments or trailing commas, so it opened as JSONC." : {},
-    "Auto: the root is <plist>, so it shows as dictionaries and arrays." : {},
-    "Boolean" : {},
+    "Auto: found constructs from %@, all rendered. Code, Mermaid, PlantUML and formulas are recognized in any dialect." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Авто: найдены конструкции %@, все отрисованы. Код, Mermaid, PlantUML и формулы распознаются в любом диалекте."
+          }
+        }
+      }
+    },
+    "Auto: no <?xml?> declaration, read as UTF-8." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Авто: объявления <?xml?> нет, прочитан как UTF-8."
+          }
+        }
+      }
+    },
+    "Auto: one JSON value per line, so it opened as JSON Lines." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Авто: по значению JSON в каждой строке, открыт как JSON Lines."
+          }
+        }
+      }
+    },
+    "Auto: only standard Markdown found. Code, Mermaid, PlantUML and formulas are recognized in any dialect." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Авто: найден только стандартный Markdown. Код, Mermaid, PlantUML и формулы распознаются в любом диалекте."
+          }
+        }
+      }
+    },
+    "Auto: strict JSON, RFC 8259." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Авто: строгий JSON по RFC 8259."
+          }
+        }
+      }
+    },
+    "Auto: the file has comments or trailing commas, so it opened as JSONC." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Авто: в файле есть комментарии или висячие запятые, открыт как JSONC."
+          }
+        }
+      }
+    },
+    "Auto: the root is <plist>, so it shows as dictionaries and arrays." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Авто: корень <plist>, показан словарями и массивами."
+          }
+        }
+      }
+    },
+    "Boolean" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Логическое"
+          }
+        }
+      }
+    },
     "Bracket “%@” isn’t closed" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скобка «%@» не закрыта"
+          }
+        }
+      }
     },
     "CDATA outside the root element" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CDATA вне корневого элемента"
+          }
+        }
+      }
     },
-    "CSS Selector" : {},
-    "Cancel" : {},
-    "Caution" : {},
-    "Change Language" : {},
-    "Child elements" : {},
-    "Click to copy" : {},
-    "Click to switch between local and original time" : {},
+    "CSS Selector" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSS-селектор"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить"
+          }
+        }
+      }
+    },
+    "Caution" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осторожно"
+          }
+        }
+      }
+    },
+    "Change Language" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сменить язык"
+          }
+        }
+      }
+    },
+    "Child elements" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дочерние элементы"
+          }
+        }
+      }
+    },
+    "Click to copy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите, чтобы скопировать"
+          }
+        }
+      }
+    },
+    "Click to switch between local and original time" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите, чтобы переключить местное и исходное время"
+          }
+        }
+      }
+    },
     "Closing </%@> doesn’t match <%@>: case matters" : {
       "comment" : "Parse error",
       "localizations" : {
@@ -502,97 +1484,719 @@
             "state" : "new",
             "value" : "Closing </%1$@> doesn’t match <%2$@>: case matters"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрывающий </%1$@> не совпадает с <%2$@>: регистр важен"
+          }
         }
       }
     },
-    "Code" : {},
-    "Code copied" : {},
-    "Collapse All" : {},
-    "Comments" : {},
+    "Code" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Код"
+          }
+        }
+      }
+    },
+    "Code copied" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Код скопирован"
+          }
+        }
+      }
+    },
+    "Collapse All" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свернуть всё"
+          }
+        }
+      }
+    },
+    "Comments" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Комментарии"
+          }
+        }
+      }
+    },
     "Comments aren’t allowed in JSON" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Комментарии в JSON недопустимы"
+          }
+        }
+      }
     },
-    "Constructs this dialect doesn’t understand and shows as plain text" : {},
-    "Contents" : {},
-    "Copied" : {},
-    "Copied as Markdown" : {},
-    "Copied as in file" : {},
-    "Copied as plain text" : {},
-    "Copied as rich text" : {},
-    "Copied on one line" : {},
-    "Copy" : {},
-    "Copy %lld Nodes" : {},
-    "Copy As in File" : {},
-    "Copy As in File, with Comments" : {},
-    "Copy Code" : {},
-    "Copy JSON" : {},
-    "Copy Path" : {},
-    "Copy Paths" : {},
-    "Copy Property List" : {},
-    "Copy Selection" : {},
-    "Copy Text" : {},
-    "Copy Value" : {},
-    "Copy Whole JSON" : {},
-    "Copy Whole Property List" : {},
-    "Copy Whole XML" : {},
-    "Copy XML" : {},
-    "Copy XML (⌥ — on one line)" : {},
-    "Copy as JSON" : {},
-    "Copy as JSON (⌥ — on one line)" : {},
-    "Copy as Markdown" : {},
-    "Copy as Markdown (⇧⌘C)" : {},
-    "Copy as Plain Text" : {},
-    "Copy as Rich Text" : {},
-    "Copy as XML" : {},
-    "Copy on One Line" : {},
-    "Couldn’t load the image." : {},
-    "Couldn’t render the diagram; the source is in the Code tab." : {},
-    "Couldn’t run plantuml." : {},
+    "Constructs this dialect doesn’t understand and shows as plain text" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конструкции, которые этот диалект не понимает и показывает обычным текстом"
+          }
+        }
+      }
+    },
+    "Contents" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оглавление"
+          }
+        }
+      }
+    },
+    "Copied" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировано"
+          }
+        }
+      }
+    },
+    "Copied as Markdown" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировано как Markdown"
+          }
+        }
+      }
+    },
+    "Copied as in file" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировано как в файле"
+          }
+        }
+      }
+    },
+    "Copied as plain text" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировано как обычный текст"
+          }
+        }
+      }
+    },
+    "Copied as rich text" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировано как форматированный текст"
+          }
+        }
+      }
+    },
+    "Copied on one line" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировано в одну строку"
+          }
+        }
+      }
+    },
+    "Copy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать"
+          }
+        }
+      }
+    },
+    "Copy %lld Nodes" : {
+      "localizations" : {
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопировать %lld узла"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопировать %lld узлов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопировать %lld узел"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопировать %lld узла"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Copy As in File" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать как в файле"
+          }
+        }
+      }
+    },
+    "Copy As in File, with Comments" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать как в файле, с комментариями"
+          }
+        }
+      }
+    },
+    "Copy Code" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать код"
+          }
+        }
+      }
+    },
+    "Copy JSON" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать JSON"
+          }
+        }
+      }
+    },
+    "Copy Path" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать путь"
+          }
+        }
+      }
+    },
+    "Copy Paths" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать пути"
+          }
+        }
+      }
+    },
+    "Copy Property List" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать список свойств"
+          }
+        }
+      }
+    },
+    "Copy Selection" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать выделенное"
+          }
+        }
+      }
+    },
+    "Copy Text" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать текст"
+          }
+        }
+      }
+    },
+    "Copy Value" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать значение"
+          }
+        }
+      }
+    },
+    "Copy Whole JSON" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать весь JSON"
+          }
+        }
+      }
+    },
+    "Copy Whole Property List" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать весь список свойств"
+          }
+        }
+      }
+    },
+    "Copy Whole XML" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать весь XML"
+          }
+        }
+      }
+    },
+    "Copy XML" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать XML"
+          }
+        }
+      }
+    },
+    "Copy XML (⌥ — on one line)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать XML (⌥ — в одну строку)"
+          }
+        }
+      }
+    },
+    "Copy as JSON" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать как JSON"
+          }
+        }
+      }
+    },
+    "Copy as JSON (⌥ — on one line)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать как JSON (⌥ — в одну строку)"
+          }
+        }
+      }
+    },
+    "Copy as Markdown" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать как Markdown"
+          }
+        }
+      }
+    },
+    "Copy as Markdown (⇧⌘C)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать как Markdown (⇧⌘C)"
+          }
+        }
+      }
+    },
+    "Copy as Plain Text" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать как обычный текст"
+          }
+        }
+      }
+    },
+    "Copy as Rich Text" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать как форматированный текст"
+          }
+        }
+      }
+    },
+    "Copy as XML" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать как XML"
+          }
+        }
+      }
+    },
+    "Copy on One Line" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать в одну строку"
+          }
+        }
+      }
+    },
+    "Couldn’t load the image." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить картинку."
+          }
+        }
+      }
+    },
+    "Couldn’t render the diagram; the source is in the Code tab." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось отрисовать диаграмму; исходник на вкладке «Код»."
+          }
+        }
+      }
+    },
+    "Couldn’t run plantuml." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось запустить plantuml."
+          }
+        }
+      }
+    },
     "DOCTYPE must come before the root element" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DOCTYPE должен стоять до корневого элемента"
+          }
+        }
+      }
     },
-    "Declares" : {},
-    "Depth" : {},
-    "Depth inside" : {},
-    "Details" : {},
-    "Detect Automatically" : {},
-    "Diagram" : {},
-    "Diagram source is sent to this server. A local plantuml is used first when installed." : {},
-    "Dialect: %@" : {},
+    "Declares" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Объявляет"
+          }
+        }
+      }
+    },
+    "Depth" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Глубина"
+          }
+        }
+      }
+    },
+    "Depth inside" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Глубина внутри"
+          }
+        }
+      }
+    },
+    "Details" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подробности"
+          }
+        }
+      }
+    },
+    "Detect Automatically" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Определять автоматически"
+          }
+        }
+      }
+    },
+    "Diagram" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диаграмма"
+          }
+        }
+      }
+    },
+    "Diagram source is sent to this server. A local plantuml is used first when installed." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исходник диаграммы отправляется на этот сервер. Если plantuml установлен, сначала используется он."
+          }
+        }
+      }
+    },
+    "Dialect: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диалект: %@"
+          }
+        }
+      }
+    },
     "Duplicate attribute “%@”" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Атрибут «%@» повторяется"
+          }
+        }
+      }
     },
-    "Edit Source Text" : {},
-    "Edit Text" : {},
-    "Edited" : {},
-    "Editor" : {},
-    "Element copied as XML" : {},
-    "Error" : {},
-    "Errors" : {},
-    "Expand All" : {},
+    "Edit Source Text" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Править исходный текст"
+          }
+        }
+      }
+    },
+    "Edit Text" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Править текст"
+          }
+        }
+      }
+    },
+    "Edited" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменён"
+          }
+        }
+      }
+    },
+    "Editor" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Редактор"
+          }
+        }
+      }
+    },
+    "Element copied as XML" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Элемент скопирован как XML"
+          }
+        }
+      }
+    },
+    "Error" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибка"
+          }
+        }
+      }
+    },
+    "Errors" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибки"
+          }
+        }
+      }
+    },
+    "Expand All" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Развернуть всё"
+          }
+        }
+      }
+    },
     "Expected a key" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидался ключ"
+          }
+        }
+      }
     },
     "Expected “%@”" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидалась «%@»"
+          }
+        }
+      }
     },
     "Expected “>” after </%@" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После </%@ ожидалась «>»"
+          }
+        }
+      }
     },
     "Extra bracket" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лишняя скобка"
+          }
+        }
+      }
     },
     "Extra closing tag </%@>" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лишний закрывающий тег </%@>"
+          }
+        }
+      }
     },
     "Extra colon" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лишнее двоеточие"
+          }
+        }
+      }
     },
     "Extra comma" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лишняя запятая"
+          }
+        }
+      }
     },
     "Extra content after the end of the document" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лишнее после конца документа"
+          }
+        }
+      }
     },
     "File is damaged · %lld errors" : {
       "localizations" : {
@@ -613,60 +2217,506 @@
               }
             }
           }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Файл повреждён · %lld ошибки"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Файл повреждён · %lld ошибок"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Файл повреждён · %lld ошибка"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Файл повреждён · %lld ошибки"
+                }
+              }
+            }
+          }
         }
       }
     },
-    "File not found next to the document" : {},
-    "Files in Folder" : {},
-    "Files in “%@”" : {},
-    "Find Next" : {},
-    "Find Previous" : {},
-    "Find a Language" : {},
-    "Find…" : {},
-    "Finish Editing" : {},
-    "Finish Editing (Esc)" : {},
-    "Fix" : {},
-    "Fix unambiguous errors · %lld" : {},
-    "Fixed: %lld changes" : {},
-    "Flat Document" : {},
-    "Floating Table of Contents" : {},
-    "Format chosen manually for this file." : {},
-    "Format: %@" : {},
-    "Format: %@ (auto)" : {},
-    "Formula" : {},
-    "Full Width" : {},
-    "Go to Path…" : {},
-    "Hide Inspector" : {},
-    "Hide Sidebar" : {},
-    "Important" : {},
-    "In this dialect these aren’t recognized: %@. Code and diagrams are always recognized." : {},
-    "Inside the “%@” table. Show that as a tree first." : {},
-    "Inspector" : {},
-    "Inspector (⌥⌘I)" : {},
+    "File not found next to the document" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл не найден рядом с документом"
+          }
+        }
+      }
+    },
+    "Files in Folder" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлы в папке"
+          }
+        }
+      }
+    },
+    "Files in “%@”" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлы в папке «%@»"
+          }
+        }
+      }
+    },
+    "Find Next" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найти далее"
+          }
+        }
+      }
+    },
+    "Find Previous" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найти ранее"
+          }
+        }
+      }
+    },
+    "Find a Language" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найти язык"
+          }
+        }
+      }
+    },
+    "Find…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найти…"
+          }
+        }
+      }
+    },
+    "Finish Editing" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закончить правку"
+          }
+        }
+      }
+    },
+    "Finish Editing (Esc)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закончить правку (Esc)"
+          }
+        }
+      }
+    },
+    "Fix" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исправить"
+          }
+        }
+      }
+    },
+    "Fix unambiguous errors · %lld" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исправить однозначные ошибки · %lld"
+          }
+        }
+      }
+    },
+    "Fixed: %lld changes" : {
+      "localizations" : {
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Исправлено: %lld правки"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Исправлено: %lld правок"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Исправлено: %lld правка"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Исправлено: %lld правки"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Flat Document" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плоский документ"
+          }
+        }
+      }
+    },
+    "Floating Table of Contents" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плавающее оглавление"
+          }
+        }
+      }
+    },
+    "Format chosen manually for this file." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Формат выбран вручную для этого файла."
+          }
+        }
+      }
+    },
+    "Format: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Формат: %@"
+          }
+        }
+      }
+    },
+    "Format: %@ (auto)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Формат: %@ (авто)"
+          }
+        }
+      }
+    },
+    "Formula" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Формула"
+          }
+        }
+      }
+    },
+    "Full Width" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Во всю ширину"
+          }
+        }
+      }
+    },
+    "Go to Path…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перейти к пути…"
+          }
+        }
+      }
+    },
+    "Hide Inspector" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрыть инспектор"
+          }
+        }
+      }
+    },
+    "Hide Sidebar" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрыть боковую панель"
+          }
+        }
+      }
+    },
+    "Important" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Важно"
+          }
+        }
+      }
+    },
+    "In this dialect these aren’t recognized: %@. Code and diagrams are always recognized." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом диалекте не распознаются: %@. Код и диаграммы распознаются всегда."
+          }
+        }
+      }
+    },
+    "Inside the “%@” table. Show that as a tree first." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Внутри таблицы «%@». Сначала покажите её деревом."
+          }
+        }
+      }
+    },
+    "Inspector" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Инспектор"
+          }
+        }
+      }
+    },
+    "Inspector (⌥⌘I)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Инспектор (⌥⌘I)"
+          }
+        }
+      }
+    },
     "Invalid character reference %@" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неверный код символа %@"
+          }
+        }
+      }
     },
     "Invalid escape sequence %@" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неверная escape-последовательность %@"
+          }
+        }
+      }
     },
-    "Issue" : {},
-    "Item %lld" : {},
-    "Items" : {},
-    "JSON copied" : {},
-    "JSON in string" : {},
-    "JSON tree" : {},
-    "Key Path" : {},
+    "Issue" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача"
+          }
+        }
+      }
+    },
+    "Item %lld" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Элемент %lld"
+          }
+        }
+      }
+    },
+    "Items" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Элементы"
+          }
+        }
+      }
+    },
+    "JSON copied" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON скопирован"
+          }
+        }
+      }
+    },
+    "JSON in string" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON в строке"
+          }
+        }
+      }
+    },
+    "JSON tree" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дерево JSON"
+          }
+        }
+      }
+    },
+    "Key Path" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Путь ключей"
+          }
+        }
+      }
+    },
     "Key without quotes" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ без кавычек"
+          }
+        }
+      }
     },
-    "Key, value or $.path" : {},
-    "Key, value or :path" : {},
-    "Keys" : {},
-    "LaTeX (math)" : {},
-    "Language chosen by hand" : {},
-    "Length" : {},
+    "Key, value or $.path" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ, значение или $.путь"
+          }
+        }
+      }
+    },
+    "Key, value or :path" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ, значение или :путь"
+          }
+        }
+      }
+    },
+    "Keys" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключи"
+          }
+        }
+      }
+    },
+    "LaTeX (math)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LaTeX (формула)"
+          }
+        }
+      }
+    },
+    "Language chosen by hand" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык выбран вручную"
+          }
+        }
+      }
+    },
+    "Length" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Длина"
+          }
+        }
+      }
+    },
     "Line %lld" : {
-      "comment" : "Toolbar error menu in the editor"
+      "comment" : "Toolbar error menu in the editor",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строка %lld"
+          }
+        }
+      }
     },
     "Line %lld: %@" : {
       "comment" : "Error capsule: line number and message",
@@ -676,64 +2726,432 @@
             "state" : "new",
             "value" : "Line %1$lld: %2$@"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строка %1$lld: %2$@"
+          }
         }
       }
     },
     "Line break inside a string; use \\n" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевод строки внутри строки, нужен \\n"
+          }
+        }
+      }
     },
-    "Line in file" : {},
-    "Load Image from %@" : {},
-    "Load remote image previews" : {},
-    "Loading…" : {},
-    "Local" : {},
+    "Line in file" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строка в файле"
+          }
+        }
+      }
+    },
+    "Load Image from %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить картинку с %@"
+          }
+        }
+      }
+    },
+    "Load remote image previews" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загружать превью картинок из сети"
+          }
+        }
+      }
+    },
+    "Loading…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка…"
+          }
+        }
+      }
+    },
+    "Local" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Местное"
+          }
+        }
+      }
+    },
     "Local %@" : {
-      "comment" : "Date switch: local time zone"
+      "comment" : "Date switch: local time zone",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Местное %@"
+          }
+        }
+      }
     },
-    "Markdown source" : {},
+    "Markdown source" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исходный Markdown"
+          }
+        }
+      }
+    },
     "Missing colon" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропущено двоеточие"
+          }
+        }
+      }
     },
     "Missing comma" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропущена запятая"
+          }
+        }
+      }
     },
     "Missing value" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет значения"
+          }
+        }
+      }
     },
     "Missing value after “=”" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет значения после «=»"
+          }
+        }
+      }
     },
-    "Name, value or /path" : {},
-    "Names" : {},
-    "Namespace" : {},
-    "Narrow Column" : {},
-    "Next Error" : {},
-    "Next Match (Return)" : {},
-    "No Structure" : {},
-    "No headings" : {},
-    "No matches" : {},
-    "No nested dictionaries or arrays: every value is at the top level." : {},
-    "No nested elements: everything is at the top level." : {},
-    "No nested objects or arrays: every value is at the top level." : {},
-    "No other files" : {},
+    "Name, value or /path" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя, значение или /путь"
+          }
+        }
+      }
+    },
+    "Names" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имена"
+          }
+        }
+      }
+    },
+    "Namespace" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пространство имён"
+          }
+        }
+      }
+    },
+    "Narrow Column" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Узкая колонка"
+          }
+        }
+      }
+    },
+    "Next Error" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующая ошибка"
+          }
+        }
+      }
+    },
+    "Next Match (Return)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующее совпадение (Return)"
+          }
+        }
+      }
+    },
+    "No Structure" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет структуры"
+          }
+        }
+      }
+    },
+    "No headings" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет заголовков"
+          }
+        }
+      }
+    },
+    "No matches" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет совпадений"
+          }
+        }
+      }
+    },
+    "No nested dictionaries or arrays: every value is at the top level." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет вложенных словарей и массивов: все значения на верхнем уровне."
+          }
+        }
+      }
+    },
+    "No nested elements: everything is at the top level." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет вложенных элементов: всё на верхнем уровне."
+          }
+        }
+      }
+    },
+    "No nested objects or arrays: every value is at the top level." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет вложенных объектов и массивов: все значения на верхнем уровне."
+          }
+        }
+      }
+    },
+    "No other files" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Других файлов нет"
+          }
+        }
+      }
+    },
     "No root element" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет корневого элемента"
+          }
+        }
+      }
     },
-    "No such path" : {},
-    "Not recognized: %lld" : {},
-    "Note" : {},
-    "Nothing found" : {},
-    "Nothing selected" : {},
-    "Number" : {},
-    "Object" : {},
-    "Off: nothing is sent over the network." : {},
-    "On one line" : {},
-    "Only matches in tree" : {},
-    "Open Link in Browser" : {},
-    "Open in %@" : {},
-    "Open in Browser" : {},
-    "Open in Lectern" : {},
-    "Original" : {},
+    "No such path" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет такого пути"
+          }
+        }
+      }
+    },
+    "Not recognized: %lld" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не распознано: %lld"
+          }
+        }
+      }
+    },
+    "Note" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметка"
+          }
+        }
+      }
+    },
+    "Nothing found" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не найдено"
+          }
+        }
+      }
+    },
+    "Nothing selected" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не выбрано"
+          }
+        }
+      }
+    },
+    "Number" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Число"
+          }
+        }
+      }
+    },
+    "Object" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Объект"
+          }
+        }
+      }
+    },
+    "Off: nothing is sent over the network." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключено: ничего не отправляется в сеть."
+          }
+        }
+      }
+    },
+    "On one line" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В одну строку"
+          }
+        }
+      }
+    },
+    "Only matches in tree" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только совпадения в дереве"
+          }
+        }
+      }
+    },
+    "Open Link in Browser" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть ссылку в браузере"
+          }
+        }
+      }
+    },
+    "Open in %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть в %@"
+          }
+        }
+      }
+    },
+    "Open in Browser" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть в браузере"
+          }
+        }
+      }
+    },
+    "Open in Lectern" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть в Lectern"
+          }
+        }
+      }
+    },
+    "Original" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исходное"
+          }
+        }
+      }
+    },
     "Original: %@ %@" : {
       "localizations" : {
         "en" : {
@@ -741,90 +3159,692 @@
             "state" : "new",
             "value" : "Original: %1$@ %2$@"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исходное: %1$@ %2$@"
+          }
         }
       }
     },
-    "Original: Unix time" : {},
-    "Original: time zone not specified" : {},
-    "Path" : {},
-    "Path Format" : {},
-    "Path Format for Copying" : {},
-    "Path copied" : {},
-    "Plain Text" : {},
-    "PlantUML isn’t installed, so the source is shown." : {},
+    "Original: Unix time" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исходное: Unix-время"
+          }
+        }
+      }
+    },
+    "Original: time zone not specified" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исходное: пояс не указан"
+          }
+        }
+      }
+    },
+    "Path" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Путь"
+          }
+        }
+      }
+    },
+    "Path Format" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Формат пути"
+          }
+        }
+      }
+    },
+    "Path Format for Copying" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Формат пути для копирования"
+          }
+        }
+      }
+    },
+    "Path copied" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Путь скопирован"
+          }
+        }
+      }
+    },
+    "Plain Text" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обычный текст"
+          }
+        }
+      }
+    },
+    "PlantUML isn’t installed, so the source is shown." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PlantUML не установлен, поэтому показан исходник."
+          }
+        }
+      }
+    },
     "Prefix “%@” isn’t declared" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Префикс «%@» не объявлен"
+          }
+        }
+      }
     },
-    "Preview (Space)" : {},
-    "Previous Match (⇧Return)" : {},
-    "Property list copied" : {},
-    "Property list copied as JSON" : {},
-    "Property list tree" : {},
-    "Removed the extra comma at the end" : {},
-    "Removed the extra comma before “%@”" : {},
-    "Render PlantUML on a server" : {},
-    "Render on Server…" : {},
-    "Rendered" : {},
-    "Rendered document" : {},
-    "Rendering diagram…" : {},
-    "Repeats" : {},
-    "Return to go" : {},
-    "Revert to Saved" : {},
-    "Save" : {},
-    "Save (⌘S)" : {},
-    "Save As…" : {},
-    "Save As… (⇧⌘S)" : {},
-    "Saved “%@”" : {},
-    "Scope" : {},
-    "Search" : {},
-    "Search Results" : {},
-    "Search in the search field; matches appear here with context." : {},
-    "Search with the field in the toolbar. Matches in names and values appear here with their paths." : {},
+    "Preview (Space)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Просмотр (пробел)"
+          }
+        }
+      }
+    },
+    "Previous Match (⇧Return)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предыдущее совпадение (⇧Return)"
+          }
+        }
+      }
+    },
+    "Property list copied" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список свойств скопирован"
+          }
+        }
+      }
+    },
+    "Property list copied as JSON" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список свойств скопирован как JSON"
+          }
+        }
+      }
+    },
+    "Property list tree" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дерево списка свойств"
+          }
+        }
+      }
+    },
+    "Removed the extra comma at the end" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрана лишняя запятая в конце"
+          }
+        }
+      }
+    },
+    "Removed the extra comma before “%@”" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрана лишняя запятая перед «%@»"
+          }
+        }
+      }
+    },
+    "Render PlantUML on a server" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отрисовывать PlantUML на сервере"
+          }
+        }
+      }
+    },
+    "Render on Server…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отрисовать на сервере…"
+          }
+        }
+      }
+    },
+    "Rendered" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оформление"
+          }
+        }
+      }
+    },
+    "Rendered document" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оформленный документ"
+          }
+        }
+      }
+    },
+    "Rendering diagram…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисую диаграмму…"
+          }
+        }
+      }
+    },
+    "Repeats" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторы"
+          }
+        }
+      }
+    },
+    "Return to go" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return — перейти"
+          }
+        }
+      }
+    },
+    "Revert to Saved" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернуть к сохранённому"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить"
+          }
+        }
+      }
+    },
+    "Save (⌘S)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить (⌘S)"
+          }
+        }
+      }
+    },
+    "Save As…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить как…"
+          }
+        }
+      }
+    },
+    "Save As… (⇧⌘S)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить как… (⇧⌘S)"
+          }
+        }
+      }
+    },
+    "Saved “%@”" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранено как «%@»"
+          }
+        }
+      }
+    },
+    "Scope" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Где искать"
+          }
+        }
+      }
+    },
+    "Search" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск"
+          }
+        }
+      }
+    },
+    "Search Results" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результаты поиска"
+          }
+        }
+      }
+    },
+    "Search in the search field; matches appear here with context." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищите в поле поиска; совпадения появятся здесь вместе с контекстом."
+          }
+        }
+      }
+    },
+    "Search with the field in the toolbar. Matches in names and values appear here with their paths." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищите полем в панели инструментов. Совпадения в именах и значениях появятся здесь вместе с путями."
+          }
+        }
+      }
+    },
     "Second root element <%@>: XML allows only one" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Второй корневой элемент <%@>: в XML допустим только один"
+          }
+        }
+      }
     },
-    "Send" : {},
-    "Send the diagram to the PlantUML server?" : {},
-    "Server" : {},
-    "Show Files in Sidebar" : {},
-    "Show Inspector" : {},
-    "Show Sidebar" : {},
-    "Show as Table" : {},
-    "Show as Tree" : {},
-    "Show in Text" : {},
-    "Show repeated records as a table" : {},
-    "Sidebar" : {},
-    "Size" : {},
-    "Sort Keys Alphabetically" : {},
-    "Source" : {},
-    "Spoiler: click to show" : {},
-    "String" : {},
-    "Structure" : {},
-    "Table" : {},
-    "Table of Contents" : {},
+    "Send" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить"
+          }
+        }
+      }
+    },
+    "Send the diagram to the PlantUML server?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить диаграмму на сервер PlantUML?"
+          }
+        }
+      }
+    },
+    "Server" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер"
+          }
+        }
+      }
+    },
+    "Show Files in Sidebar" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать файлы в боковой панели"
+          }
+        }
+      }
+    },
+    "Show Inspector" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать инспектор"
+          }
+        }
+      }
+    },
+    "Show Sidebar" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать боковую панель"
+          }
+        }
+      }
+    },
+    "Show as Table" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать таблицей"
+          }
+        }
+      }
+    },
+    "Show as Tree" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать деревом"
+          }
+        }
+      }
+    },
+    "Show in Text" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать в тексте"
+          }
+        }
+      }
+    },
+    "Show repeated records as a table" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать повторяющиеся записи таблицей"
+          }
+        }
+      }
+    },
+    "Sidebar" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Боковая панель"
+          }
+        }
+      }
+    },
+    "Size" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Размер"
+          }
+        }
+      }
+    },
+    "Sort Keys Alphabetically" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сортировать ключи по алфавиту"
+          }
+        }
+      }
+    },
+    "Source" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исходный текст"
+          }
+        }
+      }
+    },
+    "Spoiler: click to show" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спойлер: нажмите, чтобы показать"
+          }
+        }
+      }
+    },
+    "String" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строка"
+          }
+        }
+      }
+    },
+    "Structure" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Структура"
+          }
+        }
+      }
+    },
+    "Table" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таблица"
+          }
+        }
+      }
+    },
+    "Table of Contents" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оглавление"
+          }
+        }
+      }
+    },
     "Tag <%@> is cut off: missing “>”" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тег <%@> оборван: нет «>»"
+          }
+        }
+      }
     },
     "Tag <%@> isn’t closed" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тег <%@> не закрыт"
+          }
+        }
+      }
     },
-    "Text" : {},
-    "Text As in File" : {},
-    "Text Size" : {},
+    "Text" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст"
+          }
+        }
+      }
+    },
+    "Text As in File" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст как в файле"
+          }
+        }
+      }
+    },
+    "Text Size" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Размер текста"
+          }
+        }
+      }
+    },
     "Text outside the root element" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст вне корневого элемента"
+          }
+        }
+      }
     },
     "The <?xml …?> declaration must be at the very start of the file" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Объявление <?xml …?> должно стоять в самом начале файла"
+          }
+        }
+      }
     },
-    "The PlantUML server can’t be reached." : {},
-    "The PlantUML server didn’t return a diagram." : {},
-    "The diagram source is sent to %@." : {},
-    "The file has a parse error" : {},
+    "The PlantUML server can’t be reached." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер PlantUML недоступен."
+          }
+        }
+      }
+    },
+    "The PlantUML server didn’t return a diagram." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер PlantUML не вернул диаграмму."
+          }
+        }
+      }
+    },
+    "The diagram source is sent to %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исходник диаграммы будет отправлен на %@."
+          }
+        }
+      }
+    },
+    "The file has a parse error" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл содержит ошибку разбора"
+          }
+        }
+      }
+    },
     "The file is empty" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл пустой"
+          }
+        }
+      }
     },
-    "The file isn’t parsed. The error is shown in the window." : {},
+    "The file isn’t parsed. The error is shown in the window." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл не разобран. Ошибка показана в окне."
+          }
+        }
+      }
+    },
     "The file isn’t parsed: %lld errors." : {
       "localizations" : {
         "en" : {
@@ -844,122 +3864,846 @@
               }
             }
           }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Файл не разобран: %lld ошибки."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Файл не разобран: %lld ошибок."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Файл не разобран: %lld ошибка."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Файл не разобран: %lld ошибки."
+                }
+              }
+            }
+          }
         }
       }
     },
-    "The language isn’t set in the markup and was detected automatically" : {},
-    "There is no such path in the document" : {},
-    "This is a path. Press Return in the search field to go there." : {},
-    "Time" : {},
-    "Time: Local" : {},
-    "Time: Original" : {},
-    "Times" : {},
-    "Times in this Mac’s time zone" : {},
-    "Tip" : {},
-    "Tree" : {},
+    "The language isn’t set in the markup and was detected automatically" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык не указан в разметке и определён автоматически"
+          }
+        }
+      }
+    },
+    "There is no such path in the document" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Такого пути в документе нет"
+          }
+        }
+      }
+    },
+    "This is a path. Press Return in the search field to go there." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это путь. Нажмите Return в поле поиска, чтобы перейти."
+          }
+        }
+      }
+    },
+    "Time" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время"
+          }
+        }
+      }
+    },
+    "Time: Local" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время: местное"
+          }
+        }
+      }
+    },
+    "Time: Original" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время: исходное"
+          }
+        }
+      }
+    },
+    "Times" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время"
+          }
+        }
+      }
+    },
+    "Times in this Mac’s time zone" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время в поясе этого Mac"
+          }
+        }
+      }
+    },
+    "Tip" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Совет"
+          }
+        }
+      }
+    },
+    "Tree" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дерево"
+          }
+        }
+      }
+    },
     "Unclosed CDATA section: missing “]]>”" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Секция CDATA не закрыта: нет «]]>»"
+          }
+        }
+      }
     },
     "Unclosed comment" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Комментарий не закрыт"
+          }
+        }
+      }
     },
     "Unclosed comment: missing “-->”" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Комментарий не закрыт: нет «-->»"
+          }
+        }
+      }
     },
     "Unclosed processing instruction: missing “?>”" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Инструкция обработки не закрыта: нет «?>»"
+          }
+        }
+      }
     },
     "Unclosed string" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строка не закрыта"
+          }
+        }
+      }
     },
     "Unclosed “<!” construct" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конструкция «<!» не закрыта"
+          }
+        }
+      }
     },
-    "Undo" : {},
-    "Undo Edits" : {},
+    "Undo" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить"
+          }
+        }
+      }
+    },
+    "Undo Edits" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить правки"
+          }
+        }
+      }
+    },
     "Unexpected character “%@” in tag" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неожиданный символ «%@» в теге"
+          }
+        }
+      }
     },
     "Unknown entity %@" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неизвестная сущность %@"
+          }
+        }
+      }
     },
     "Unknown value" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неизвестное значение"
+          }
+        }
+      }
     },
     "Unknown “<!” construct" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неизвестная конструкция «<!»"
+          }
+        }
+      }
     },
-    "Untitled" : {},
+    "Untitled" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без названия"
+          }
+        }
+      }
+    },
     "Use double quotes" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужны двойные кавычки"
+          }
+        }
+      }
     },
-    "Value" : {},
-    "Value copied" : {},
-    "Values" : {},
-    "View" : {},
-    "Warning" : {},
-    "Went to %@" : {},
-    "Whole Document as Markdown" : {},
-    "Wiki link" : {},
-    "XML copied" : {},
-    "XML tree" : {},
-    "XPath with Indexes" : {},
-    "Zoom In" : {},
-    "Zoom In (⌘+)" : {},
-    "Zoom Out" : {},
-    "Zoom Out (⌘−)" : {},
-    "[!NOTE] alerts" : {},
-    "above 2⁵³, shown exactly" : {},
-    "array" : {},
-    "attribute" : {},
+    "Value" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значение"
+          }
+        }
+      }
+    },
+    "Value copied" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значение скопировано"
+          }
+        }
+      }
+    },
+    "Values" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значения"
+          }
+        }
+      }
+    },
+    "View" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вид"
+          }
+        }
+      }
+    },
+    "Warning" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Внимание"
+          }
+        }
+      }
+    },
+    "Went to %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переход к %@"
+          }
+        }
+      }
+    },
+    "Whole Document as Markdown" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Весь документ как Markdown"
+          }
+        }
+      }
+    },
+    "Wiki link" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вики-ссылка"
+          }
+        }
+      }
+    },
+    "XML copied" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "XML скопирован"
+          }
+        }
+      }
+    },
+    "XML tree" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дерево XML"
+          }
+        }
+      }
+    },
+    "XPath with Indexes" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "XPath с индексами"
+          }
+        }
+      }
+    },
+    "Zoom In" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увеличить"
+          }
+        }
+      }
+    },
+    "Zoom In (⌘+)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увеличить (⌘+)"
+          }
+        }
+      }
+    },
+    "Zoom Out" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уменьшить"
+          }
+        }
+      }
+    },
+    "Zoom Out (⌘−)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уменьшить (⌘−)"
+          }
+        }
+      }
+    },
+    "[!NOTE] alerts" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "плашки [!NOTE]"
+          }
+        }
+      }
+    },
+    "above 2⁵³, shown exactly" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "больше 2⁵³, показано точно"
+          }
+        }
+      }
+    },
+    "array" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "массив"
+          }
+        }
+      }
+    },
+    "attribute" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "атрибут"
+          }
+        }
+      }
+    },
     "auto" : {
-      "comment" : "Badge on a code block whose language was detected"
+      "comment" : "Badge on a code block whose language was detected",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "авто"
+          }
+        }
+      }
     },
-    "boolean" : {},
-    "checkboxes" : {},
-    "comment" : {},
-    "comments, trailing commas" : {},
+    "boolean" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "логическое"
+          }
+        }
+      }
+    },
+    "checkboxes" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "чекбоксы"
+          }
+        }
+      }
+    },
+    "comment" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "комментарий"
+          }
+        }
+      }
+    },
+    "comments, trailing commas" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "комментарии, висячие запятые"
+          }
+        }
+      }
+    },
     "copy" : {
-      "comment" : "Suffix for a saved copy: name (copy).json"
+      "comment" : "Suffix for a saved copy: name (copy).json",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "копия"
+          }
+        }
+      }
     },
-    "data" : {},
-    "date" : {},
-    "default namespace" : {},
-    "dictionaries and arrays" : {},
-    "dictionary" : {},
-    "element" : {},
-    "elements and attributes" : {},
-    "empty" : {},
+    "data" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "данные"
+          }
+        }
+      }
+    },
+    "date" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "дата"
+          }
+        }
+      }
+    },
+    "default namespace" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "пространство по умолчанию"
+          }
+        }
+      }
+    },
+    "dictionaries and arrays" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "словари и массивы"
+          }
+        }
+      }
+    },
+    "dictionary" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "словарь"
+          }
+        }
+      }
+    },
+    "element" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "элемент"
+          }
+        }
+      }
+    },
+    "elements and attributes" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "элементы и атрибуты"
+          }
+        }
+      }
+    },
+    "empty" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "пустой"
+          }
+        }
+      }
+    },
     "error" : {
-      "comment" : "Badge on a broken file in the sidebar"
+      "comment" : "Badge on a broken file in the sidebar",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ошибка"
+          }
+        }
+      }
     },
     "fixed" : {
-      "comment" : "Suffix for a saved fixed copy: name (fixed).json"
+      "comment" : "Suffix for a saved fixed copy: name (fixed).json",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "исправлено"
+          }
+        }
+      }
     },
-    "footnotes [^1]" : {},
-    "image not found next to the file" : {},
-    "integer" : {},
-    "issue links MD-142" : {},
+    "footnotes [^1]" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "сноски [^1]"
+          }
+        }
+      }
+    },
+    "image not found next to the file" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "картинка не найдена рядом с файлом"
+          }
+        }
+      }
+    },
+    "integer" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "целое"
+          }
+        }
+      }
+    },
+    "issue links MD-142" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ссылки на задачи MD-142"
+          }
+        }
+      }
+    },
     "manual" : {
-      "comment" : "Badge on a code block whose language was picked by hand"
+      "comment" : "Badge on a code block whose language was picked by hand",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "вручную"
+          }
+        }
+      }
     },
-    "namespace" : {},
-    "no <plist> root" : {},
-    "no value" : {},
-    "number" : {},
-    "object" : {},
-    "one value per line" : {},
+    "namespace" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "пространство имён"
+          }
+        }
+      }
+    },
+    "no <plist> root" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "нет корня <plist>"
+          }
+        }
+      }
+    },
+    "no value" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "нет значения"
+          }
+        }
+      }
+    },
+    "number" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "число"
+          }
+        }
+      }
+    },
+    "object" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "объект"
+          }
+        }
+      }
+    },
+    "one value per line" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "по значению в строке"
+          }
+        }
+      }
+    },
     "parsed in %@ ms" : {
-      "comment" : "Subtitle: how long parsing took"
+      "comment" : "Subtitle: how long parsing took",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "разобран за %@ мс"
+          }
+        }
+      }
     },
-    "plantuml couldn’t render the diagram." : {},
-    "prefix “%@”" : {},
-    "processing instruction" : {},
-    "properties (front matter)" : {},
-    "real" : {},
-    "spoilers ||…||" : {},
-    "strict" : {},
-    "string" : {},
+    "plantuml couldn’t render the diagram." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plantuml не смог отрисовать диаграмму."
+          }
+        }
+      }
+    },
+    "prefix “%@”" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "префикс «%@»"
+          }
+        }
+      }
+    },
+    "processing instruction" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "инструкция обработки"
+          }
+        }
+      }
+    },
+    "properties (front matter)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "свойства (front matter)"
+          }
+        }
+      }
+    },
+    "real" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "дробное"
+          }
+        }
+      }
+    },
+    "spoilers ||…||" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "спойлеры ||…||"
+          }
+        }
+      }
+    },
+    "strict" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "строгий"
+          }
+        }
+      }
+    },
+    "string" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "строка"
+          }
+        }
+      }
+    },
     "string, %lld characters" : {
       "localizations" : {
         "en" : {
@@ -979,30 +4723,173 @@
               }
             }
           }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "строка, %lld символа"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "строка, %lld символов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "строка, %lld символ"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "строка, %lld символа"
+                }
+              }
+            }
+          }
         }
       }
     },
-    "tables" : {},
-    "text" : {},
-    "time zone not specified" : {},
-    "video not found next to the file" : {},
-    "video · Space to preview" : {},
-    "whole document" : {},
-    "wiki links [[…]]" : {},
-    "~~strikethrough~~" : {},
+    "tables" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "таблицы"
+          }
+        }
+      }
+    },
+    "text" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "текст"
+          }
+        }
+      }
+    },
+    "time zone not specified" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "пояс не указан"
+          }
+        }
+      }
+    },
+    "video not found next to the file" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "видео не найдено рядом с файлом"
+          }
+        }
+      }
+    },
+    "video · Space to preview" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "видео · пробел — просмотр"
+          }
+        }
+      }
+    },
+    "whole document" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "весь документ"
+          }
+        }
+      }
+    },
+    "wiki links [[…]]" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "вики-ссылки [[…]]"
+          }
+        }
+      }
+    },
+    "~~strikethrough~~" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~~зачёркивание~~"
+          }
+        }
+      }
+    },
     "“&” without an entity: replace it with &amp;" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«&» без сущности: замените на &amp;"
+          }
+        }
+      }
     },
     "“--” isn’t allowed inside a comment" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Внутри комментария нельзя «--»"
+          }
+        }
+      }
     },
     "“<” in text: replace it with &lt;" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«<» в тексте: замените на &lt;"
+          }
+        }
+      }
     },
     "“]]>” isn’t allowed in text" : {
-      "comment" : "Parse error"
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«]]>» нельзя использовать в тексте"
+          }
+        }
+      }
     },
-    "…" : {}
+    "…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "…"
+          }
+        }
+      }
+    }
   },
   "version" : "1.0"
 }
