@@ -98,7 +98,10 @@ public struct ReaderWindow<F: ReaderFormat>: View {
     @ViewBuilder private var sidebar: some View {
         switch shell.sidebarMode {
         case .structure: format.outlineView()
-        case .files: FolderFilesList(files: shell.folderFiles, current: shell.fileURL) { controller.perform(.openFile($0)) }
+        case .files:
+            FolderFilesList(files: shell.folderFiles, current: shell.fileURL,
+                            open: { controller.perform(.openFile($0)) },
+                            openInNewWindow: { controller.perform(.openFileInNewWindow($0)) })
         case .results: format.resultsView()
         }
     }
@@ -241,11 +244,13 @@ public struct ReaderWindow<F: ReaderFormat>: View {
     }
 }
 
-/// Sidebar list of readable files in the document's folder.
+/// Sidebar list of readable files in the document's folder. A click shows the file in this window; ⌘-click or the
+/// context menu opens it in a window of its own.
 struct FolderFilesList: View {
     let files: [FolderFile]
     let current: URL?
     let open: (URL) -> Void
+    let openInNewWindow: (URL) -> Void
 
     var body: some View {
         List(selection: Binding<URL?>(get: { current }, set: { if let u = $0 { open(u) } })) {
@@ -269,6 +274,9 @@ struct FolderFilesList: View {
                         }
                     }
                     .tag(f.url)
+                    .contextMenu {
+                        Button(String(localized: "Open in New Window")) { openInNewWindow(f.url) }
+                    }
                 }
             }
         }

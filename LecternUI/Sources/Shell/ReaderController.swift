@@ -197,9 +197,10 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
 
     /// Shows another file of the folder in this window's place, as Preview does: the new window takes this
     /// window's frame and sidebar, then this one closes. A file that is already open is brought forward instead,
-    /// and a window with unsaved edits stays open.
-    func openInPlace(_ url: URL) {
-        guard let window = shell.window, !shell.isDirty, let openURLAndWait,
+    /// and a window with unsaved edits stays open. With ⌘ held, or `newWindow`, the file opens in a window of its own.
+    func openInPlace(_ url: URL, newWindow: Bool = false) {
+        guard !newWindow, !NSEvent.modifierFlags.contains(.command),
+              let window = shell.window, !shell.isDirty, let openURLAndWait,
               NSDocumentController.shared.document(for: url) == nil else {
             openURL?(url)
             return
@@ -212,6 +213,7 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
             let opened = NSDocumentController.shared.document(for: url)?.windowControllers
                 .contains { $0.window != nil && $0.window !== window } ?? false
             if opened {
+                window.animationBehavior = .none
                 window.close()
             }
         }
@@ -279,6 +281,7 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
             shell.floatingOutline.toggle()
             UserDefaults.standard.set(shell.floatingOutline, forKey: Preferences.floatingOutlineKey)
         case .openFile(let url): if url != shell.fileURL { openInPlace(url) }
+        case .openFileInNewWindow(let url): openInPlace(url, newWindow: true)
         case .copyWhole: format.copyPrimary()
         default: break
         }

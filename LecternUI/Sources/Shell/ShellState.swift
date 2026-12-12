@@ -99,6 +99,10 @@ public final class ShellState {
         if let frame = handoffFrame {
             handoffFrame = nil
             window.setFrame(frame, display: true)
+            // It takes the place of the window it replaces: no zoom-in as for a new window.
+            let behavior = window.animationBehavior
+            window.animationBehavior = .none
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { window.animationBehavior = behavior }
         }
     }
 

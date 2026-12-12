@@ -71,7 +71,7 @@ Distribution: separate small apps on a shared core (Swift package `LecternKit`).
 ### 3.4 Sidebar
 A button with a menu: Hide Sidebar, then the modes:
 - Structure or Contents;
-- Files in Folder, with an "error" badge on broken files;
+- Files in Folder, with an "error" badge on broken files. A click shows the file in this window, as in Preview (a window with unsaved edits stays open beside it); ⌘-click or Open in New Window in the context menu opens it in a window of its own;
 - Search Results.
 
 ### 3.5 Floating outline (all three apps)

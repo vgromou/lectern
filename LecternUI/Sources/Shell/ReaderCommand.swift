@@ -30,6 +30,7 @@ public enum ReaderCommand: Hashable, Sendable {
     case toggleSidebar, toggleInspector
     case sidebarMode(SidebarMode)
     case openFile(URL)
+    case openFileInNewWindow(URL)
     case showFilesInSidebar
     case undoEdits
     case fix

@@ -3193,6 +3193,16 @@
         }
       }
     },
+    "Open in New Window" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть в новом окне"
+          }
+        }
+      }
+    },
     "Open the file in Lectern to see all of it." : {
       "localizations" : {
         "ru" : {
