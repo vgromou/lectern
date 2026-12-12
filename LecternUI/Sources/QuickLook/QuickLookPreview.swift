@@ -3,15 +3,16 @@ import AppKit
 
 /// Builds the Quick Look preview for a file: the app's readable view in a compact layout.
 public enum QuickLookPreview {
-    /// Larger files are not parsed in Quick Look: an extension has little memory and must answer fast.
-    public static let fullPreviewLimit = 16 * 1024 * 1024
+    /// Larger files are not parsed in Quick Look, only their beginning is shown. A 312 MB file opens fully in a
+    /// second or two, so the limit only guards the extension's memory against files of gigabytes.
+    public static let fullPreviewLimit = 1024 * 1024 * 1024
     /// How much of a larger file the preview shows, as text.
     public static let headBytes = 256 * 1024
 
     /// The preview of the file at `url`: the compact reader, or for a large file the beginning of it as text.
-    public static func view(url: URL, family: DocumentFamily) throws -> AnyView {
+    public static func view(url: URL, family: DocumentFamily, limit: Int = fullPreviewLimit) throws -> AnyView {
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-        guard size > fullPreviewLimit else {
+        guard size > limit else {
             return AnyView(view(data: try Data(contentsOf: url), url: url, family: family))
         }
         let handle = try FileHandle(forReadingFrom: url)

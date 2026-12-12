@@ -106,11 +106,12 @@ import SwiftUI
         defer { try? FileManager.default.removeItem(at: url) }
         var text = "[\n"
         let row = "  {\"id\": 1, \"name\": \"Ключ\", \"text\": \"" + String(repeating: "x", count: 200) + "\"},\n"
-        while text.utf8.count <= QuickLookPreview.fullPreviewLimit { text += String(repeating: row, count: 1000) }
+        let limit = 1024 * 1024
+        while text.utf8.count <= limit { text += String(repeating: row, count: 1000) }
         try Data(text.utf8).write(to: url)
         let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 900, height: 640), styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
-        let host = NSHostingView(rootView: try QuickLookPreview.view(url: url, family: .json))
+        let host = NSHostingView(rootView: try QuickLookPreview.view(url: url, family: .json, limit: limit))
         host.wantsLayer = true
         window.contentView = host
         for _ in 0..<10 {
