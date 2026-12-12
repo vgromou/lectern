@@ -2707,6 +2707,17 @@
         }
       }
     },
+    "Large file · %@ · showing the beginning" : {
+      "comment" : "Quick Look note on a file too large to preview whole",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Большой файл · %@ · показано начало"
+          }
+        }
+      }
+    },
     "Length" : {
       "localizations" : {
         "ru" : {
@@ -3148,6 +3159,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть в браузере"
+          }
+        }
+      }
+    },
+    "Open the file in Lectern to see all of it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте файл в Lectern, чтобы увидеть его целиком."
           }
         }
       }

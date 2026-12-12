@@ -109,6 +109,7 @@ A button with a menu: Hide Sidebar, then the modes:
   - date hints;
   - the floating table of contents for Markdown.
 - The preview draws no button of its own to open the app: Quick Look's title bar already has "Open with Lectern …".
+- Files over 16 MB are not parsed in the preview: it shows their first 256 KB as text, with a note "Large file · 312 MB · showing the beginning".
 - Needs a prototype: can a Quick Look extension read ⇧ through `NSEvent.modifierFlags` without taking focus.
 
 ### 3.10 Network and privacy

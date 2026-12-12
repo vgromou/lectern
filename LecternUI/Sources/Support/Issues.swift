@@ -74,6 +74,8 @@ nonisolated extension ParseIssue {
 
 nonisolated extension Array where Element == ParseIssue {
     public func textIssues(for text: String) -> [TextIssue] {
+        // Indexing the lines of a large file takes a while: skip it when there is nothing to place.
+        guard !isEmpty else { return [] }
         let lines = UTF16Lines(text)
         return map { $0.textIssue(lines: lines) }
     }

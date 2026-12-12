@@ -4,9 +4,7 @@ import AppKit
 /// The reader window shared by the three apps: sidebar with modes, toolbar capsules,
 /// search, inspector, floating glass overlays and the lazily created editor.
 public struct ReaderWindow<F: ReaderFormat>: View {
-    @State private var controller: ReaderController<F>
-    @State private var topOverlayHeight: CGFloat = 0
-    @State private var bottomOverlayHeight: CGFloat = 0
+    @State private var box: ControllerBox<F>
     private let data: Data
     private let write: (Data) -> Void
     @Environment(\.openDocument) private var openDocument
@@ -15,16 +13,20 @@ public struct ReaderWindow<F: ReaderFormat>: View {
     ///   - data: the document's bytes (updates when the file changes on disk).
     ///   - write: stores new bytes in the document (Save).
     ///   - makeFormat: builds the format model for the window's shell state.
-    public init(data: Data, fileURL: URL?, family: DocumentFamily, write: @escaping (Data) -> Void, makeFormat: (ShellState) -> F) {
+    public init(data: Data, fileURL: URL?, family: DocumentFamily, write: @escaping (Data) -> Void, makeFormat: @escaping (ShellState) -> F) {
         self.data = data
         self.write = write
-        let t0 = ProcessInfo.processInfo.systemUptime
-        let text = TextDecoding.load(data, xml: family == .xml).string
-        perfMark("window init decode", since: t0)
-        let shell = ShellState(family: family, fileURL: fileURL, text: text)
-        _controller = State(initialValue: ReaderController(format: makeFormat(shell)))
+        // SwiftUI may create this view several times for one window and keeps only the first state, so the text is
+        // decoded and the model built once, on first use, not in every init (a large file took 150 ms each time).
+        _box = State(initialValue: ControllerBox {
+            let t0 = ProcessInfo.processInfo.systemUptime
+            let text = TextDecoding.load(data, xml: family == .xml).string
+            perfMark("window init decode", since: t0)
+            return ReaderController(format: makeFormat(ShellState(family: family, fileURL: fileURL, text: text)))
+        })
     }
 
+    private var controller: ReaderController<F> { box.controller }
     private var format: F { controller.format }
     private var shell: ShellState { controller.shell }
 
@@ -40,7 +42,7 @@ public struct ReaderWindow<F: ReaderFormat>: View {
                 }
                 .navigationSplitViewColumnWidth(min: 200, ideal: 250, max: 380)
         } detail: {
-            detail
+            ReaderDetail(controller: controller)
         }
         // With the sidebar showing search results the field sits at the top of the sidebar, above them.
         .searchable(text: $shell.query, isPresented: $shell.searchPresented, placement: searchInSidebar ? .sidebar : .toolbar,
@@ -96,85 +98,6 @@ public struct ReaderWindow<F: ReaderFormat>: View {
         case .files: FolderFilesList(files: shell.folderFiles, current: shell.fileURL) { controller.perform(.openFile($0)) }
         case .results: format.resultsView()
         }
-    }
-
-    // MARK: Detail
-
-    @ViewBuilder private var detail: some View {
-        ZStack {
-            if controller.isLoading {
-                ProgressView().controlSize(.small)
-            } else if shell.isEditing {
-                SourceTextView(
-                    text: shell.buffer.text,
-                    isEditable: true,
-                    wraps: shell.family == .markdown,
-                    fontSize: shell.fontSize,
-                    syntax: controller.editorSyntax,
-                    reveal: shell.reveal,
-                    onTextChange: { shell.buffer.text = $0 },
-                    onEscape: { controller.setEditing(false) }
-                )
-                .accessibilityLabel(String(localized: "Editor"))
-            } else {
-                ContentLayers(controller: controller)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .environment(\.overlayInsets, EdgeInsets(top: topOverlayHeight, leading: 0, bottom: bottomOverlayHeight,
-                                                 trailing: format.floatingOutlineShown ? FloatingOutline<Int>.railWidth : 0))
-        .overlay(alignment: .top) {
-            topOverlays.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topOverlayHeight = $0 }
-        }
-        .overlay(alignment: .bottom) {
-            bottomOverlays.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bottomOverlayHeight = $0 }
-        }
-    }
-
-    @ViewBuilder private var topOverlays: some View {
-        GlassEffectContainer(spacing: 8) {
-            VStack(spacing: 8) {
-                if !shell.isEditing && !format.issues.isEmpty && !controller.isLoading {
-                    ErrorCapsule(
-                        issues: format.issues, index: shell.issueIndex, canFix: format.canFix, fixCount: format.fixCount,
-                        extraActions: format.errorActions, hasEdits: shell.isDirty,
-                        showIssue: { controller.showIssue($0) },
-                        fix: { controller.perform(.fix) },
-                        undo: { controller.undoEdits() },
-                        edit: { controller.setEditing(true) })
-                }
-                if !shell.isEditing && shell.isDirty {
-                    DirtyCapsule(
-                        title: dirtyTitle, details: shell.buffer.fixDescription?.joined(separator: "\n"),
-                        undo: { controller.undoEdits() }, save: { controller.save() }, saveAs: { controller.saveCopy() })
-                }
-            }
-        }
-        .padding(.top, 10)
-        .padding(.horizontal, 16)
-    }
-
-    @ViewBuilder private var bottomOverlays: some View {
-        VStack(spacing: 10) {
-            if let toast = shell.toast {
-                ToastView(toast: toast)
-            }
-            if !shell.isEditing && !controller.isLoading {
-                GlassEffectContainer(spacing: 8) {
-                    format.statusView()
-                }
-            }
-        }
-        .padding(.bottom, 12)
-        .padding(.horizontal, 14)
-        .animation(.snappy, value: shell.toast)
-    }
-
-    private var dirtyTitle: String {
-        if let fixes = shell.buffer.fixDescription {
-            return String(localized: "Fixed: \(fixes.count) changes")
-        }
-        return String(localized: "Edited")
     }
 
     private var subtitle: String {
@@ -384,6 +307,112 @@ struct FolderFilesList: View {
 
 /// The Rendered (Tree) | Source (Text) switch. A native segmented control, so the readable view's segment
 /// alone can be disabled while editing or when the file is broken.
+/// The window's content with its floating overlays. A view of its own: what changes here (the overlays' heights,
+/// loading) then updates only this part of the window, not the toolbar, which takes AppKit tens of milliseconds to lay
+/// out again.
+private struct ReaderDetail<F: ReaderFormat>: View {
+    let controller: ReaderController<F>
+    @State private var topOverlayHeight: CGFloat = 0
+    @State private var bottomOverlayHeight: CGFloat = 0
+
+    private var format: F { controller.format }
+    private var shell: ShellState { controller.shell }
+
+    var body: some View {
+        ZStack {
+            if controller.isLoading {
+                ProgressView().controlSize(.small)
+            } else if shell.isEditing {
+                SourceTextView(
+                    text: shell.buffer.text,
+                    isEditable: true,
+                    wraps: shell.family == .markdown,
+                    fontSize: shell.fontSize,
+                    syntax: controller.editorSyntax,
+                    reveal: shell.reveal,
+                    onTextChange: { shell.buffer.text = $0 },
+                    onEscape: { controller.setEditing(false) }
+                )
+                .accessibilityLabel(String(localized: "Editor"))
+            } else {
+                ContentLayers(controller: controller)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .environment(\.overlayInsets, EdgeInsets(top: topOverlayHeight, leading: 0, bottom: bottomOverlayHeight,
+                                                 trailing: format.floatingOutlineShown ? FloatingOutline<Int>.railWidth : 0))
+        .overlay(alignment: .top) {
+            topOverlays.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topOverlayHeight = $0 }
+        }
+        .overlay(alignment: .bottom) {
+            bottomOverlays.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bottomOverlayHeight = $0 }
+        }
+    }
+
+    @ViewBuilder private var topOverlays: some View {
+        GlassEffectContainer(spacing: 8) {
+            VStack(spacing: 8) {
+                if !shell.isEditing && !format.issues.isEmpty && !controller.isLoading {
+                    ErrorCapsule(
+                        issues: format.issues, index: shell.issueIndex, canFix: format.canFix, fixCount: format.fixCount,
+                        extraActions: format.errorActions, hasEdits: shell.isDirty,
+                        showIssue: { controller.showIssue($0) },
+                        fix: { controller.perform(.fix) },
+                        undo: { controller.undoEdits() },
+                        edit: { controller.setEditing(true) })
+                }
+                if !shell.isEditing && shell.isDirty {
+                    DirtyCapsule(
+                        title: dirtyTitle, details: shell.buffer.fixDescription?.joined(separator: "\n"),
+                        undo: { controller.undoEdits() }, save: { controller.save() }, saveAs: { controller.saveCopy() })
+                }
+            }
+        }
+        .padding(.top, 10)
+        .padding(.horizontal, 16)
+    }
+
+    @ViewBuilder private var bottomOverlays: some View {
+        VStack(spacing: 10) {
+            if let toast = shell.toast {
+                ToastView(toast: toast)
+            }
+            if !shell.isEditing && !controller.isLoading {
+                GlassEffectContainer(spacing: 8) {
+                    format.statusView()
+                }
+            }
+        }
+        .padding(.bottom, 12)
+        .padding(.horizontal, 14)
+        .animation(.snappy, value: shell.toast)
+    }
+
+    private var dirtyTitle: String {
+        if let fixes = shell.buffer.fixDescription {
+            return String(localized: "Fixed: \(fixes.count) changes")
+        }
+        return String(localized: "Edited")
+    }
+
+}
+
+/// Builds the window's controller the first time it is needed.
+private final class ControllerBox<F: ReaderFormat> {
+    private var make: (() -> ReaderController<F>)?
+    private var built: ReaderController<F>?
+
+    init(_ make: @escaping () -> ReaderController<F>) { self.make = make }
+
+    var controller: ReaderController<F> {
+        if let built { return built }
+        let c = make!()
+        built = c
+        make = nil
+        return c
+    }
+}
+
 /// The tree (or rendered page) and the text view. A view once built stays in the window, hidden while the other is
 /// shown, so switching only changes which one is visible. Its own view, so a switch updates only this part of the
 /// window and not the toolbar.

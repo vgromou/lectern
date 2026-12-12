@@ -3,6 +3,25 @@ import AppKit
 
 /// Builds the Quick Look preview for a file: the app's readable view in a compact layout.
 public enum QuickLookPreview {
+    /// Larger files are not parsed in Quick Look: an extension has little memory and must answer fast.
+    public static let fullPreviewLimit = 16 * 1024 * 1024
+    /// How much of a larger file the preview shows, as text.
+    public static let headBytes = 256 * 1024
+
+    /// The preview of the file at `url`: the compact reader, or for a large file the beginning of it as text.
+    public static func view(url: URL, family: DocumentFamily) throws -> AnyView {
+        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        guard size > fullPreviewLimit else {
+            return AnyView(view(data: try Data(contentsOf: url), url: url, family: family))
+        }
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        var head = try handle.read(upToCount: headBytes) ?? Data()
+        // End on a whole line, so no character is cut in half.
+        if let newline = head.lastIndex(of: 0x0A) { head = head[..<newline] }
+        return AnyView(LargeFilePreview(head: TextDecoding.load(Data(head), xml: family == .xml).string, size: size, family: family))
+    }
+
     public static func view(data: Data, url: URL, family: DocumentFamily) -> some View {
         Group {
             switch family {
@@ -133,6 +152,41 @@ struct CompactPreview<F: ReaderFormat>: View {
         Task {
             try? await Task.sleep(for: .milliseconds(700))
             if hudID == id { withAnimation(.easeIn(duration: 0.2)) { hud = nil } }
+        }
+    }
+}
+
+/// Quick Look for a file too large to parse there: its first lines as text, and a note saying so.
+struct LargeFilePreview: View {
+    let head: String
+    let size: Int
+    let family: DocumentFamily
+    @State private var topHeight: CGFloat = 0
+
+    var body: some View {
+        SourceTextView(text: head, wraps: family == .markdown, syntax: SyntaxDecorations(version: 1, tokens: tokens))
+            .environment(\.overlayInsets, EdgeInsets(top: topHeight, leading: 0, bottom: 0, trailing: 0))
+            .overlay(alignment: .top) {
+                HStack {
+                    GlassCapsule {
+                        Image(systemName: "doc.text.magnifyingglass")
+                        Text(String(localized: "Large file · \(Formatting.fileSize(size)) · showing the beginning",
+                                    comment: "Quick Look note on a file too large to preview whole"))
+                            .font(.callout.weight(.semibold))
+                    }
+                    .help(String(localized: "Open the file in Lectern to see all of it."))
+                    Spacer()
+                }
+                .padding(10)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topHeight = $0 }
+            }
+    }
+
+    private var tokens: [SyntaxToken] {
+        switch family {
+        case .json: JSONLexer.tokens(head)
+        case .xml: XMLLexer.tokens(head)
+        case .markdown: MarkdownLexer.tokens(head)
         }
     }
 }

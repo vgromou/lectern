@@ -12,8 +12,7 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
     }
 
     func preparePreviewOfFile(at url: URL) async throws {
-        let data = try Data(contentsOf: url)
-        let host = NSHostingView(rootView: QuickLookPreview.view(data: data, url: url, family: PreviewTarget.family))
+        let host = NSHostingView(rootView: try QuickLookPreview.view(url: url, family: PreviewTarget.family))
         host.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(host)
         NSLayoutConstraint.activate([
