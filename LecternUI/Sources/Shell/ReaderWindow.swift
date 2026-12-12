@@ -32,6 +32,12 @@ public struct ReaderWindow<F: ReaderFormat>: View {
         @Bindable var shell = shell
         NavigationSplitView(columnVisibility: $shell.sidebarVisibility) {
             sidebar
+                .toolbar(removing: .sidebarToggle)
+                .toolbar {
+                    // Like Preview: the sidebar button with its menu sits above the sidebar while it is shown.
+                    ToolbarSpacer(.flexible)
+                    ToolbarItem { sidebarMenu }
+                }
                 .navigationSplitViewColumnWidth(min: 200, ideal: 250, max: 380)
         } detail: {
             detail
@@ -174,33 +180,38 @@ public struct ReaderWindow<F: ReaderFormat>: View {
         .help(shell.isEditing ? String(localized: "Finish Editing (Esc)") : String(localized: "Edit Source Text"))
     }
 
-    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .navigation) {
-            Menu {
-                Button(shell.sidebarVisibility == .detailOnly ? String(localized: "Show Sidebar") : String(localized: "Hide Sidebar")) {
-                    controller.perform(.toggleSidebar)
-                }
-                Divider()
-                Picker(String(localized: "Sidebar"), selection: Binding(get: { shell.sidebarMode }, set: { controller.perform(.sidebarMode($0)) })) {
-                    Text(format.outlineTitle).tag(SidebarMode.structure)
-                    Text(String(localized: "Files in Folder")).tag(SidebarMode.files)
-                    Text(String(localized: "Search Results")).tag(SidebarMode.results)
-                }
-                .pickerStyle(.inline)
-                if shell.family == .markdown {
-                    let st = controller.commandState
-                    Divider()
-                    Toggle(String(localized: "Floating Table of Contents"), isOn: Binding(get: { st.floatingTOC }, set: { _ in controller.perform(.toggleFloatingTOC) }))
-                    Divider()
-                    Toggle(String(localized: "Narrow Column"), isOn: Binding(get: { !st.wideColumn }, set: { _ in controller.perform(.columnWidth(wide: false)) }))
-                    Toggle(String(localized: "Full Width"), isOn: Binding(get: { st.wideColumn }, set: { _ in controller.perform(.columnWidth(wide: true)) }))
-                }
-            } label: {
-                Label(String(localized: "Sidebar"), systemImage: "sidebar.left")
-            } primaryAction: {
+    private var sidebarMenu: some View {
+        Menu {
+            Button(shell.sidebarVisibility == .detailOnly ? String(localized: "Show Sidebar") : String(localized: "Hide Sidebar")) {
                 controller.perform(.toggleSidebar)
             }
-            .help(String(localized: "Sidebar"))
+            Divider()
+            Picker(String(localized: "Sidebar"), selection: Binding(get: { shell.sidebarMode }, set: { controller.perform(.sidebarMode($0)) })) {
+                Text(format.outlineTitle).tag(SidebarMode.structure)
+                Text(String(localized: "Files in Folder")).tag(SidebarMode.files)
+                Text(String(localized: "Search Results")).tag(SidebarMode.results)
+            }
+            .pickerStyle(.inline)
+            if shell.family == .markdown {
+                let st = controller.commandState
+                Divider()
+                Toggle(String(localized: "Floating Table of Contents"), isOn: Binding(get: { st.floatingTOC }, set: { _ in controller.perform(.toggleFloatingTOC) }))
+                Divider()
+                Toggle(String(localized: "Narrow Column"), isOn: Binding(get: { !st.wideColumn }, set: { _ in controller.perform(.columnWidth(wide: false)) }))
+                Toggle(String(localized: "Full Width"), isOn: Binding(get: { st.wideColumn }, set: { _ in controller.perform(.columnWidth(wide: true)) }))
+            }
+        } label: {
+            Label(String(localized: "Sidebar"), systemImage: "sidebar.left")
+        } primaryAction: {
+            controller.perform(.toggleSidebar)
+        }
+        .help(String(localized: "Sidebar"))
+    }
+
+    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        if shell.sidebarVisibility == .detailOnly {
+            // With the sidebar hidden the button moves next to the window controls, as in Preview.
+            ToolbarItem(placement: .navigation) { sidebarMenu }
         }
 
         ToolbarItem(placement: .principal) {
