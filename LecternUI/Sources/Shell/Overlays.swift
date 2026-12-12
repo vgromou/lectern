@@ -172,6 +172,7 @@ public struct FormatMenuCapsule<Choice: Hashable>: View {
 /// is filled with the accent colour; the other shows a background only under the pointer.
 public struct DateModeSwitch: View {
     @Binding var mode: DateDisplayMode
+    @Namespace private var selection
 
     public init(mode: Binding<DateDisplayMode>) { self._mode = mode }
 
@@ -179,15 +180,20 @@ public struct DateModeSwitch: View {
         HStack(spacing: 2) {
             DateModeSegment(title: String(localized: "Local \(Formatting.localZoneName())", comment: "Date switch: local time zone"),
                             help: String(localized: "Times in this Mac’s time zone"),
-                            isOn: mode == .local) { mode = .local }
+                            isOn: mode == .local, selection: selection) { pick(.local) }
             DateModeSegment(title: String(localized: "Original"),
                             help: String(localized: "As written in the file, each date in its own time zone"),
-                            isOn: mode == .original) { mode = .original }
+                            isOn: mode == .original, selection: selection) { pick(.original) }
         }
         .padding(3)
         .glassEffect(.regular, in: .capsule)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Time"))
+    }
+
+    /// The blue capsule slides to the chosen segment.
+    private func pick(_ m: DateDisplayMode) {
+        withAnimation(.snappy(duration: 0.25)) { mode = m }
     }
 }
 
@@ -195,6 +201,7 @@ private struct DateModeSegment: View {
     let title: String
     let help: String
     let isOn: Bool
+    let selection: Namespace.ID
     let action: () -> Void
     @State private var hover = false
 
@@ -206,7 +213,11 @@ private struct DateModeSegment: View {
                 .padding(.horizontal, 11)
                 .frame(height: 22)
                 .background {
-                    Capsule().fill(isOn ? Color.accentColor : Color.primary.opacity(hover ? 0.08 : 0))
+                    if isOn {
+                        Capsule().fill(Color.accentColor).matchedGeometryEffect(id: "selected", in: selection)
+                    } else {
+                        Capsule().fill(Color.primary.opacity(hover ? 0.08 : 0))
+                    }
                 }
                 .contentShape(.capsule)
         }

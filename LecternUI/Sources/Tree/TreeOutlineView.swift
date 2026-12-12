@@ -53,6 +53,15 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
         let reveal = model.treeReveal
         let selection = model.selection
         if signature != c.signature {
+            // Dates switching between local and original time cross-fade instead of jumping.
+            if c.dateMode != model.shell.dateMode, !c.signature.isEmpty, let layer = c.outline?.enclosingScrollView?.contentView.layer,
+               !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                let fade = CATransition()
+                fade.type = .fade
+                fade.duration = 0.25
+                layer.add(fade, forKey: "dates")
+            }
+            c.dateMode = model.shell.dateMode
             c.signature = signature
             c.reload()
         } else if expansion != c.expansionVersion {
@@ -71,6 +80,7 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
         let model: Model
         weak var outline: TreeNSOutlineView?
         var signature = ""
+        var dateMode: DateDisplayMode?
         var expansionVersion = -1
         var lastReveal: UUID?
         private var syncing = false
@@ -172,9 +182,33 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
             syncing = true
             if !outline.selectedRowIndexes.contains(r) { outline.selectRowIndexes([r], byExtendingSelection: false) }
             syncing = false
+            scrollSmoothly(to: r)
+        }
+
+        /// Glides the row to the top of the visible area, clear of the toolbar, unless it is already in view.
+        private func scrollSmoothly(to row: Int) {
+            guard let outline, let scroll = outline.enclosingScrollView else { return }
+            let clip = scroll.contentView
+            let insets = clip.contentInsets
+            let visible = clip.bounds
+            let rowRect = outline.rect(ofRow: row)
+            let shownTop = visible.minY + insets.top
+            let shownBottom = visible.maxY - insets.bottom
+            guard rowRect.minY < shownTop || rowRect.maxY > shownBottom else { return }
+            let maxY = max(-insets.top, outline.frame.height - clip.bounds.height + insets.bottom)
+            let y = min(max(rowRect.minY - insets.top - 8, -insets.top), maxY)
+            let target = NSPoint(x: clip.bounds.minX, y: y)
+            if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                clip.scroll(to: target)
+                scroll.reflectScrolledClipView(clip)
+                return
+            }
             NSAnimationContext.runAnimationGroup { ctx in
-                ctx.allowsImplicitAnimation = true
-                outline.scrollRowToVisible(r)
+                ctx.duration = 0.35
+                ctx.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                clip.animator().setBoundsOrigin(target)
+            } completionHandler: {
+                MainActor.assumeIsolated { scroll.reflectScrolledClipView(clip) }
             }
         }
 
