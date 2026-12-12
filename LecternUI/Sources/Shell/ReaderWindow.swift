@@ -112,7 +112,8 @@ public struct ReaderWindow<F: ReaderFormat>: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .environment(\.overlayInsets, EdgeInsets(top: topOverlayHeight, leading: 0, bottom: bottomOverlayHeight, trailing: 0))
+        .environment(\.overlayInsets, EdgeInsets(top: topOverlayHeight, leading: 0, bottom: bottomOverlayHeight,
+                                                 trailing: format.floatingOutlineShown ? FloatingOutline<Int>.railWidth : 0))
         .overlay(alignment: .top) {
             topOverlays.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topOverlayHeight = $0 }
         }
@@ -202,9 +203,10 @@ public struct ReaderWindow<F: ReaderFormat>: View {
                     .disabled(shell.fileURL == nil)
                 sidebarModeToggle(String(localized: "Search Results"), .results)
             }
+            Divider()
+            Toggle(shell.family == .markdown ? String(localized: "Floating Table of Contents") : String(localized: "Floating Structure"),
+                   isOn: Binding(get: { st.floatingTOC }, set: { _ in controller.perform(.toggleFloatingTOC) }))
             if shell.family == .markdown {
-                Divider()
-                Toggle(String(localized: "Floating Table of Contents"), isOn: Binding(get: { st.floatingTOC }, set: { _ in controller.perform(.toggleFloatingTOC) }))
                 Divider()
                 Toggle(String(localized: "Narrow Column"), isOn: Binding(get: { !st.wideColumn }, set: { _ in controller.perform(.columnWidth(wide: false)) }))
                 Toggle(String(localized: "Full Width"), isOn: Binding(get: { st.wideColumn }, set: { _ in controller.perform(.columnWidth(wide: true)) }))
@@ -224,17 +226,14 @@ public struct ReaderWindow<F: ReaderFormat>: View {
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .principal) {
-            Picker(String(localized: "View"), selection: Binding(get: { shell.isEditing ? .text : shell.contentMode }, set: { controller.perform(.contentMode($0)) })) {
-                Label(shell.family == .markdown ? String(localized: "Rendered") : String(localized: "Tree"),
-                      systemImage: shell.family == .markdown ? "doc.richtext" : "list.bullet.indent")
-                    .tag(ContentMode.structured)
-                Label(shell.family == .markdown ? String(localized: "Source") : String(localized: "Text"),
-                      systemImage: "chevron.left.forwardslash.chevron.right")
-                    .tag(ContentMode.text)
-            }
-            .pickerStyle(.segmented)
-            .labelStyle(.iconOnly)
-            .disabled(shell.isEditing || !format.structuredAvailable)
+            ViewModeSwitch(
+                selection: shell.isEditing || !format.structuredAvailable ? .text : shell.contentMode,
+                structured: (shell.family == .markdown ? String(localized: "Rendered") : String(localized: "Tree"),
+                             shell.family == .markdown ? "doc.richtext" : "list.bullet.indent"),
+                text: (shell.family == .markdown ? String(localized: "Source") : String(localized: "Text"),
+                       "chevron.left.forwardslash.chevron.right"),
+                structuredEnabled: !shell.isEditing && format.structuredAvailable,
+                pick: { controller.perform(.contentMode($0)) })
             .help(String(localized: "View"))
         }
 
@@ -376,5 +375,40 @@ struct FolderFilesList: View {
                     .foregroundStyle(.secondary)
             }
         }
+    }
+}
+
+/// The Rendered (Tree) | Source (Text) switch. A native segmented control, so the readable view's segment
+/// alone can be disabled while editing or when the file is broken.
+struct ViewModeSwitch: NSViewRepresentable {
+    let selection: ContentMode
+    let structured: (title: String, symbol: String)
+    let text: (title: String, symbol: String)
+    let structuredEnabled: Bool
+    let pick: (ContentMode) -> Void
+
+    func makeNSView(context: Context) -> NSSegmentedControl {
+        let c = NSSegmentedControl(images: [
+            NSImage(systemSymbolName: structured.symbol, accessibilityDescription: structured.title) ?? NSImage(),
+            NSImage(systemSymbolName: text.symbol, accessibilityDescription: text.title) ?? NSImage(),
+        ], trackingMode: .selectOne, target: context.coordinator, action: #selector(Coordinator.changed(_:)))
+        c.setToolTip(structured.title, forSegment: 0)
+        c.setToolTip(text.title, forSegment: 1)
+        c.setAccessibilityLabel(String(localized: "View"))
+        return c
+    }
+
+    func updateNSView(_ c: NSSegmentedControl, context: Context) {
+        context.coordinator.pick = pick
+        c.setEnabled(structuredEnabled, forSegment: 0)
+        c.selectedSegment = selection == .structured ? 0 : 1
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(pick: pick) }
+
+    final class Coordinator: NSObject {
+        var pick: (ContentMode) -> Void
+        init(pick: @escaping (ContentMode) -> Void) { self.pick = pick }
+        @objc func changed(_ sender: NSSegmentedControl) { pick(sender.selectedSegment == 0 ? .structured : .text) }
     }
 }

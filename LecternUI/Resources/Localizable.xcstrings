@@ -2404,6 +2404,16 @@
         }
       }
     },
+    "Floating Structure" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плавающая структура"
+          }
+        }
+      }
+    },
     "Floating Table of Contents" : {
       "localizations" : {
         "ru" : {
@@ -4532,6 +4542,16 @@
         }
       }
     },
+    "everything recognized" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "всё распознано"
+          }
+        }
+      }
+    },
     "fixed" : {
       "comment" : "Suffix for a saved fixed copy: name (fixed).json",
       "localizations" : {
@@ -4549,6 +4569,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "сноски [^1]"
+          }
+        }
+      }
+    },
+    "found: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "найдено: %@"
           }
         }
       }
@@ -4630,6 +4660,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "нет значения"
+          }
+        }
+      }
+    },
+    "not recognized: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "не распознано: %@"
           }
         }
       }
@@ -4731,6 +4771,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "спойлеры ||…||"
+          }
+        }
+      }
+    },
+    "standard Markdown only" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "только стандартный Markdown"
           }
         }
       }

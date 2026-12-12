@@ -43,8 +43,9 @@ struct MarkdownChrome: ViewModifier {
         content
             .overlay(alignment: .trailing) {
                 if model.floatingTOC && !(model.shell.sidebarVisibility != .detailOnly && model.shell.sidebarMode == .structure) {
-                    FloatingTOC(entries: model.tocEntries, active: model.activeHeading) { model.go(to: $0) }
-                        .padding(.trailing, 10)
+                    FloatingOutline(
+                        entries: model.tocEntries.map { FloatingOutlineEntry(id: $0.slug, title: $0.title, isMajor: $0.level <= 2, hits: $0.hits) },
+                        active: model.activeHeading, label: String(localized: "Table of Contents")) { model.go(to: $0) }
                 }
             }
             .background {
@@ -52,85 +53,6 @@ struct MarkdownChrome: ViewModifier {
                     ShiftTapDetector(isBlocked: { model.renderer.pageInputFocused }) { model.toggleContentMode() }
                 }
             }
-    }
-}
-
-/// Notion-like contents: thin dashes at the right edge that open into a glass panel on hover.
-struct FloatingTOC: View {
-    let entries: [TOCEntry]
-    let active: String?
-    let go: (String) -> Void
-    @State private var hover = false
-    @State private var height: CGFloat = 600
-
-    var body: some View {
-        Group {
-            if entries.count > 1 {
-                ZStack(alignment: .trailing) {
-                    if hover { panel.transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .trailing))) } else { rail }
-                }
-                .onHover { inside in withAnimation(.snappy(duration: 0.2)) { hover = inside } }
-            }
-        }
-        .frame(maxHeight: .infinity)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
-    }
-
-    private var maxPanelHeight: CGFloat { max(160, height / 3) }
-
-    private var rail: some View {
-        let step: CGFloat = min(8, max(3, (height * 0.5) / CGFloat(max(1, entries.count))))
-        return VStack(alignment: .trailing, spacing: 0) {
-            ForEach(entries) { e in
-                Capsule()
-                    .fill(e.hits > 0 ? Palette.color("SearchCurrent") : (e.slug == active ? Color.primary : Color.secondary.opacity(0.45)))
-                    .frame(width: e.level <= 2 ? 18 : 11, height: 2.5)
-                    .frame(height: step)
-            }
-        }
-        .padding(.vertical, 10)
-        .padding(.horizontal, 8)
-        .contentShape(.rect)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(localized: "Table of Contents"))
-        .accessibilityAddTraits(.isButton)
-    }
-
-    private var panel: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 1) {
-                    ForEach(entries) { e in
-                        Button { go(e.slug) } label: {
-                            HStack(spacing: 6) {
-                                Text(e.title)
-                                    .font(e.level <= 2 ? .callout.weight(e.slug == active ? .semibold : .medium) : .callout.weight(e.slug == active ? .semibold : .regular))
-                                    .foregroundStyle(e.slug == active ? Color.accentColor : (e.level <= 2 ? Color.primary : Color.secondary))
-                                    .lineLimit(1)
-                                Spacer(minLength: 4)
-                                if e.hits > 0 {
-                                    Text("\(e.hits)")
-                                        .font(.caption2.monospacedDigit().weight(.semibold))
-                                        .foregroundStyle(Palette.color("SearchCurrent"))
-                                }
-                            }
-                            .padding(.leading, e.level <= 2 ? 8 : 22)
-                            .padding(.trailing, 8)
-                            .padding(.vertical, 4)
-                            .contentShape(.rect)
-                        }
-                        .buttonStyle(.plain)
-                        .id(e.slug)
-                    }
-                }
-                .padding(.vertical, 8)
-            }
-            .frame(width: 250)
-            .frame(maxHeight: maxPanelHeight)
-            .fixedSize(horizontal: false, vertical: true)
-            .glassEffect(.regular, in: .rect(cornerRadius: 16))
-            .onAppear { if let active { proxy.scrollTo(active, anchor: .center) } }
-        }
     }
 }
 
@@ -216,8 +138,8 @@ struct MarkdownStatusBar: View {
         HStack(spacing: 8) {
             FormatMenuCapsule(
                 label: String(localized: "Dialect: \(model.dialect == .auto ? String(localized: "Auto") : model.dialect.displayName)"),
-                note: model.dialectNote,
-                choices: MarkdownDialect.allCases.map { ($0, $0 == .auto ? String(localized: "Auto") : $0.displayName, nil as String?) },
+                help: model.dialectNote,
+                choices: MarkdownDialect.allCases.map { ($0, $0 == .auto ? String(localized: "Auto") : $0.displayName, model.dialectSubtitle($0)) },
                 selection: model.dialect,
                 pick: { model.setDialect($0) })
             let missing = model.unrecognized

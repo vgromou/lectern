@@ -110,6 +110,7 @@ public struct ReaderCommands: Commands {
         case .markdown:
             Toggle(String(localized: "Rendered"), isOn: binding(s.contentMode == .structured) { run(.contentMode(.structured)) })
                 .keyboardShortcut("1")
+                .disabled(s.isEditing)
             Toggle(String(localized: "Source"), isOn: binding(s.contentMode == .text) { run(.contentMode(.text)) })
                 .keyboardShortcut("2")
             Divider()
@@ -120,9 +121,13 @@ public struct ReaderCommands: Commands {
         case .json, .xml:
             Toggle(String(localized: "Tree"), isOn: binding(s.contentMode == .structured) { run(.contentMode(.structured)) })
                 .keyboardShortcut("1")
-                .disabled(!s.structuredAvailable)
+                .disabled(!s.structuredAvailable || s.isEditing)
             Toggle(String(localized: "Text"), isOn: binding(s.contentMode == .text) { run(.contentMode(.text)) })
                 .keyboardShortcut("2")
+            Divider()
+            Toggle(String(localized: "Floating Structure"), isOn: binding(s.floatingTOC) { run(.toggleFloatingTOC) })
+                .keyboardShortcut("t", modifiers: [.command, .option])
+                .disabled(!s.structuredAvailable)
             Divider()
             Button(String(localized: "Expand All")) { run(.expandAll) }
                 .keyboardShortcut(.rightArrow, modifiers: [.command, .option])

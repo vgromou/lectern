@@ -45,6 +45,8 @@ public struct CopyMenuItem: Identifiable {
     var statsText: String { get }
     /// Collapse All / Expand All apply.
     var supportsFolding: Bool { get }
+    /// The floating outline is over the content now (scroll views keep their rows clear of it).
+    var floatingOutlineShown: Bool { get }
     /// Expand All would open something that is closed now.
     var canExpandAll: Bool { get }
     /// Collapse All would close something that is open now.
@@ -85,6 +87,7 @@ public struct CopyMenuItem: Identifiable {
 extension ReaderFormat {
     /// Extra buttons in the error capsule (JSON: "Open as JSONC").
     public var errorActions: [CopyMenuItem] { [] }
+    public var floatingOutlineShown: Bool { false }
     public var canExpandAll: Bool { false }
     public var canCollapseAll: Bool { false }
 }

@@ -33,7 +33,7 @@ struct StructureSidebar<Model: TreeSidebarModel>: View {
 
     var body: some View {
         let list = model.structureEntries
-        List(selection: Binding<Int?>(get: { activeEntry(list) }, set: { if let id = $0 { model.setExpanded(id, true); model.select(id, reveal: true) } })) {
+        List(selection: Binding<Int?>(get: { activeEntry(list) }, set: { if let id = $0 { model.goToStructureEntry(id) } })) {
             Section(String(localized: "Structure")) {
                 ForEach(list) { e in
                     HStack(spacing: 6) {
@@ -69,17 +69,52 @@ struct StructureSidebar<Model: TreeSidebarModel>: View {
         }
     }
 
-    /// The entry that holds the selected node (highlighted like the current section).
-    private func activeEntry(_ list: [StructureEntry]) -> Int? {
-        guard let f = model.focus else { return nil }
+    private func activeEntry(_ list: [StructureEntry]) -> Int? { model.activeStructureEntry(list) }
+}
+
+extension TreeSidebarModel {
+    /// The structure entry that holds the selected node (highlighted like the current section).
+    func activeStructureEntry(_ list: [StructureEntry]) -> Int? {
+        guard let f = focus else { return nil }
         let ids = Set(list.map(\.id))
         var cur: Int? = f
-        var chain: [Int] = []
-        while let c = cur { chain.append(c); cur = parentOf(c) }
-        return chain.first { ids.contains($0) }
+        while let c = cur {
+            if ids.contains(c) { return c }
+            cur = parentOfNode(c)
+        }
+        return nil
     }
 
-    private func parentOf(_ id: Int) -> Int? { model.parentOfNode(id) }
+    /// Goes to a structure entry from the sidebar or the floating outline.
+    func goToStructureEntry(_ id: Int) {
+        setExpanded(id, true)
+        select(id, reveal: true)
+    }
+
+    /// The floating outline is over the content: turned on, the tree parsed, and the sidebar not already
+    /// showing the same structure.
+    var treeFloatingOutlineShown: Bool {
+        shell.floatingOutline && isParsedTree && !shell.isEditing && !shell.isPreview
+            && !(shell.sidebarVisibility != .detailOnly && shell.sidebarMode == .structure)
+            && structureEntries.count > 1
+    }
+}
+
+/// The floating structure outline over the tree and the text (JSON, XML).
+struct TreeFloatingOutline<Model: TreeSidebarModel>: ViewModifier {
+    let model: Model
+
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .trailing) {
+            if model.treeFloatingOutlineShown {
+                let list = model.structureEntries
+                let top = list.map(\.depth).min() ?? 0
+                FloatingOutline(
+                    entries: list.map { FloatingOutlineEntry(id: $0.id, title: $0.label, isMajor: $0.depth == top, hits: model.hitCount(under: $0.id)) },
+                    active: model.activeStructureEntry(list), label: String(localized: "Structure")) { model.goToStructureEntry($0) }
+            }
+        }
+    }
 }
 
 /// Search results with scope switch and the "Only matches in tree" filter.

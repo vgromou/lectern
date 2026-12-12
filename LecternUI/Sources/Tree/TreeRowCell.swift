@@ -75,7 +75,8 @@ final class TreeRowCell: NSTableCellView {
             b.setAccessibilityLabel(tip)
         }
         iconButton(tableButton, "tablecells", String(localized: "Table"), String(localized: "Show repeated records as a table"), #selector(tableClicked))
-        tableButton.font = .systemFont(ofSize: 11, weight: .medium)
+        tableButton.font = .systemFont(ofSize: 11, weight: .semibold)
+        tableButton.isAccent = true
         iconButton(urlButton, "arrow.up.right.square", nil, String(localized: "Open Link in Browser"), #selector(urlClicked))
         iconButton(copyButton, "doc.on.doc", nil, String(localized: "Copy Value"), #selector(copyClicked))
         iconButton(pathButton, nil, "$.", String(localized: "Copy Path"), #selector(pathClicked))
@@ -106,7 +107,17 @@ final class TreeRowCell: NSTableCellView {
 
     func setHover(_ on: Bool) {
         hovering = on
-        actions.isHidden = !on
+        updateActions()
+    }
+
+    /// Row actions show on hover; a shown table keeps its (filled) Table button so it can be turned off.
+    private func updateActions() {
+        let tableOn = callbacks?.tableOn ?? false
+        tableButton.isHidden = !content.canTable || !(hovering || tableOn)
+        urlButton.isHidden = content.url == nil || !hovering
+        copyButton.isHidden = !hovering
+        pathButton.isHidden = !hovering
+        actions.isHidden = !(hovering || (tableOn && content.canTable))
     }
 
     func configure(content: RowContent, hits: [TreeHit], current: TreeHit?, fontSize: CGFloat, thumbnail: NSImage?, actions: TreeRowActions) {
@@ -157,15 +168,17 @@ final class TreeRowCell: NSTableCellView {
         hint.isEnabled = content.hintIsDate
 
         let tableOn = callbacks?.tableOn ?? false
-        tableButton.isHidden = !content.canTable
-        tableButton.contentTintColor = tableOn ? .controlAccentColor : .secondaryLabelColor
-        urlButton.isHidden = content.url == nil
+        tableButton.isOn = tableOn
+        tableButton.isEmphasized = emphasized
         copyButton.toolTip = content.copyTitle
         copyButton.setAccessibilityLabel(content.copyTitle)
         pathButton.title = content.pathGlyph
         pathButton.toolTip = String(localized: "Copy Path") + " " + content.pathText
-        if emphasized { for b in [tableButton, urlButton, copyButton, pathButton] { b.contentTintColor = .alternateSelectedControlTextColor } }
-        actions.isHidden = !hovering
+        for b in [urlButton, copyButton, pathButton] {
+            b.isEmphasized = emphasized
+            b.contentTintColor = emphasized ? .alternateSelectedControlTextColor : .secondaryLabelColor
+        }
+        updateActions()
         setAccessibilityLabel(s.string + (content.hint.isEmpty ? "" : ", " + content.hint))
     }
 
@@ -183,15 +196,20 @@ final class TreeRowCell: NSTableCellView {
     @objc private func pathClicked() { callbacks?.copyPath() }
 }
 
-/// Small borderless button of a tree row with a rounded hover and pressed background, like toolbar accessories.
+/// Small borderless button of a tree row: a capsule background on hover and while pressed, like the
+/// accessory buttons of the system. An accent button (Table) has a blue label, and a blue fill with a white
+/// label while it is on.
 final class HoverIconButton: NSButton {
     private var area: NSTrackingArea?
-    private var hovering = false { didSet { if hovering != oldValue { updateBackground() } } }
+    private var hovering = false { didSet { if hovering != oldValue { updateLook() } } }
+    var isAccent = false { didSet { updateLook() } }
+    var isOn = false { didSet { if isOn != oldValue { updateLook() } } }
+    /// The row is selected in the key window (white content on the accent row).
+    var isEmphasized = false { didSet { if isEmphasized != oldValue { updateLook() } } }
 
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
-        layer?.cornerRadius = 5
         layer?.cornerCurve = .continuous
     }
 
@@ -199,13 +217,19 @@ final class HoverIconButton: NSButton {
 
     override var intrinsicContentSize: NSSize {
         var size = super.intrinsicContentSize
-        size.width += 8
         size.height = max(size.height + 4, 20)
+        // Round buttons for icons, capsules with even side room for titles.
+        size.width = title.isEmpty ? max(size.width + 6, size.height) : size.width + 12
         return size
     }
 
+    override func layout() {
+        super.layout()
+        layer?.cornerRadius = bounds.height / 2
+    }
+
     override var isHighlighted: Bool {
-        didSet { updateBackground() }
+        didSet { updateLook() }
     }
 
     override var isHidden: Bool {
@@ -225,13 +249,25 @@ final class HoverIconButton: NSButton {
 
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
-        updateBackground()
+        updateLook()
     }
 
-    private func updateBackground() {
-        let alpha: CGFloat = isHighlighted ? 0.2 : hovering ? 0.1 : 0
+    private func updateLook() {
         effectiveAppearance.performAsCurrentDrawingAppearance {
-            layer?.backgroundColor = NSColor.labelColor.withAlphaComponent(alpha).cgColor
+            let fill: NSColor
+            if isAccent && isOn {
+                fill = isEmphasized ? NSColor.white.withAlphaComponent(isHighlighted ? 0.45 : 0.3)
+                    : NSColor.controlAccentColor.blended(withFraction: isHighlighted ? 0.2 : hovering ? 0.1 : 0, of: .black) ?? .controlAccentColor
+                contentTintColor = .white
+            } else if isAccent {
+                let base: NSColor = isEmphasized ? .white : .controlAccentColor
+                fill = base.withAlphaComponent(isHighlighted ? 0.25 : hovering ? 0.14 : 0)
+                contentTintColor = isEmphasized ? .alternateSelectedControlTextColor : .controlAccentColor
+            } else {
+                let base: NSColor = isEmphasized ? .white : .labelColor
+                fill = base.withAlphaComponent(isHighlighted ? 0.16 : hovering ? 0.08 : 0)
+            }
+            layer?.backgroundColor = fill.cgColor
         }
     }
 }

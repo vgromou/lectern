@@ -128,11 +128,14 @@ public struct FormatMenuCapsule<Choice: Hashable>: View {
     let choices: [(Choice, String, String?)]
     let selection: Choice
     let disabled: Set<Choice>
+    let help: String?
     let pick: (Choice) -> Void
 
-    public init(label: String, note: String? = nil, choices: [(Choice, String, String?)], selection: Choice, disabled: Set<Choice> = [], pick: @escaping (Choice) -> Void) {
+    /// `note` heads the menu and should stay short (a menu line doesn't wrap); `help` is the capsule's tooltip.
+    public init(label: String, note: String? = nil, help: String? = nil, choices: [(Choice, String, String?)], selection: Choice, disabled: Set<Choice> = [], pick: @escaping (Choice) -> Void) {
         self.label = label
         self.note = note
+        self.help = help
         self.choices = choices
         self.selection = selection
         self.disabled = disabled
@@ -158,7 +161,10 @@ public struct FormatMenuCapsule<Choice: Hashable>: View {
         }
         .menuStyle(.button)
         .buttonStyle(.glass)
+        // Same height as the date switch and the path bar next to it.
+        .controlSize(.large)
         .fixedSize()
+        .help(help ?? "")
     }
 }
 
@@ -178,8 +184,9 @@ public struct DateModeSwitch: View {
         }
         .pickerStyle(.segmented)
         .labelsHidden()
+        // The large segmented control is a capsule: the glass sits right behind it, with no frame of its own.
+        .controlSize(.large)
         .fixedSize()
-        .padding(3)
         .glassEffect(.regular, in: .capsule)
     }
 }

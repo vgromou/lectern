@@ -65,6 +65,7 @@
 		A8A92CF73F82A79D4DB5ED90 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = DBECF1AB2A587CAD8215FD4C /* InfoPlist.xcstrings */; };
 		A9BB3E76573A8BF109F2FAC7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 954FF73203880C6E85FB6D6F /* SettingsView.swift */; };
 		A9D4CCF53F751E6B0D1D32B6 /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A11AF83C50C50A3FFDCCE697 /* Colors.xcassets */; };
+		A9E2FF4013C4B231F7CA52FB /* FloatingOutline.swift in Sources */ = {isa = PBXBuildFile; fileRef = B16C1A10933BB44733D1AE5E /* FloatingOutline.swift */; };
 		AB0F97B420A4F15425FD474F /* LecternUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5E8263E19BB9EF54FC7DD1D9 /* LecternUI.framework */; };
 		AB966036754CA48A4611CF69 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F100EAA1CA2FCCB31266C7DF /* Assets.xcassets */; };
 		B02B88554793B95020FB573C /* LecternKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6B76A66A6FDFDC4F50523CCB /* LecternKit */; };
@@ -317,6 +318,7 @@
 		A7AF6AACB6A93728B88DAA16 /* LecternJSONQL.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LecternJSONQL.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		AD69271F5C4FFEFDFD17E8AC /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
 		AE46E08C1EBA8D79A81799EB /* LecternJSONApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LecternJSONApp.swift; sourceTree = "<group>"; };
+		B16C1A10933BB44733D1AE5E /* FloatingOutline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingOutline.swift; sourceTree = "<group>"; };
 		B19F724784D24323AF697C4B /* Web */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Web; path = LecternUI/Resources/Web; sourceTree = SOURCE_ROOT; };
 		B1E9BFA1A4EC862EADCBE5FB /* Overlays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Overlays.swift; sourceTree = "<group>"; };
 		B29CD98A93661EFAAC74522B /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
@@ -690,6 +692,7 @@
 			children = (
 				5AD1D6C972244B50957CA104 /* DefaultApp.swift */,
 				10FBCF059E4A3E74C2CD4420 /* EditBuffer.swift */,
+				B16C1A10933BB44733D1AE5E /* FloatingOutline.swift */,
 				A3364F0864DD9F6693C35A0C /* FolderFiles.swift */,
 				538BC736114B205BAAD8C377 /* OverlayInsets.swift */,
 				B1E9BFA1A4EC862EADCBE5FB /* Overlays.swift */,
@@ -1033,6 +1036,7 @@
 				C4DA8BC9AEC1928CE67935CA /* EditBuffer.swift in Sources */,
 				1DF1445F37580E82FD79A50A /* Exports.swift in Sources */,
 				6C218EE895A94E3EE3DEB394 /* FileMemory.swift in Sources */,
+				A9E2FF4013C4B231F7CA52FB /* FloatingOutline.swift in Sources */,
 				D00F73A5BFDFEA39F45CCBC0 /* FolderFiles.swift in Sources */,
 				82067AAF22EE302C6B185657 /* Formatting.swift in Sources */,
 				A737591445D5D04E612D0130 /* InspectorParts.swift in Sources */,

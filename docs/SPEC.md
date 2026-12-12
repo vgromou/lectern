@@ -72,10 +72,11 @@ A button with a menu: Hide Sidebar, then the modes:
 - Files in Folder, with an "error" badge on broken files;
 - Search Results.
 
-### 3.5 Floating table of contents (Markdown and preview)
-- On the right, vertically centred, at most a third of the window high. A rail of dashes: dash length depends on heading level, the active dash is darker.
-- On hover the rail expands into a glass panel with the active item in the middle. A long list scrolls with faded edges.
-- A click scrolls the document smoothly to the section. The active section follows scrolling.
+### 3.5 Floating outline (all three apps)
+- Markdown shows its table of contents; JSON and XML show the structure (the same entries as the Structure sidebar). It is hidden while the sidebar already shows that list. Sidebar menu and View menu: Floating Table of Contents / Floating Structure, ⌥⌘T.
+- On the right, vertically centred, at most a third of the window high. A rail of dashes: dash length depends on the level, the active dash is darker. In the tree and text of JSON and XML the rows end before the rail.
+- On hover the rail expands into a glass panel with the active item in the middle. Rows are inset like menu items and highlight on hover. A long list scrolls.
+- A click selects the item at once and keeps it selected while the document scrolls smoothly there; the active item follows scrolling again once the reader scrolls.
 
 ### 3.6 Dates and times
 - **Recognised:**

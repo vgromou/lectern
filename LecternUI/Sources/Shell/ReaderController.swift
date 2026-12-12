@@ -194,6 +194,7 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
         s.canZoomIn = shell.canZoomIn
         s.canZoomOut = shell.canZoomOut
         s.isActualSize = shell.isActualSize
+        s.floatingTOC = shell.floatingOutline
         format.fill(&s)
         return s
     }
@@ -226,6 +227,9 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
             shell.sidebarMode = m
             if shell.sidebarVisibility == .detailOnly { withAnimation { shell.sidebarVisibility = .all } }
         case .showFilesInSidebar: perform(.sidebarMode(.files))
+        case .toggleFloatingTOC:
+            shell.floatingOutline.toggle()
+            UserDefaults.standard.set(shell.floatingOutline, forKey: Preferences.floatingOutlineKey)
         case .openFile(let url): if url != shell.fileURL { openInPlace(url) }
         case .copyWhole: format.copyPrimary()
         default: break

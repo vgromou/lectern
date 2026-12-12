@@ -668,6 +668,7 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
     public func structuredView() -> some View {
         TreeOutlineView(model: self, accessibilityLabel: isPlist ? String(localized: "Property list tree") : String(localized: "XML tree"))
             .quickLookPreview(Binding(get: { self.previewURL }, set: { self.previewURL = $0 }))
+            .modifier(TreeFloatingOutline(model: self))
     }
 
     func previewMedia(_ id: Int) -> Bool {
@@ -676,7 +677,8 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
         return true
     }
 
-    public func textView() -> some View { XMLTextPane(model: self) }
+    public func textView() -> some View { XMLTextPane(model: self).modifier(TreeFloatingOutline(model: self)) }
+    public var floatingOutlineShown: Bool { treeFloatingOutlineShown }
     public func outlineView() -> some View { StructureSidebar(model: self) }
     public func resultsView() -> some View { ResultsSidebar(model: self) }
     public func inspectorView() -> some View { XMLInspector(model: self) }

@@ -34,6 +34,8 @@ public final class ShellState {
 
     public var dateMode: DateDisplayMode = .local
     public var fontSize: CGFloat = Preferences.defaultFontSize
+    /// The floating structure outline at the right edge (JSON and XML; Markdown keeps its own setting).
+    public var floatingOutline = UserDefaults.standard.object(forKey: Preferences.floatingOutlineKey) as? Bool ?? true
     public var toast: Toast?
     public var folderFiles: [FolderFile] = []
     /// True in a Quick Look preview: nothing is remembered per file and there is no sidebar or editor.
@@ -134,6 +136,7 @@ public struct RevealRequest: Equatable {
 
 extension Preferences {
     public static let defaultFontSize: CGFloat = 13
+    static let floatingOutlineKey = "floatingOutline"
     public static let minFontSize: CGFloat = 9
     public static let maxFontSize: CGFloat = 28
 }

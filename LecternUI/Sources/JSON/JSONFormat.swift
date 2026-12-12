@@ -614,6 +614,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     public func structuredView() -> some View {
         TreeOutlineView(model: self, accessibilityLabel: String(localized: "JSON tree"))
             .quickLookPreview(Binding(get: { self.previewURL }, set: { self.previewURL = $0 }))
+            .modifier(TreeFloatingOutline(model: self))
     }
 
     /// Space on a row with a local image or video: preview it. Returns false when there is nothing to show.
@@ -623,7 +624,8 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         return true
     }
 
-    public func textView() -> some View { JSONTextPane(model: self) }
+    public func textView() -> some View { JSONTextPane(model: self).modifier(TreeFloatingOutline(model: self)) }
+    public var floatingOutlineShown: Bool { treeFloatingOutlineShown }
 
     public func outlineView() -> some View { StructureSidebar(model: self) }
 
