@@ -401,7 +401,18 @@ struct ViewModeSwitch: NSViewRepresentable {
     func updateNSView(_ c: NSSegmentedControl, context: Context) {
         context.coordinator.pick = pick
         c.setEnabled(structuredEnabled, forSegment: 0)
+        // The toolbar draws its own glass for the control and does not dim a disabled segment, so the icon
+        // itself is drawn in the disabled colour.
+        c.setImage(Self.image(structured, enabled: structuredEnabled), forSegment: 0)
         c.selectedSegment = selection == .structured ? 0 : 1
+    }
+
+    static func image(_ item: (title: String, symbol: String), enabled: Bool) -> NSImage {
+        let base = NSImage(systemSymbolName: item.symbol, accessibilityDescription: item.title) ?? NSImage()
+        guard !enabled else { return base }
+        let dim = base.withSymbolConfiguration(.init(paletteColors: [.tertiaryLabelColor])) ?? base
+        dim.isTemplate = false
+        return dim
     }
 
     func makeCoordinator() -> Coordinator { Coordinator(pick: pick) }

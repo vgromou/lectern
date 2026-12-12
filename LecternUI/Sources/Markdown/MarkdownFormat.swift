@@ -91,8 +91,8 @@ public final class MarkdownFormat: ReaderFormat {
             remoteImages: UserDefaults.standard.bool(forKey: Preferences.showRemoteImagesKey),
             languages: languages,
             headings: headings,
-            topInset: 0,
-            bottomInset: 0,
+            topInset: renderer.insets.top,
+            bottomInset: renderer.insets.bottom,
             scrollTo: keepPosition ? renderer.activeHeading : nil))
         if shell.hasQuery { runSearch() }
     }
