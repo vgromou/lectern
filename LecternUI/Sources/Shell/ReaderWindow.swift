@@ -116,10 +116,8 @@ public struct ReaderWindow<F: ReaderFormat>: View {
                     onEscape: { controller.setEditing(false) }
                 )
                 .accessibilityLabel(String(localized: "Editor"))
-            } else if shell.contentMode == .structured && format.structuredAvailable {
-                format.structuredView()
             } else {
-                format.textView()
+                ContentLayers(controller: controller)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -212,7 +210,11 @@ public struct ReaderWindow<F: ReaderFormat>: View {
     }
 
     private var sidebarMenu: some View {
-        let st = controller.commandState
+        // Only the values this menu shows: reading the whole command state here would rebuild the window, toolbar
+        // included, on every selection or view change.
+        var st = CommandState()
+        st.floatingTOC = shell.floatingOutline
+        if shell.family == .markdown { format.fill(&st) }
         // AppKit keeps a toolbar menu once built: a new identity for every state rebuilds it, so the checkmarks follow.
         let menuState = "\(shell.sidebarMode)|\(shell.sidebarVisibility == .detailOnly)|\(st.floatingTOC)|\(st.wideColumn)"
         return Menu {
@@ -249,29 +251,13 @@ public struct ReaderWindow<F: ReaderFormat>: View {
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .principal) {
-            ViewModeSwitch(
-                selection: shell.isEditing || !format.structuredAvailable ? .text : shell.contentMode,
-                structured: (shell.family == .markdown ? String(localized: "Rendered") : String(localized: "Tree"),
-                             shell.family == .markdown ? "doc.richtext" : "list.bullet.indent"),
-                text: (shell.family == .markdown ? String(localized: "Source") : String(localized: "Text"),
-                       "chevron.left.forwardslash.chevron.right"),
-                structuredEnabled: !shell.isEditing && format.structuredAvailable,
-                pick: { controller.perform(.contentMode($0)) })
-            .help(String(localized: "View"))
+            ViewModeSwitchItem(controller: controller)
         }
 
         if format.supportsFolding && !shell.isEditing {
             ToolbarItemGroup {
-                Button { controller.perform(.collapseAll) } label: {
-                    Label(String(localized: "Collapse All"), systemImage: "arrow.down.right.and.arrow.up.left")
-                }
-                .help(String(localized: "Collapse All"))
-                .disabled(!format.canCollapseAll)
-                Button { controller.perform(.expandAll) } label: {
-                    Label(String(localized: "Expand All"), systemImage: "arrow.up.left.and.arrow.down.right")
-                }
-                .help(String(localized: "Expand All"))
-                .disabled(!format.canExpandAll)
+                FoldAllButton(controller: controller, expand: false)
+                FoldAllButton(controller: controller, expand: true)
             }
         }
 
@@ -398,6 +384,83 @@ struct FolderFilesList: View {
 
 /// The Rendered (Tree) | Source (Text) switch. A native segmented control, so the readable view's segment
 /// alone can be disabled while editing or when the file is broken.
+/// The tree (or rendered page) and the text view. A view once built stays in the window, hidden while the other is
+/// shown, so switching only changes which one is visible. Its own view, so a switch updates only this part of the
+/// window and not the toolbar.
+private struct ContentLayers<F: ReaderFormat>: View {
+    let controller: ReaderController<F>
+    @State private var builtModes: Set<ContentMode> = []
+
+    var body: some View {
+        let format = controller.format
+        let shell = controller.shell
+        let shown: ContentMode = shell.contentMode == .structured && format.structuredAvailable ? .structured : .text
+        ZStack {
+            if (builtModes.contains(.structured) || shown == .structured) && format.structuredAvailable {
+                format.structuredView().contentLayer(visible: shown == .structured)
+            }
+            if builtModes.contains(.text) || shown == .text {
+                format.textView().contentLayer(visible: shown == .text)
+            }
+        }
+        .onChange(of: shown, initial: true) { _, mode in
+            builtModes.insert(mode)
+            controller.releaseHiddenFocus()
+        }
+        .task {
+            // A small file builds the other view in the background, so even the first switch is instant.
+            guard shell.buffer.text.utf8.count < 1_000_000 else { return }
+            try? await Task.sleep(for: .milliseconds(600))
+            builtModes.formUnion([.structured, .text])
+        }
+    }
+}
+
+/// Collapse All or Expand All. Its own view: whether it can act depends on the view shown, and reading that here
+/// keeps a switch from rebuilding the whole toolbar.
+private struct FoldAllButton<F: ReaderFormat>: View {
+    let controller: ReaderController<F>
+    let expand: Bool
+
+    var body: some View {
+        let title = expand ? String(localized: "Expand All") : String(localized: "Collapse All")
+        Button { controller.perform(expand ? .expandAll : .collapseAll) } label: {
+            Label(title, systemImage: expand ? "arrow.up.left.and.arrow.down.right" : "arrow.down.right.and.arrow.up.left")
+        }
+        .help(title)
+        .disabled(expand ? !controller.format.canExpandAll : !controller.format.canCollapseAll)
+    }
+}
+
+/// The toolbar's view switch, in its own view so that a switch does not rebuild the rest of the toolbar.
+private struct ViewModeSwitchItem<F: ReaderFormat>: View {
+    let controller: ReaderController<F>
+
+    var body: some View {
+        let shell = controller.shell
+        let format = controller.format
+        let markdown = shell.family == .markdown
+        ViewModeSwitch(
+            selection: shell.isEditing || !format.structuredAvailable ? .text : shell.contentMode,
+            structured: (markdown ? String(localized: "Rendered") : String(localized: "Tree"), markdown ? "doc.richtext" : "list.bullet.indent"),
+            text: (markdown ? String(localized: "Source") : String(localized: "Text"), "chevron.left.forwardslash.chevron.right"),
+            structuredEnabled: !shell.isEditing && format.structuredAvailable,
+            pick: { controller.perform(.contentMode($0)) })
+        .help(String(localized: "View"))
+    }
+}
+
+extension View {
+    /// One of the content views kept in the window. The shown one sits on top and takes the clicks; the hidden one is
+    /// transparent and skipped by VoiceOver. (Turning hit testing off and on instead would make SwiftUI take its
+    /// AppKit views out of the window and put them back, the very cost this avoids.)
+    fileprivate func contentLayer(visible: Bool) -> some View {
+        self.opacity(visible ? 1 : 0)
+            .zIndex(visible ? 1 : 0)
+            .accessibilityHidden(!visible)
+    }
+}
+
 struct ViewModeSwitch: NSViewRepresentable {
     let selection: ContentMode
     let structured: (title: String, symbol: String)
@@ -418,11 +481,17 @@ struct ViewModeSwitch: NSViewRepresentable {
 
     func updateNSView(_ c: NSSegmentedControl, context: Context) {
         context.coordinator.pick = pick
-        c.setEnabled(structuredEnabled, forSegment: 0)
-        // The toolbar draws its own glass for the control and does not dim a disabled segment, so the icon
-        // itself is drawn in the disabled colour.
-        c.setImage(Self.image(structured, enabled: structuredEnabled), forSegment: 0)
-        c.selectedSegment = selection == .structured ? 0 : 1
+        // Only touch what changed: setting an image or the selection again makes the toolbar lay itself out anew
+        // and cuts short the control's own glass animation.
+        if context.coordinator.structuredEnabled != structuredEnabled {
+            context.coordinator.structuredEnabled = structuredEnabled
+            c.setEnabled(structuredEnabled, forSegment: 0)
+            // The toolbar draws its own glass for the control and does not dim a disabled segment, so the icon
+            // itself is drawn in the disabled colour.
+            c.setImage(Self.image(structured, enabled: structuredEnabled), forSegment: 0)
+        }
+        let segment = selection == .structured ? 0 : 1
+        if c.selectedSegment != segment { c.selectedSegment = segment }
     }
 
     static func image(_ item: (title: String, symbol: String), enabled: Bool) -> NSImage {
@@ -437,6 +506,7 @@ struct ViewModeSwitch: NSViewRepresentable {
 
     final class Coordinator: NSObject {
         var pick: (ContentMode) -> Void
+        var structuredEnabled: Bool?
         init(pick: @escaping (ContentMode) -> Void) { self.pick = pick }
         @objc func changed(_ sender: NSSegmentedControl) { pick(sender.selectedSegment == 0 ? .structured : .text) }
     }

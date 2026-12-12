@@ -172,59 +172,24 @@ public struct FormatMenuCapsule<Choice: Hashable>: View {
 /// is filled with the accent colour; the other shows a background only under the pointer.
 public struct DateModeSwitch: View {
     @Binding var mode: DateDisplayMode
-    @Namespace private var selection
 
     public init(mode: Binding<DateDisplayMode>) { self._mode = mode }
 
+    /// The system segmented control, so the selection slides and stretches like the toolbar's view switch.
     public var body: some View {
-        HStack(spacing: 2) {
-            DateModeSegment(title: String(localized: "Local \(Formatting.localZoneName())", comment: "Date switch: local time zone"),
-                            help: String(localized: "Times in this Mac’s time zone"),
-                            isOn: mode == .local, selection: selection) { pick(.local) }
-            DateModeSegment(title: String(localized: "Original"),
-                            help: String(localized: "As written in the file, each date in its own time zone"),
-                            isOn: mode == .original, selection: selection) { pick(.original) }
+        Picker(String(localized: "Time"), selection: $mode) {
+            Text(String(localized: "Local \(Formatting.localZoneName())", comment: "Date switch: local time zone"))
+                .help(String(localized: "Times in this Mac’s time zone"))
+                .tag(DateDisplayMode.local)
+            Text(String(localized: "Original"))
+                .help(String(localized: "As written in the file, each date in its own time zone"))
+                .tag(DateDisplayMode.original)
         }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .fixedSize()
         .padding(3)
         .glassEffect(.regular, in: .capsule)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(String(localized: "Time"))
-    }
-
-    /// The blue capsule slides to the chosen segment.
-    private func pick(_ m: DateDisplayMode) {
-        withAnimation(.snappy(duration: 0.25)) { mode = m }
-    }
-}
-
-private struct DateModeSegment: View {
-    let title: String
-    let help: String
-    let isOn: Bool
-    let selection: Namespace.ID
-    let action: () -> Void
-    @State private var hover = false
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.callout.weight(isOn ? .medium : .regular))
-                .foregroundStyle(isOn ? Color.white : Color.primary)
-                .padding(.horizontal, 11)
-                .frame(height: 22)
-                .background {
-                    if isOn {
-                        Capsule().fill(Color.accentColor).matchedGeometryEffect(id: "selected", in: selection)
-                    } else {
-                        Capsule().fill(Color.primary.opacity(hover ? 0.08 : 0))
-                    }
-                }
-                .contentShape(.capsule)
-        }
-        .buttonStyle(.plain)
-        .onHover { hover = $0 }
-        .help(help)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 

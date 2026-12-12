@@ -34,6 +34,23 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
 
     // MARK: Loading
 
+    /// After the content view is swapped, keyboard focus must not stay in the view that was hidden.
+    func releaseHiddenFocus() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+            for window in NSApp.windows {
+                guard let responder = window.firstResponder as? NSView else { continue }
+                var v: NSView? = responder
+                while let view = v {
+                    if view.isHidden || view.alphaValue < 0.01 {
+                        window.makeFirstResponder(nil)
+                        break
+                    }
+                    v = view.superview
+                }
+            }
+        }
+    }
+
     func initialLoad() async {
         perfMark("load start", since: shell.createdAt)
         await reloadNow()
