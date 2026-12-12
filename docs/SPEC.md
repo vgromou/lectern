@@ -105,8 +105,8 @@ A button with a menu: Hide Sidebar, then the modes:
 - The preview has:
   - copy value and copy path on rows;
   - date hints;
-  - the floating table of contents for Markdown;
-  - an Open in Lectern button.
+  - the floating table of contents for Markdown.
+- The preview draws no button of its own to open the app: Quick Look's title bar already has "Open with Lectern …".
 - Needs a prototype: can a Quick Look extension read ⇧ through `NSEvent.modifierFlags` without taking focus.
 
 ### 3.10 Network and privacy

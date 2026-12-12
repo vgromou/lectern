@@ -12,17 +12,11 @@ public enum QuickLookPreview {
             }
         }
     }
-
-    /// The app that owns an extension at `App.app/Contents/PlugIns/X.appex`.
-    public static func hostApp(of extensionBundle: Bundle = .main) -> URL? {
-        let app = extensionBundle.bundleURL.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        return app.pathExtension == "app" ? app : nil
-    }
 }
 
 /// Compact reader for Quick Look: always opens in the readable view (tree or rendered text), with a
 /// two-icon switch in the corner, a short ⇧ to switch, a 0.7 s HUD, a "damaged" capsule for broken
-/// files and an Open in Lectern button. No sidebar, toolbar or editor.
+/// files. No sidebar, toolbar or editor; Quick Look's own title bar has the button that opens the app.
 struct CompactPreview<F: ReaderFormat>: View {
     @State private var format: F
     @State private var loaded = false
@@ -30,7 +24,6 @@ struct CompactPreview<F: ReaderFormat>: View {
     @State private var hudID = UUID()
     @State private var topHeight: CGFloat = 0
     private let text: String
-    private let url: URL
 
     init(data: Data, url: URL, family: DocumentFamily, make: (ShellState) -> F) {
         let text = TextDecoding.load(data, xml: family == .xml).string
@@ -39,7 +32,6 @@ struct CompactPreview<F: ReaderFormat>: View {
         shell.sidebarVisibility = .detailOnly
         shell.contentMode = .structured
         self.text = text
-        self.url = url
         _format = State(initialValue: make(shell))
     }
 
@@ -70,7 +62,6 @@ struct CompactPreview<F: ReaderFormat>: View {
                     .foregroundStyle(Palette.color("ErrorText"))
                 }
                 Spacer()
-                openButton
             }
             .padding(10)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topHeight = broken ? $0 : 0 }
@@ -125,16 +116,6 @@ struct CompactPreview<F: ReaderFormat>: View {
         .padding(4)
         .glassEffect(.regular, in: .capsule)
         .opacity(loaded ? 1 : 0)
-    }
-
-    @ViewBuilder private var openButton: some View {
-        if let app = QuickLookPreview.hostApp() {
-            Button(String(localized: "Open in Lectern")) {
-                NSWorkspace.shared.open([url], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
-            }
-            .buttonStyle(.glass)
-            .help(String(localized: "Open in \(app.deletingPathExtension().lastPathComponent)"))
-        }
     }
 
     private func toggle() {

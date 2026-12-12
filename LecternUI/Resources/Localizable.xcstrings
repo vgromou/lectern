@@ -3132,32 +3132,12 @@
         }
       }
     },
-    "Open in %@" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открыть в %@"
-          }
-        }
-      }
-    },
     "Open in Browser" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть в браузере"
-          }
-        }
-      }
-    },
-    "Open in Lectern" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открыть в Lectern"
           }
         }
       }
