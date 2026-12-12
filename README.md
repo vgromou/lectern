@@ -1,6 +1,12 @@
-# Lectern
+<p align="center">
+  <img src="docs/images/lectern-icon.png" width="128" height="128" alt="Lectern icon">
+</p>
 
-![Lectern Markdown, Lectern JSON and Lectern XML](docs/images/lectern-family.png)
+<h1 align="center">Lectern</h1>
+
+<p align="center">
+  <img src="docs/images/lectern-family.png" width="360" alt="Lectern Markdown, Lectern JSON and Lectern XML">
+</p>
 
 A family of lightweight native macOS readers: **Lectern Markdown**, **Lectern JSON** and **Lectern XML** (including property lists). A file opens for reading, its source text can be edited, and each app adds a Quick Look preview for the space bar in Finder. The apps are built with SwiftUI and AppKit for macOS 26 (Liquid Glass) and do not touch the network unless you ask.
 
