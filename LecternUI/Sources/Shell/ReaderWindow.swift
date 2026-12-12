@@ -42,26 +42,31 @@ public struct ReaderWindow<F: ReaderFormat>: View {
         } detail: {
             detail
         }
-        // Outside the split view the inspector runs the full height of the window, under the toolbar's glass,
-        // as in Preview, instead of starting below the toolbar with a hard edge.
+        // With the sidebar showing search results the field sits at the top of the sidebar, above them.
+        .searchable(text: $shell.query, isPresented: $shell.searchPresented, placement: searchInSidebar ? .sidebar : .toolbar,
+                    prompt: Text(format.searchPrompt))
+        .onSubmit(of: .search) {
+            if format.submitSearch() { return }
+            format.stepMatch(NSEvent.modifierFlags.contains(.shift) ? -1 : 1)
+        }
+        // Applied after the search so it is not scoped over the inspector (that would add a second search field above
+        // it), and before the toolbar so the window's items stay over the content. The inspector runs the full
+        // height of the window, like the sidebar: with toolbar items of its own it gets its own part of the toolbar,
+        // and its button moves above it while it is shown.
         .inspector(isPresented: $shell.inspectorShown) {
             format.inspectorView()
-                // With toolbar items of its own the inspector gets its own part of the toolbar and runs the full
-                // height of the window, like the sidebar; its button moves above it while it is shown.
                 .toolbar {
-                    ToolbarSpacer(.flexible)
-                    ToolbarItem { inspectorButton }
+                    if shell.inspectorShown {
+                        ToolbarSpacer(.flexible)
+                        ToolbarItem { inspectorButton }
+                    }
                 }
                 .inspectorColumnWidth(min: 240, ideal: 286, max: 400)
         }
         .toolbar(removing: .sidebarToggle)
         .toolbar { toolbar }
-        .searchable(text: $shell.query, isPresented: $shell.searchPresented, placement: .toolbar, prompt: Text(format.searchPrompt))
-        .onSubmit(of: .search) {
-            if format.submitSearch() { return }
-            format.stepMatch(NSEvent.modifierFlags.contains(.shift) ? -1 : 1)
-        }
         .onChange(of: shell.query) { controller.queryChanged() }
+        .onChange(of: searchInSidebar) { _, inSidebar in if inSidebar { shell.searchPresented = true } }
         .onChange(of: shell.searchScope) { controller.queryChanged() }
         .navigationSubtitle(subtitle)
         .background(WindowReader { window in
@@ -185,6 +190,10 @@ public struct ReaderWindow<F: ReaderFormat>: View {
     }
 
     // MARK: Toolbar
+
+    private var searchInSidebar: Bool {
+        shell.sidebarMode == .results && shell.sidebarVisibility != .detailOnly
+    }
 
     private var inspectorButton: some View {
         Button { controller.perform(.toggleInspector) } label: {

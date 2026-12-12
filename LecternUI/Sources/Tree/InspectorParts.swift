@@ -107,7 +107,8 @@ struct InspectorWideButton: View {
     }
 }
 
-/// Label/value rows in a card, the label above the value; clicking a row copies its value.
+/// Label/value rows in a card, as in Preview's inspector: the label on the left, the value on the right, or under it
+/// on the right when both don't fit on one line. Clicking a row copies its value.
 struct InfoRows: View {
     let shell: ShellState
     let rows: [(String, String)]
@@ -118,36 +119,53 @@ struct InfoRows: View {
                 Button {
                     shell.copy(row.1)
                 } label: {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(row.0)
-                            .font(.system(size: 11))
-                            .foregroundStyle(.secondary)
-                        Text(row.1)
-                            .font(.system(size: 12.5))
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 6)
-                    .padding(.horizontal, 10)
-                    .contentShape(.rect)
+                    InfoRow(label: row.0, value: row.1)
+                        .padding(.vertical, 8)
+                        .padding(.horizontal, 12)
+                        .contentShape(.rect)
                 }
                 .buttonStyle(HoverRowButtonStyle(cornerRadius: 0))
                 .help(String(localized: "Click to copy"))
-                if i < rows.count - 1 { Divider() }
+                if i < rows.count - 1 { Divider().padding(.horizontal, 12) }
             }
         }
         .inspectorCard()
     }
 }
 
+/// One label and its value.
+struct InfoRow: View {
+    let label: String
+    let value: String
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                labelText
+                Spacer(minLength: 0)
+                valueText.fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                labelText
+                valueText
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+        .font(.system(size: 13))
+    }
+
+    private var labelText: some View { Text(label).foregroundStyle(.primary).lineLimit(1).fixedSize() }
+    private var valueText: some View { Text(value).foregroundStyle(.secondary).multilineTextAlignment(.trailing) }
+}
+
 extension View {
-    /// The board's card: text background, 10 pt corners, hairline edge.
+    /// A card like the groups in Preview's inspector: a faint fill on the inspector's own background, no edge.
     func inspectorCard() -> some View {
         self
-            .background(Color(nsColor: .textBackgroundColor))
-            .clipShape(.rect(cornerRadius: 10))
-            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5))
+            .background(Color.primary.opacity(0.045))
+            .clipShape(.rect(cornerRadius: 12, style: .continuous))
     }
 }
 
@@ -250,7 +268,7 @@ struct ValueCards: View {
                     .controlSize(.small)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(10)
+            .padding(12)
             .inspectorCard()
         }
         if let m = a.media {
@@ -261,7 +279,7 @@ struct ValueCards: View {
                     .foregroundStyle(.secondary)
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(.quaternary, in: .rect(cornerRadius: 10))
+                    .inspectorCard()
             }
         }
         if a.embeddedJSON {
@@ -279,7 +297,7 @@ struct ValueCards: View {
                 .font(.system(size: 11.5, design: .monospaced))
                 .lineSpacing(3)
                 .textSelection(.enabled)
-                .padding(10)
+                .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .inspectorCard()
         }

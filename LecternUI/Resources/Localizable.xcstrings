@@ -3520,6 +3520,7 @@
       }
     },
     "Search with the field in the toolbar. Matches in names and values appear here with their paths." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -4027,6 +4028,7 @@
         }
       }
     },
+    "Type in the search field above. Matches in names and values appear here with their paths." : {},
     "Unclosed CDATA section: missing “]]>”" : {
       "comment" : "Parse error",
       "localizations" : {

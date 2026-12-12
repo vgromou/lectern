@@ -34,7 +34,7 @@ Distribution: separate small apps on a shared core (Swift package `LecternKit`).
   - `.searchable`;
   - `glassEffect` and `GlassEffectContainer` for floating elements: overlays, the error capsule, the table of contents;
   - `NSGlassEffectView` only for non-standard HUDs.
-- **The window** works like Preview. The toolbar has no background and the document scrolls under it. Buttons are grouped into capsules. The sidebar button is an icon plus a menu of modes. The inspector is on the right (⌥⌘I).
+- **The window** works like Preview. The toolbar has no background and the document scrolls under it. Buttons are grouped into capsules. The sidebar button is an icon plus a menu of modes. The inspector is on the right (⌥⌘I). It runs the full height of the window like the sidebar, its button sits above it while it is shown, and its rows are grouped in faint cards as in Preview (label on the left, value on the right). Read-only text keeps the arrow pointer.
 - **Themes.** Light and dark, Xcode-style syntax highlighting.
 - **Scroll bars** have no track anywhere: a thin overlay thumb.
 - **Menu bar.**
@@ -63,7 +63,7 @@ Distribution: separate small apps on a shared core (Swift package `LecternKit`).
 - ⌘F opens a capsule field in the toolbar. Search ignores case and starts at 2 characters.
 - Counter "3 of 11", Return / ⇧Return to step, Esc to leave. The current match is orange, the others yellow.
 - Ancestors of a match are expanded. In the structure or contents sidebar, branches with matches show a count.
-- The sidebar has a Search Results mode: path and snippet, an "All / Names (Keys) / Values" switch, and a "Show only matches in the tree" checkbox.
+- The sidebar has a Search Results mode: path and snippet, an "All / Names (Keys) / Values" switch, and a "Show only matches in the tree" checkbox. In this mode the search field moves from the toolbar to the top of the sidebar, above the results.
 - **Go to path.** A query that starts with `$` (JSON), `/` (XML) or `:` (plist) is a path. Return goes to the node.
 
 ### 3.4 Sidebar

@@ -159,7 +159,7 @@ struct ResultsSidebar<Model: TreeSidebarModel>: View {
         let q = model.shell.query.trimmingCharacters(in: .whitespaces)
         if let c = q.first, c == model.pathQueryPrefix { return String(localized: "This is a path. Press Return in the search field to go there.") }
         if model.shell.hasQuery { return String(localized: "No matches") }
-        return String(localized: "Search with the field in the toolbar. Matches in names and values appear here with their paths.")
+        return String(localized: "Type in the search field above. Matches in names and values appear here with their paths.")
     }
 
     func snippet(_ h: TreeHit) -> Text {

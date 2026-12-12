@@ -335,6 +335,25 @@ final class LecternTextView: NSTextView {
     weak var coordinator: SourceTextView.Coordinator?
     var selectedLineSet = IndexSet()
 
+    // Read-only text (reading mode, Quick Look) keeps the arrow pointer: the I-beam suggests typing. Text can still
+    // be selected and copied.
+    override var isEditable: Bool {
+        didSet { if oldValue != isEditable { window?.invalidateCursorRects(for: self) } }
+    }
+
+    override func resetCursorRects() {
+        if isEditable { super.resetCursorRects() } else { addCursorRect(visibleRect, cursor: .arrow) }
+    }
+
+    override func cursorUpdate(with event: NSEvent) {
+        if isEditable { super.cursorUpdate(with: event) } else { NSCursor.arrow.set() }
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        if !isEditable { NSCursor.arrow.set() }
+    }
+
     override func cancelOperation(_ sender: Any?) {
         if let esc = coordinator?.parent?.onEscape { esc() } else { super.cancelOperation(sender) }
     }
