@@ -69,7 +69,8 @@ struct CompactPreview<F: ReaderFormat>: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .environment(\.overlayInsets, EdgeInsets(top: topHeight, leading: 0, bottom: 0, trailing: 0))
+        .environment(\.overlayInsets, EdgeInsets(top: topHeight, leading: 0, bottom: 0,
+                                                 trailing: loaded && format.floatingOutlineShown ? FloatingOutline<Int>.railWidth : 0))
         .overlay(alignment: .top) {
             HStack(alignment: .top) {
                 if broken {

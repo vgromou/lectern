@@ -104,7 +104,7 @@ extension TreeSidebarModel {
     /// The floating outline is over the content: turned on, the tree parsed, and the sidebar not already
     /// showing the same structure.
     var treeFloatingOutlineShown: Bool {
-        shell.floatingOutline && isParsedTree && !shell.isEditing && !shell.isPreview
+        shell.floatingOutline && isParsedTree && !shell.isEditing
             && !(shell.sidebarVisibility != .detailOnly && shell.sidebarMode == .structure)
             && structureEntries.count > 1
     }
