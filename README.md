@@ -4,8 +4,6 @@
 
 <h1 align="center">Lectern</h1>
 
-<p align="center">Fast, native readers for Markdown, JSON and XML on macOS 26</p>
-
 <p align="center">
   <img src="docs/images/lectern-family.png" width="360" alt="Lectern Markdown, Lectern JSON and Lectern XML">
 </p>
