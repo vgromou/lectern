@@ -76,6 +76,30 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
         private var syncing = false
         private var items: [OutlineChild: NodeItem] = [:]
         private var thumbs: [String: NSImage] = [:]
+        /// Children per node for this pass: NSOutlineView asks for them one index at a time.
+        private var childCache: [Int: [OutlineChild]] = [:]
+        private var topCache: [Int]?
+        /// Nodes the outline has expanded at some point (a superset of the open ones).
+        private var opened = Set<Int>()
+
+        private func children(_ id: Int) -> [OutlineChild] {
+            if let c = childCache[id] { return c }
+            let c = model.outlineChildren(id)
+            childCache[id] = c
+            return c
+        }
+
+        private var topLevel: [Int] {
+            if let t = topCache { return t }
+            let t = model.topLevel
+            topCache = t
+            return t
+        }
+
+        private func clearChildCache() {
+            childCache.removeAll(keepingCapacity: true)
+            topCache = nil
+        }
 
         init(model: Model) { self.model = model }
 
@@ -90,6 +114,7 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
             guard let outline else { return }
             syncing = true
             items.removeAll()
+            clearChildCache()
             outline.reloadData()
             applyExpansion(nil)
             syncing = false
@@ -97,21 +122,28 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
         }
 
         func syncExpansion() {
+            clearChildCache()
             syncing = true
             applyExpansion(nil)
             syncing = false
         }
 
         private func applyExpansion(_ parent: NodeItem?) {
+            applyExpansion(parent, expanded: model.expanded, filtering: model.filtering)
+        }
+
+        /// Opens the model's expanded nodes and closes the rest. Only nodes that are expanded in the model or
+        /// were opened in the outline are looked at closely, so a node with 100 000 children stays cheap.
+        private func applyExpansion(_ parent: NodeItem?, expanded: Set<Int>, filtering: Bool) {
             guard let outline else { return }
             let count = outlineView(outline, numberOfChildrenOfItem: parent)
             for i in 0..<count {
                 guard let it = outlineView(outline, child: i, ofItem: parent) as? NodeItem, let id = it.nodeID else { continue }
-                guard model.isExpandable(id) else { continue }
-                if model.expanded.contains(id) || model.filtering {
+                if expanded.contains(id) || filtering {
+                    guard model.isExpandable(id) else { continue }
                     if !outline.isItemExpanded(it) { outline.expandItem(it) }
-                    applyExpansion(it)
-                } else if outline.isItemExpanded(it) {
+                    applyExpansion(it, expanded: expanded, filtering: filtering)
+                } else if opened.contains(id), outline.isItemExpanded(it) {
                     outline.collapseItem(it)
                 }
             }
@@ -153,14 +185,14 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
         // MARK: Data source
 
         func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
-            guard let it = item as? NodeItem else { return model.topLevel.count }
+            guard let it = item as? NodeItem else { return topLevel.count }
             guard let id = it.nodeID else { return 0 }
-            return model.outlineChildren(id).count
+            return children(id).count
         }
 
         func outlineView(_ outlineView: NSOutlineView, child index: Int, ofItem item: Any?) -> Any {
-            guard let it = item as? NodeItem, let id = it.nodeID else { return self.item(.node(model.topLevel[index])) }
-            return self.item(model.outlineChildren(id)[index])
+            guard let it = item as? NodeItem, let id = it.nodeID else { return self.item(.node(topLevel[index])) }
+            return self.item(children(id)[index])
         }
 
         func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool {
@@ -234,6 +266,7 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
         }
 
         private func itemChanged(_ notification: Notification, open: Bool) {
+            if open, let id = (notification.userInfo?["NSObject"] as? NodeItem)?.nodeID { opened.insert(id) }
             guard !syncing, let it = notification.userInfo?["NSObject"] as? NodeItem, let id = it.nodeID else { return }
             model.setExpanded(id, open)
             expansionVersion = model.expansionVersion

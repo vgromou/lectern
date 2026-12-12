@@ -82,3 +82,13 @@ extension Array where Element == UInt8 {
         return self[r].withUnsafeBufferPointer { String(decoding: $0, as: UTF8.self) }
     }
 }
+
+extension UnsafeBufferPointer where Element == UInt8 {
+    /// Decodes a byte range as UTF-8, replacing invalid sequences.
+    @inlinable
+    func string(_ range: Range<Int>) -> String {
+        let r = Swift.max(0, range.lowerBound)..<Swift.min(count, range.upperBound)
+        guard !r.isEmpty else { return "" }
+        return String(decoding: UnsafeBufferPointer(rebasing: self[r]), as: UTF8.self)
+    }
+}

@@ -27,9 +27,9 @@ extension XMLFormat {
     }
 
     func isExpandable(_ id: Int) -> Bool {
-        guard let tree else { return false }
-        let n = tree.node(id)
-        return n.isContainer && !children(id).isEmpty
+        guard let tree = fastTree, tree.kind(id) == .element || tree.kind(id) == .document else { return false }
+        if filtering || (!showComments && tree.mode == .xml) { return !children(id).isEmpty }
+        return !tree.children(id).isEmpty
     }
 
     func toggleTable(_ id: Int) {
@@ -323,15 +323,29 @@ extension XMLFormat {
 
     /// Containers down to the third level (port of `walkO`): plist dicts and arrays, XML elements with child elements.
     var structureEntries: [StructureEntry] {
+        _ = treeVersion
+        let key = "\(docVersion)|\(isPlist)"
+        if let c = structureCache, c.key == key { return c.entries }
+        let entries = computeStructureEntries()
+        structureCache = (key, entries)
+        return entries
+    }
+
+    private func computeStructureEntries() -> [StructureEntry] {
         guard let tree, tree.isParsed else { return [] }
         var out: [StructureEntry] = []
         let plist = isPlist
         func walk(_ id: Int, _ depth: Int) {
-            let recs = Set(records(id))
-            for k in elementKids(id) {
+            var recsSet: Set<Int>?
+            func isRecord(_ k: Int) -> Bool {
+                if recsSet == nil { recsSet = Set(records(id)) }
+                return recsSet!.contains(k)
+            }
+            for k in tree.children(id) where tree.kind(k) == .element {
+                if out.count >= 500 { return }
                 let n = tree.node(k)
                 let isCont = plist ? (n.plistType?.isContainer ?? false) : !elementKids(k).isEmpty
-                guard isCont, out.count < 500 else { continue }
+                guard isCont else { continue }
                 var label = n.name
                 var sub: String?
                 if plist {
@@ -345,7 +359,7 @@ extension XMLFormat {
                 } else {
                     if let a = tree.children(k).first(where: { tree.node($0).kind == .attribute && ["id", "name", "key", "title"].contains(tree.node($0).name) }) {
                         sub = tree.node(a).value
-                    } else if recs.contains(k), let t = elementKids(k).first(where: { ["title", "name"].contains(tree.node($0).name) && tree.node($0).value != nil }) {
+                    } else if isRecord(k), let t = elementKids(k).first(where: { ["title", "name"].contains(tree.node($0).name) && tree.node($0).value != nil }) {
                         sub = tree.node(t).value
                     }
                 }

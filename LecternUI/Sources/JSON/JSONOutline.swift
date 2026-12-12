@@ -170,10 +170,20 @@ extension JSONFormat {
 
     /// Objects and arrays down to the third level, labelled with id/name/title/sku/event of array items.
     var structureEntries: [StructureEntry] {
+        _ = treeVersion
+        let key = "\(docVersion)|\(sortKeys)"
+        if let c = structureCache, c.key == key { return c.entries }
+        let entries = computeStructureEntries()
+        structureCache = (key, entries)
+        return entries
+    }
+
+    private func computeStructureEntries() -> [StructureEntry] {
         guard let doc, doc.isParsed, let root = doc.root, doc.isContainer(root) else { return [] }
         var out: [StructureEntry] = []
         func walk(_ id: Int, depth: Int) {
             for k in children(id) where doc.isContainer(k) && doc.childCount(k) > 0 {
+                if out.count >= 2000 { return }
                 let label: String = {
                     if case .index(let i) = doc.segment(k) { return "[\(i)]" }
                     return doc.keyText(k)

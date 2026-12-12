@@ -49,6 +49,9 @@ public final class ShellState {
     /// How long the last parse took, shown in the subtitle.
     public var parseSeconds: TimeInterval = 0
 
+    /// When the window's state was created, for the "first paint" log.
+    @ObservationIgnored public let createdAt = ProcessInfo.processInfo.systemUptime
+
     public init(family: DocumentFamily, fileURL: URL?, text: String) {
         self.family = family
         self.fileURL = fileURL

@@ -7,7 +7,9 @@ import QuickLook
 public final class XMLFormat: ReaderFormat, TreeSidebarModel {
     public let shell: ShellState
 
-    public private(set) var tree: XMLTree?
+    public private(set) var tree: XMLTree? { didSet { fastTree = tree } }
+    /// The same tree, read without observation tracking in per-row hot paths.
+    @ObservationIgnored var fastTree: XMLTree?
     public private(set) var choice: XMLFormatChoice
     public private(set) var xmlPathFormat: XMLPathFormat
     public private(set) var plistPathFormat: XMLPathFormat
@@ -33,7 +35,12 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
     private var recordsCache: [Int: [Int]] = [:]
     private var cachedText: (key: String, model: XMLTextModel)?
     private var rawSyntax = SyntaxDecorations()
-    private var docVersion = 0
+    var docVersion = 0
+    @ObservationIgnored private var searchTask: Task<Void, Never>?
+    @ObservationIgnored private var searchGeneration = 0
+    /// Documents with at least this many nodes are searched in the background.
+    static let backgroundSearchNodes = 200_000
+    @ObservationIgnored var structureCache: (key: String, entries: [StructureEntry])?
     private var loadedOnce = false
 
     public init(shell: ShellState) {
@@ -59,6 +66,7 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
             return (t, tokens, t.isParsed && XMLFormat.scanForDates(t))
         }.value
         shell.parseSeconds = Date().timeIntervalSince(start)
+        perfMark("parsed", since: shell.createdAt)
         let oldCount = tree?.nodeCount
         let oldMode = tree?.mode
         tree = newTree
@@ -72,6 +80,7 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
             if newTree.isParsed { loadedOnce = true }
             resetState()
         }
+        perfMark("reset state", since: shell.createdAt)
         treeVersion += 1
     }
 
@@ -89,14 +98,14 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
         func walk(_ id: Int, _ depth: Int) {
             guard depth <= 4 else { return }
             let ek = elementKids(id).filter { k in
-                plist ? !tree.children(k).isEmpty : !elementKids(k).isEmpty
+                plist ? !tree.children(k).isEmpty : tree.hasElementChildren(k)
             }
             var counts: [String: Int] = [:]
-            for k in ek { counts[tree.node(k).name, default: 0] += 1 }
+            for k in ek { counts[tree.name(k), default: 0] += 1 }
             var seen = Set<String>()
             for k in ek {
-                let name = tree.node(k).name
-                let repeated = plist ? tree.node(id).plistType == .array || (id == tree.root && tree.plistRootType == .array) : counts[name]! > 1
+                let name = tree.name(k)
+                let repeated = plist ? tree.plistType(id) == .array || (id == tree.root && tree.plistRootType == .array) : counts[name]! > 1
                 if repeated && seen.contains(plist ? "" : name) { continue }
                 seen.insert(plist ? "" : name)
                 if plist && depth > 1 { continue }
@@ -163,7 +172,7 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
 
     func elementKids(_ id: Int) -> [Int] {
         guard let tree else { return [] }
-        return tree.children(id).filter { tree.node($0).kind == .element }
+        return tree.children(id).filter { tree.kind($0) == .element }
     }
 
     /// Repeated records under a node: plist arrays of dicts, or the most frequent child element (two or more).
@@ -174,18 +183,18 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
         let n = tree.node(id)
         let type = id == tree.root ? (tree.mode == .plist ? tree.plistRootType : nil) : n.plistType
         if tree.mode == .plist {
-            if type == .array { out = tree.children(id).filter { tree.node($0).plistType == .dict } }
+            if type == .array { out = tree.children(id).filter { tree.plistType($0) == .dict } }
         } else {
             let ek = elementKids(id)
             var counts: [String: Int] = [:]
             var order: [String] = []
             for k in ek {
-                let name = tree.node(k).name
+                let name = tree.name(k)
                 if counts[name] == nil { order.append(name) }
                 counts[name, default: 0] += 1
             }
             if let top = order.max(by: { counts[$0]! < counts[$1]! || (counts[$0]! == counts[$1]! && order.firstIndex(of: $0)! > order.firstIndex(of: $1)!) }), counts[top]! >= 2 {
-                out = ek.filter { tree.node($0).name == top }
+                out = ek.filter { tree.name($0) == top }
             }
         }
         recordsCache[id] = out
@@ -203,7 +212,7 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
     public func children(_ id: Int) -> [Int] {
         guard let tree else { return [] }
         var k = tree.children(id)
-        if !showComments && tree.mode == .xml { k = k.filter { tree.node($0).kind != .comment } }
+        if !showComments && tree.mode == .xml { k = k.filter { tree.kind($0) != .comment } }
         if filtering { k = k.filter { filterKeep.contains($0) } }
         return k
     }
@@ -447,18 +456,42 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
             if q.count > 1 { shell.searchNote = resolvePath(q) != nil ? String(localized: "Return to go") : String(localized: "No such path") }
             return
         }
-        hits = SearchEngine.search(tree, query: q, scope: shell.searchScope, hideComments: !showComments)
-        hitNodes = Set(hits.map(\.node))
-        var keep = Set<Int>()
-        var counts: [Int: Int] = [:]
-        for h in hits {
-            keep.insert(h.node)
-            var p = tree.parent(h.node)
-            while let x = p { counts[x, default: 0] += 1; keep.insert(x); p = tree.parent(x) }
+        searchTask?.cancel()
+        searchGeneration += 1
+        let generation = searchGeneration
+        let scope = shell.searchScope
+        let target = tree
+        let hide = !showComments
+        let work: @Sendable () -> (hits: [TreeHit], counts: [Int: Int], keep: Set<Int>)? = {
+            let hits = SearchEngine.search(target, query: q, scope: scope, hideComments: hide)
+            if Task.isCancelled { return nil }
+            var keep = Set<Int>()
+            var counts: [Int: Int] = [:]
+            for h in hits {
+                keep.insert(h.node)
+                var p = target.parent(h.node)
+                while let x = p { counts[x, default: 0] += 1; keep.insert(x); p = target.parent(x) }
+            }
+            return (hits, counts, keep)
         }
-        hitCounts = counts
-        filterKeep = keep
-        let toOpen = SearchEngine.ancestorsToExpand(Array(hits.prefix(5000)), parent: { tree.parent($0) }).subtracting([tree.root])
+        // Small documents search inline; large ones in the background, where a newer query cancels this one.
+        guard target.nodeCount >= Self.backgroundSearchNodes else {
+            if let r = work() { applySearch(r, generation: generation) }
+            return
+        }
+        searchTask = Task.detached(priority: .userInitiated) { [weak self] in
+            guard let r = work() else { return }
+            await MainActor.run { self?.applySearch(r, generation: generation) }
+        }
+    }
+
+    private func applySearch(_ r: (hits: [TreeHit], counts: [Int: Int], keep: Set<Int>), generation: Int) {
+        guard generation == searchGeneration, let target = tree else { return }
+        hits = r.hits
+        hitNodes = Set(r.hits.map(\.node))
+        hitCounts = r.counts
+        filterKeep = r.keep
+        let toOpen = SearchEngine.ancestorsToExpand(Array(r.hits.prefix(5000)), parent: { target.parent($0) }).subtracting([target.root])
         if !toOpen.isSubset(of: expanded) { expanded.formUnion(toOpen) }
         updateTextMatches()
         shell.matchCount = shell.contentMode == .text ? textMatches.count : hits.count
@@ -468,6 +501,8 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
     }
 
     private func clearSearch() {
+        searchTask?.cancel()
+        searchGeneration += 1
         if !hits.isEmpty || !textMatches.isEmpty { treeVersion += 1 }
         hits = []
         hitCounts = [:]

@@ -170,4 +170,28 @@ enum UISamples {
         f.toggle(data, recursive: true)
         #expect(!f.expanded.contains(data))
     }
+
+    @Test func largeDocumentsSearchInTheBackground() async throws {
+        var text = "["
+        for i in 0..<40_000 { text += "{\"id\":\(i),\"name\":\"item \(i)\",\"tags\":[\"a\",\"b\"]},\n" }
+        text += "{\"name\":\"needle here\"}]"
+        let shell = ShellState(family: .json, fileURL: nil, text: text)
+        let c = ReaderController(format: JSONFormat(shell: shell))
+        await c.initialLoad()
+        let f = c.format
+        let doc = try #require(f.doc)
+        #expect(doc.nodeCount >= JSONFormat.backgroundSearchNodes)
+        // Typing again cancels the first search; only the newest one lands.
+        f.shell.query = "item 1"
+        f.runSearch()
+        f.shell.query = "needle"
+        f.runSearch()
+        #expect(f.hits.isEmpty)
+        for _ in 0..<200 where f.hits.isEmpty { try await Task.sleep(for: .milliseconds(25)) }
+        #expect(f.hits.count == 1)
+        #expect(f.shell.matchCount == 1)
+        f.shell.query = ""
+        f.runSearch()
+        #expect(f.hits.isEmpty)
+    }
 }

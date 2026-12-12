@@ -57,7 +57,10 @@ public enum SearchEngine {
         guard query.count >= minimumLength, !isPathQuery(query, pathPrefixes: ["$"]), let root = doc.root else { return [] }
         var hits: [TreeHit] = []
         var stack = [root]
+        var visited = 0
         while let id = stack.popLast() {
+            visited += 1
+            if visited & 0x3FFF == 0, Task.isCancelled { return [] }
             if doc.parent(id) != nil {
                 if scope != .values, doc.kind(doc.parent(id)!) == .object {
                     for r in ranges(of: query, in: doc.keyText(id)) { hits.append(TreeHit(node: id, field: .key, range: r)) }
@@ -82,7 +85,10 @@ public enum SearchEngine {
         guard query.count >= minimumLength, !isPathQuery(query, pathPrefixes: prefixes) else { return [] }
         var hits: [TreeHit] = []
         var stack = [tree.root]
+        var visited = 0
         while let id = stack.popLast() {
+            visited += 1
+            if visited & 0x3FFF == 0, Task.isCancelled { return [] }
             let n = tree.node(id)
             if hideComments, n.kind == .comment { continue }
             if n.parent >= 0 {

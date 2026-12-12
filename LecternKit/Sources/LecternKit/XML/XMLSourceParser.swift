@@ -9,8 +9,6 @@ public final class XMLRawNode: @unchecked Sendable {
     public var name: String
     /// Decoded value for attributes, text, CDATA, comments, PI data.
     public var value: String
-    /// Raw source of a text node (before entity decoding).
-    public var raw: String = ""
     public var attributes: [XMLRawNode] = []
     public var children: [XMLRawNode] = []
     /// Byte offset of the node's start in the UTF-8 source.
@@ -65,9 +63,13 @@ public enum XMLSourceParser {
         isNameStart(c) || (c >= 0x30 && c <= 0x39) || c == 0x2E || c == 0x2D || c >= 0x80
     }
 
-    public static func parse(bytes src: [UInt8]) -> XMLParseResult {
-        let lines = LineIndex(bytes: src)
-        var issues = IssueBuilder(bytes: src, lines: lines)
+    public static func parse(bytes: [UInt8]) -> XMLParseResult {
+        bytes.withUnsafeBufferPointer { parse(src: $0, array: bytes) }
+    }
+
+    private static func parse(src: UnsafeBufferPointer<UInt8>, array: [UInt8]) -> XMLParseResult {
+        let lines = LineIndex(bytes: array)
+        var issues = IssueBuilder(bytes: array, lines: lines)
         let n = src.count
         let doc = XMLRawNode(kind: .document, position: 0, line: 1)
         var stack: [XMLRawNode] = [doc]
@@ -81,6 +83,8 @@ public enum XMLSourceParser {
 
         // Name interning keeps repeated tag names from allocating again.
         var names: [ArraySlice<UInt8>: String] = [:]
+        // Small direct-mapped cache in front of the dictionary: most names repeat their neighbours.
+        var recent = [(start: Int, length: Int, name: String)](repeating: (0, 0, ""), count: 64)
         func nameLength(_ p: Int) -> Int {
             guard p < n, isNameStart(src[p]) else { return 0 }
             var j = p + 1
@@ -88,10 +92,18 @@ public enum XMLSourceParser {
             return j - p
         }
         func nameString(_ p: Int, _ len: Int) -> String {
-            let slice = src[p..<(p + len)]
-            if let s = names[slice] { return s }
+            let slot = (Int(src[p]) &* 31 &+ len &* 7 &+ Int(src[p + len - 1])) & 63
+            let c = recent[slot]
+            if c.length == len {
+                var k = 0
+                while k < len, src[c.start + k] == src[p + k] { k += 1 }
+                if k == len { return c.name }
+            }
+            let slice = array[p..<(p + len)]
+            if let s = names[slice] { recent[slot] = (p, len, s); return s }
             let s = String(decoding: slice, as: UTF8.self)
             names[slice] = s
+            recent[slot] = (p, len, s)
             return s
         }
         func startsWith(_ s: StaticString, at p: Int) -> Bool {
@@ -116,7 +128,17 @@ public enum XMLSourceParser {
             }
             return nil
         }
-        func lineAt(_ p: Int) -> Int { lines.line(ofByte: p) }
+        // Positions mostly grow, so lines are counted forward from the last lookup.
+        var linePos = 0, lineNo = 1
+        func lineAt(_ p: Int) -> Int {
+            if p < linePos { return lines.line(ofByte: p) }
+            var k = linePos
+            var l = lineNo
+            while k < p { if src[k] == 0x0A { l += 1 }; k += 1 }
+            linePos = p
+            lineNo = l
+            return l
+        }
 
         /// Decodes entities in `src[from..<to]`, reporting errors at their positions.
         func decode(_ from: Int, _ to: Int, reportLessThan: Bool = true) -> String {
@@ -193,9 +215,12 @@ public enum XMLSourceParser {
                         issues.add(.textOutsideRoot, at: s, byteLength: e - s)
                     }
                 } else {
-                    if let at = findRange("]]>", in: src, from: i, to: j) { issues.add(.cdataEndInText, at: at, byteLength: 3) }
-                    let node = XMLRawNode(kind: .text, value: decode(i, j), position: i, line: lineAt(i))
-                    node.raw = src.string(i..<j)
+                    var blank = true
+                    var k = i
+                    while k < j { if !isSpace(src[k]) { blank = false; break }; k += 1 }
+                    // Whitespace between tags is kept as an empty text node: display and serialising drop it anyway.
+                    if !blank, let at = findRange("]]>", in: array, from: i, to: j) { issues.add(.cdataEndInText, at: at, byteLength: 3) }
+                    let node = XMLRawNode(kind: .text, value: blank ? "" : decode(i, j), position: i, line: lineAt(i))
                     node.endPosition = j
                     top.children.append(node)
                 }
@@ -209,7 +234,7 @@ public enum XMLSourceParser {
                 let bodyEnd = e ?? n
                 if e == nil {
                     issues.add(.unclosedXMLComment, at: i, byteLength: 4)
-                } else if let dd = findRange("--", in: src, from: i + 4, to: bodyEnd) {
+                } else if let dd = findRange("--", in: array, from: i + 4, to: bodyEnd) {
                     issues.add(.doubleHyphenInComment, at: dd, byteLength: 2)
                 }
                 let node = XMLRawNode(kind: .comment, value: src.string((i + 4)..<bodyEnd).trimmingCharacters(in: .whitespacesAndNewlines), position: i, line: ln)
@@ -312,7 +337,6 @@ public enum XMLSourceParser {
             let nm = nameString(i + 1, nl)
             var j = i + 1 + nl
             let node = XMLRawNode(kind: .element, name: nm, position: i, line: ln)
-            var seen = Set<String>()
             var closed = false, selfClosing = false
             while true {
                 let w0 = j
@@ -369,10 +393,9 @@ public enum XMLSourceParser {
                 } else {
                     issues.add(.attributeWithoutValue(an), at: ap, byteLength: al)
                 }
-                if seen.contains(an) {
+                if node.attributes.contains(where: { $0.name == an }) {
                     issues.add(.duplicateAttribute(an), at: ap, byteLength: al)
                 } else {
-                    seen.insert(an)
                     let attr = XMLRawNode(kind: .attribute, name: an, value: value, position: ap, line: lineAt(ap))
                     node.attributes.append(attr)
                 }
@@ -396,36 +419,43 @@ public enum XMLSourceParser {
         doc.endPosition = n
 
         // Namespaces.
-        func nsWalk(_ node: XMLRawNode, _ scope: [String: String]) {
+        func prefixOf(_ q: String) -> String {
+            let u = q.utf8
+            guard let c = u.firstIndex(of: 0x3A), c != u.startIndex else { return "" }
+            return String(q[..<c])
+        }
+        func nsWalk(_ node: XMLRawNode, _ scope: [String: String], _ defaultNS: String) {
             guard node.kind == .element else { return }
             var sc = scope
-            for a in node.attributes {
-                if a.name == "xmlns" { sc[""] = a.value }
+            var def = defaultNS
+            for a in node.attributes where a.name.utf8.first == 0x78 { // x
+                if a.name == "xmlns" { sc[""] = a.value; def = a.value }
                 else if a.name.hasPrefix("xmlns:") { sc[String(a.name.dropFirst(6))] = a.value }
             }
-            func prefixOf(_ q: String) -> String {
-                guard let c = q.firstIndex(of: ":"), c != q.startIndex else { return "" }
-                return String(q[..<c])
-            }
             let ep = prefixOf(node.name)
-            if !ep.isEmpty, ep != "xml", sc[ep] == nil { issues.add(.undeclaredPrefix(ep), at: node.position + 1, byteLength: ep.utf8.count) }
-            node.namespaceURI = sc[ep] ?? ""
-            node.prefix = ep
+            if ep.isEmpty {
+                node.namespaceURI = def
+            } else {
+                if ep != "xml", sc[ep] == nil { issues.add(.undeclaredPrefix(ep), at: node.position + 1, byteLength: ep.utf8.count) }
+                node.namespaceURI = sc[ep] ?? ""
+                node.prefix = ep
+            }
             for a in node.attributes {
                 let p = prefixOf(a.name)
-                if !p.isEmpty, p != "xmlns", p != "xml", sc[p] == nil { issues.add(.undeclaredPrefix(p), at: a.position, byteLength: p.utf8.count) }
-                a.namespaceURI = !p.isEmpty && p != "xmlns" ? (sc[p] ?? "") : ""
+                guard !p.isEmpty else { continue }
+                if p != "xmlns", p != "xml", sc[p] == nil { issues.add(.undeclaredPrefix(p), at: a.position, byteLength: p.utf8.count) }
+                a.namespaceURI = p != "xmlns" ? (sc[p] ?? "") : ""
                 a.prefix = p
             }
-            for k in node.children { nsWalk(k, sc) }
+            for k in node.children where k.kind == .element { nsWalk(k, sc, def) }
         }
-        for k in doc.children { nsWalk(k, ["xml": xmlNamespace]) }
+        for k in doc.children { nsWalk(k, ["xml": xmlNamespace], "") }
 
         // Sort by position and drop exact duplicates.
         var seenKeys = Set<String>()
         let sorted = issues.issues.enumerated().sorted { ($0.element.byteRange.lowerBound, $0.offset) < ($1.element.byteRange.lowerBound, $1.offset) }.map(\.element)
         let unique = sorted.filter { seenKeys.insert("\($0.byteRange.lowerBound)|\($0.kind)").inserted }
-        return XMLParseResult(document: doc, issues: unique, declaration: decl, doctype: doctype, bytes: src, lineIndex: lines)
+        return XMLParseResult(document: doc, issues: unique, declaration: decl, doctype: doctype, bytes: array, lineIndex: lines)
     }
 
     @inline(__always) static func isHex(_ c: UInt8) -> Bool {

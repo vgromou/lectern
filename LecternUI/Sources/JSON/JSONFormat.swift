@@ -40,7 +40,12 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     private var analysisCache: [Int: ValueAnalysis] = [:]
     private var cachedText: (key: String, model: JSONTextModel)?
     private var rawSyntax = SyntaxDecorations()
-    private var docVersion = 0
+    var docVersion = 0
+    @ObservationIgnored private var searchTask: Task<Void, Never>?
+    @ObservationIgnored private var searchGeneration = 0
+    /// Documents with at least this many nodes are searched in the background.
+    static let backgroundSearchNodes = 200_000
+    @ObservationIgnored var structureCache: (key: String, entries: [StructureEntry])?
     private var loadedOnce = false
 
     public init(shell: ShellState) {
@@ -372,18 +377,42 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
             if q.count > 1 { shell.searchNote = parsed.resolve(in: doc) != nil ? String(localized: "Return to go") : String(localized: "No such path") }
             return
         }
-        hits = SearchEngine.search(doc, query: q, scope: shell.searchScope, sortedKeys: sortKeys)
-        var keep = Set<Int>()
-        hitNodes = Set(hits.map(\.node))
-        var counts: [Int: Int] = [:]
-        for h in hits {
-            keep.insert(h.node)
-            var p = doc.parent(h.node)
-            while let x = p { counts[x, default: 0] += 1; keep.insert(x); p = doc.parent(x) }
+        searchTask?.cancel()
+        searchGeneration += 1
+        let generation = searchGeneration
+        let scope = shell.searchScope
+        let target = doc
+        let sorted = sortKeys
+        let work: @Sendable () -> (hits: [TreeHit], counts: [Int: Int], keep: Set<Int>)? = {
+            let hits = SearchEngine.search(target, query: q, scope: scope, sortedKeys: sorted)
+            if Task.isCancelled { return nil }
+            var keep = Set<Int>()
+            var counts: [Int: Int] = [:]
+            for h in hits {
+                keep.insert(h.node)
+                var p = target.parent(h.node)
+                while let x = p { counts[x, default: 0] += 1; keep.insert(x); p = target.parent(x) }
+            }
+            return (hits, counts, keep)
         }
-        hitCounts = counts
-        filterKeep = keep
-        let toOpen = SearchEngine.ancestorsToExpand(Array(hits.prefix(5000)), parent: { doc.parent($0) })
+        // Small documents search inline; large ones in the background, where a newer query cancels this one.
+        guard target.nodeCount >= Self.backgroundSearchNodes else {
+            if let r = work() { applySearch(r, generation: generation) }
+            return
+        }
+        searchTask = Task.detached(priority: .userInitiated) { [weak self] in
+            guard let r = work() else { return }
+            await MainActor.run { self?.applySearch(r, generation: generation) }
+        }
+    }
+
+    private func applySearch(_ r: (hits: [TreeHit], counts: [Int: Int], keep: Set<Int>), generation: Int) {
+        guard generation == searchGeneration, let target = doc else { return }
+        hits = r.hits
+        hitNodes = Set(r.hits.map(\.node))
+        hitCounts = r.counts
+        filterKeep = r.keep
+        let toOpen = SearchEngine.ancestorsToExpand(Array(r.hits.prefix(5000)), parent: { target.parent($0) })
         if !toOpen.isSubset(of: expanded) { expanded.formUnion(toOpen) }
         updateTextMatches()
         shell.matchCount = shell.contentMode == .text ? textMatches.count : hits.count
@@ -393,6 +422,8 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     }
 
     private func clearSearch() {
+        searchTask?.cancel()
+        searchGeneration += 1
         if !hits.isEmpty || !textMatches.isEmpty { treeVersion += 1 }
         hits = []
         hitCounts = [:]

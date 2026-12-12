@@ -105,41 +105,155 @@ public final class XMLTree: @unchecked Sendable {
             maxDepth = 0
             buildXML(r.document)
         }
+        elementCount = mode == .plist ? nodes.count - 1 : rawElements.count
     }
 
     // MARK: XML
 
     private func buildXML(_ doc: XMLRawNode) {
-        nodes.reserveCapacity(bytes.count / 24 + 8)
-        nodes.append(XMLNode(kind: .document, name: "", value: nil, parent: -1, depth: 0, line: 1, sourceRange: 0..<bytes.count))
+        var b = XMLBuilder()
+        b.nodes.reserveCapacity(bytes.count / 12 + 8)
+        b.nodes.append(XMLNode(kind: .document, name: "", value: nil, parent: -1, depth: 0, line: 1, sourceRange: 0..<bytes.count))
         // Document level: everything except text.
         var kids: [Int] = []
         let docKids = doc.children.filter { $0.kind != .text }
         let steps = Self.siblingSteps(docKids)
         for (k, c) in docKids.enumerated() {
-            kids.append(addXML(c, parent: 0, depth: 1, step: steps[k]))
+            kids.append(b.add(c, parent: 0, depth: 1, step: steps[k]))
         }
-        nodes[0].children = kids
+        b.nodes[0].children = kids
+        nodes = b.nodes
+        rawElements = b.raws
+        maxDepth = b.maxDepth
+    }
+
+    /// Builds the XML display nodes into local arrays (no class property access in the hot loop).
+    private struct XMLBuilder {
+        var nodes: [XMLNode] = []
+        var raws: [XMLRawNode] = []
+        var maxDepth = 0
+
+        mutating func add(_ n: XMLRawNode, parent: Int, depth: Int, step: XMLPathStep) -> Int {
+            let id = nodes.count
+            if depth > maxDepth { maxDepth = depth }
+            var node = XMLNode(kind: XMLTree.kind(n.kind), name: n.name, value: nil, parent: parent, depth: depth, line: n.line, sourceRange: n.position..<max(n.position, n.endPosition))
+            node.step = step
+            node.prefix = n.prefix
+            node.namespaceURI = n.namespaceURI
+            switch n.kind {
+            case .attribute, .comment, .processingInstruction, .cdata:
+                node.value = n.value
+                nodes.append(node)
+                return id
+            case .text:
+                node.value = XMLTree.collapseWhitespace(n.value)
+                nodes.append(node)
+                return id
+            case .document:
+                nodes.append(node)
+                return id
+            case .element:
+                break
+            }
+            node.raw = raws.count
+            raws.append(n)
+            var simple = true, hasCDATA = false, count = 0
+            var only: XMLRawNode?
+            for c in n.children where !(c.kind == .text && XMLTree.isBlank(c.value)) {
+                count += 1
+                only = c
+                if c.kind == .cdata { hasCDATA = true } else if c.kind != .text { simple = false }
+            }
+            if simple {
+                var text: String
+                if count == 1, let only {
+                    text = only.value
+                } else {
+                    text = n.children.filter { !($0.kind == .text && XMLTree.isBlank($0.value)) }.map(\.value).joined()
+                }
+                if !hasCDATA { text = XMLTree.trimWhitespace(text) }
+                node.value = count == 0 ? nil : text
+                node.isCDATA = hasCDATA
+                node.isEmpty = count == 0
+            }
+            nodes.append(node)
+            if n.attributes.isEmpty && simple { return id }
+            var kids: [Int] = []
+            kids.reserveCapacity(n.attributes.count + (simple ? 0 : count))
+            for a in n.attributes { kids.append(add(a, parent: id, depth: depth + 1, step: .attribute(a.name))) }
+            if !simple {
+                let content = n.children.filter { !($0.kind == .text && XMLTree.isBlank($0.value)) }
+                let steps = XMLTree.siblingSteps(content)
+                for (k, c) in content.enumerated() { kids.append(add(c, parent: id, depth: depth + 1, step: steps[k])) }
+            }
+            nodes[id].children = kids
+            return id
+        }
     }
 
     /// Steps for a list of siblings: index among same-kind siblings and whether there are several.
-    private static func siblingSteps(_ list: [XMLRawNode]) -> [XMLPathStep] {
-        var counts: [String: Int] = [:]
-        func key(_ n: XMLRawNode) -> String {
+    fileprivate static func siblingSteps(_ list: [XMLRawNode]) -> [XMLPathStep] {
+        if list.count <= 12 { return smallSiblingSteps(list) }
+        // Elements are counted by name, PIs by target; comments and text each share one counter.
+        var elements: [String: Int] = [:]
+        var pis: [String: Int] = [:]
+        var comments = 0, texts = 0
+        for n in list {
             switch n.kind {
-            case .element: "e:" + n.name
-            case .comment: "c"
-            case .processingInstruction: "p:" + n.name
-            case .attribute: "a:" + n.name
-            default: "t"
+            case .element: elements[n.name, default: 0] += 1
+            case .processingInstruction: pis[n.name, default: 0] += 1
+            case .comment: comments += 1
+            case .attribute: break
+            default: texts += 1
             }
         }
-        for n in list { counts[key(n), default: 0] += 1 }
-        var seen: [String: Int] = [:]
-        return list.map { n in
-            if n.kind == .attribute { return .attribute(n.name) }
-            let k = key(n)
-            seen[k, default: 0] += 1
+        var seenElements: [String: Int] = [:]
+        var seenPIs: [String: Int] = [:]
+        var seenComments = 0, seenTexts = 0
+        var out: [XMLPathStep] = []
+        out.reserveCapacity(list.count)
+        for n in list {
+            switch n.kind {
+            case .attribute:
+                out.append(.attribute(n.name))
+            case .element:
+                let i = (seenElements[n.name] ?? 0) + 1
+                seenElements[n.name] = i
+                out.append(.node(base: n.name, index: i, multiple: elements[n.name]! > 1, isElement: true))
+            case .processingInstruction:
+                let i = (seenPIs[n.name] ?? 0) + 1
+                seenPIs[n.name] = i
+                out.append(.node(base: "processing-instruction('\(n.name)')", index: i, multiple: pis[n.name]! > 1, isElement: false))
+            case .comment:
+                seenComments += 1
+                out.append(.node(base: "comment()", index: seenComments, multiple: comments > 1, isElement: false))
+            default:
+                seenTexts += 1
+                out.append(.node(base: "text()", index: seenTexts, multiple: texts > 1, isElement: false))
+            }
+        }
+        return out
+    }
+
+    /// Same as `siblingSteps` for short lists, comparing neighbours directly instead of hashing.
+    private static func smallSiblingSteps(_ list: [XMLRawNode]) -> [XMLPathStep] {
+        func same(_ a: XMLRawNode, _ b: XMLRawNode) -> Bool {
+            switch (a.kind, b.kind) {
+            case (.element, .element), (.processingInstruction, .processingInstruction): return a.name == b.name
+            case (.comment, .comment): return true
+            case (.attribute, _), (_, .attribute), (.element, _), (_, .element), (.processingInstruction, _), (_, .processingInstruction), (.comment, _), (_, .comment): return false
+            default: return true
+            }
+        }
+        var out: [XMLPathStep] = []
+        out.reserveCapacity(list.count)
+        for (i, n) in list.enumerated() {
+            if n.kind == .attribute { out.append(.attribute(n.name)); continue }
+            var index = 1, total = 1
+            for (j, m) in list.enumerated() where j != i && same(n, m) {
+                total += 1
+                if j < i { index += 1 }
+            }
             let base: String
             switch n.kind {
             case .element: base = n.name
@@ -147,54 +261,9 @@ public final class XMLTree: @unchecked Sendable {
             case .processingInstruction: base = "processing-instruction('\(n.name)')"
             default: base = "text()"
             }
-            return .node(base: base, index: seen[k]!, multiple: counts[k]! > 1, isElement: n.kind == .element)
+            out.append(.node(base: base, index: index, multiple: total > 1, isElement: n.kind == .element))
         }
-    }
-
-    private func addXML(_ n: XMLRawNode, parent: Int, depth: Int, step: XMLPathStep) -> Int {
-        let id = nodes.count
-        if depth > maxDepth { maxDepth = depth }
-        var node = XMLNode(kind: Self.kind(n.kind), name: n.name, value: nil, parent: parent, depth: depth, line: n.line, sourceRange: n.position..<max(n.position, n.endPosition))
-        node.step = step
-        node.prefix = n.prefix
-        node.namespaceURI = n.namespaceURI
-        switch n.kind {
-        case .attribute, .comment, .processingInstruction, .cdata:
-            node.value = n.value
-            nodes.append(node)
-            return id
-        case .text:
-            node.value = Self.collapseWhitespace(n.value)
-            nodes.append(node)
-            return id
-        case .element:
-            node.raw = rawElements.count
-            rawElements.append(n)
-            nodes.append(node)
-            let content = n.children.filter { !($0.kind == .text && Self.isBlank($0.value)) }
-            let simple = content.allSatisfy { $0.kind == .text || $0.kind == .cdata }
-            var kids: [Int] = []
-            if simple {
-                let hasCDATA = content.contains { $0.kind == .cdata }
-                var text = content.map(\.value).joined()
-                if !hasCDATA { text = text.trimmingCharacters(in: .whitespacesAndNewlines) }
-                nodes[id].value = content.isEmpty ? nil : text
-                nodes[id].isCDATA = hasCDATA
-                nodes[id].isEmpty = content.isEmpty
-                for a in n.attributes { kids.append(addXML(a, parent: id, depth: depth + 1, step: .attribute(a.name))) }
-            } else {
-                let all = n.attributes + content
-                let steps = Self.siblingSteps(content)
-                for a in n.attributes { kids.append(addXML(a, parent: id, depth: depth + 1, step: .attribute(a.name))) }
-                for (k, c) in content.enumerated() { kids.append(addXML(c, parent: id, depth: depth + 1, step: steps[k])) }
-                _ = all
-            }
-            nodes[id].children = kids
-            return id
-        case .document:
-            nodes.append(node)
-            return id
-        }
+        return out
     }
 
     static func kind(_ k: XMLRawNode.Kind) -> XMLNodeKind {
@@ -213,8 +282,26 @@ public final class XMLTree: @unchecked Sendable {
         s.utf8.allSatisfy { $0 == 0x20 || $0 == 0x0A || $0 == 0x09 || $0 == 0x0D }
     }
 
+    /// Trims XML whitespace (space, tab, CR, LF) from both ends; returns `s` itself when there is none.
+    static func trimWhitespace(_ s: String) -> String {
+        let u = s.utf8
+        guard let f = u.first, let l = u.last else { return s }
+        let ws: (UInt8) -> Bool = { $0 == 0x20 || $0 == 0x0A || $0 == 0x09 || $0 == 0x0D }
+        if !ws(f) && !ws(l) { return s }
+        guard let a = u.firstIndex(where: { !ws($0) }), let b = u.lastIndex(where: { !ws($0) }) else { return "" }
+        return String(s[a...b])
+    }
+
     public static func collapseWhitespace(_ s: String) -> String {
-        s.split(whereSeparator: { $0 == " " || $0 == "\n" || $0 == "\t" || $0 == "\r" }).joined(separator: " ")
+        var needs = false
+        var prevSpace = true
+        for c in s.utf8 {
+            let w = c == 0x20 || c == 0x0A || c == 0x09 || c == 0x0D
+            if w && (prevSpace || c != 0x20) { needs = true; break }
+            prevSpace = w
+        }
+        if !needs && !prevSpace { return s }
+        return s.split(whereSeparator: { $0 == " " || $0 == "\n" || $0 == "\t" || $0 == "\r" }).joined(separator: " ")
     }
 
     // MARK: Plist
@@ -282,6 +369,14 @@ public final class XMLTree: @unchecked Sendable {
 
     public var nodeCount: Int { nodes.count }
     public func node(_ id: Int) -> XMLNode { nodes[id] }
+    /// Node kind without copying the node.
+    public func kind(_ id: Int) -> XMLNodeKind { nodes[id].kind }
+    /// Node name without copying the node.
+    public func name(_ id: Int) -> String { nodes[id].name }
+    /// Plist type without copying the node.
+    public func plistType(_ id: Int) -> PlistType? { nodes[id].plistType }
+    /// True when the node has at least one element child.
+    public func hasElementChildren(_ id: Int) -> Bool { nodes[id].children.contains { nodes[$0].kind == .element } }
     public func children(_ id: Int) -> [Int] { nodes[id].children }
     public func parent(_ id: Int) -> Int? { nodes[id].parent < 0 ? nil : nodes[id].parent }
 
@@ -325,10 +420,7 @@ public final class XMLTree: @unchecked Sendable {
     }
 
     /// Element count (XML) or value count (plist) for the subtitle.
-    public var elementCount: Int {
-        if mode == .plist { return nodes.count - 1 }
-        return nodes.reduce(0) { $0 + ($1.kind == .element ? 1 : 0) }
-    }
+    public private(set) var elementCount = 0
 
     /// The raw element behind a node, for serialising.
     func rawElement(_ id: Int) -> XMLRawNode? {

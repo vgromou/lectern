@@ -72,3 +72,8 @@ One line per non-obvious decision. Order of authority: SPEC, then mockup, then t
 - "Open in Lectern" in Quick Look opens the file with the extension's host app (`App.app/Contents/PlugIns/X.appex`) through `NSWorkspace`, so it works for whichever Lectern apps are installed.
 - In Quick Look the HUD and corner switch use the app's view names (Tree/Text, Rendered/Source) rather than the mockup's "Structure", so one window and its preview read the same.
 - SVG files keep the system's image preview in Quick Look (the system previewer wins for `public.svg-image`); Lectern XML still opens them as XML.
+- Opening speed is measured end to end in Release builds: with `LECTERN_PERF=1` the apps print the time from window creation to first paint and the phases in between on stderr; parser speed has XCTest `measure` tests (2 MB by default, `LECTERN_PERF_MB=50` for the plan's size).
+- The outline asks for a node's children once per pass (cached in the coordinator), and the expansion pass looks closely only at nodes that are open in the model or were opened in the outline, so a node with 400 000 children no longer makes opening quadratic.
+- The Structure sidebar stops at 2 000 (JSON) or 500 (XML) entries and is cached per document version; the XML element count is computed once while building the tree.
+- Searches in documents with 200 000 nodes or more run in the background; a newer query cancels the running one and only the newest result is applied. Smaller documents still search inline, so results stay immediate.
+- The XML parser keeps whitespace between tags as empty text nodes, counts lines forward instead of looking each one up, caches recent names, and builds display nodes in a local builder; together that took a 50 MB file from 1.8 s to 0.76 s.

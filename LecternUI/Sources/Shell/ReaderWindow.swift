@@ -18,7 +18,9 @@ public struct ReaderWindow<F: ReaderFormat>: View {
     public init(data: Data, fileURL: URL?, family: DocumentFamily, write: @escaping (Data) -> Void, makeFormat: (ShellState) -> F) {
         self.data = data
         self.write = write
+        let t0 = ProcessInfo.processInfo.systemUptime
         let text = TextDecoding.load(data, xml: family == .xml).string
+        perfMark("window init decode", since: t0)
         let shell = ShellState(family: family, fileURL: fileURL, text: text)
         _controller = State(initialValue: ReaderController(format: makeFormat(shell)))
     }

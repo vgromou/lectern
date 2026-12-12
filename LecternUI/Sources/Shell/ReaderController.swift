@@ -1,5 +1,15 @@
 import SwiftUI
 import AppKit
+import os
+
+let perfLog = Logger(subsystem: "app.lectern", category: "performance")
+
+/// Phase timings on stderr when LECTERN_PERF is set (used to measure opening large files).
+func perfMark(_ what: String, since: TimeInterval) {
+    guard ProcessInfo.processInfo.environment["LECTERN_PERF"] != nil else { return }
+    let ms = Int((ProcessInfo.processInfo.systemUptime - since) * 1000)
+    FileHandle.standardError.write(Data("  \(what): \(ms) ms\n".utf8))
+}
 
 /// Owns a window's format model and shell state, runs re-parsing, and answers menu commands.
 @Observable @MainActor
@@ -23,10 +33,22 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
     // MARK: Loading
 
     func initialLoad() async {
+        perfMark("load start", since: shell.createdAt)
         await reloadNow()
+        perfMark("reload done", since: shell.createdAt)
         isLoading = false
         shell.contentMode = FileMemory.value(shell.fileURL, "view", default: shell.contentMode)
         if !format.structuredAvailable { shell.contentMode = .text }
+        let created = shell.createdAt
+        let bytes = shell.buffer.text.utf8.count
+        let parse = shell.parseSeconds
+        DispatchQueue.main.async {
+            let ms = Int((ProcessInfo.processInfo.systemUptime - created) * 1000)
+            perfLog.log("first paint \(ms, privacy: .public) ms for \(bytes, privacy: .public) bytes (parse \(Int(parse * 1000), privacy: .public) ms)")
+            if ProcessInfo.processInfo.environment["LECTERN_PERF"] != nil {
+                FileHandle.standardError.write(Data("first paint \(ms) ms for \(bytes) bytes (parse \(Int(parse * 1000)) ms)\n".utf8))
+            }
+        }
         // A new, untitled document opens ready for typing.
         if shell.fileURL == nil && !shell.isEditing { setEditing(true) }
         let files = await FolderFiles.list(near: shell.fileURL, family: shell.family)
