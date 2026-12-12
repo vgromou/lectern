@@ -41,10 +41,12 @@ public struct ReaderWindow<F: ReaderFormat>: View {
                 .navigationSplitViewColumnWidth(min: 200, ideal: 250, max: 380)
         } detail: {
             detail
-                .inspector(isPresented: $shell.inspectorShown) {
-                    format.inspectorView()
-                        .inspectorColumnWidth(min: 240, ideal: 280, max: 400)
-                }
+        }
+        // Outside the split view the inspector runs the full height of the window, under the toolbar's glass,
+        // as in Preview, instead of starting below the toolbar with a hard edge.
+        .inspector(isPresented: $shell.inspectorShown) {
+            format.inspectorView()
+                .inspectorColumnWidth(min: 240, ideal: 286, max: 400)
         }
         .toolbar(removing: .sidebarToggle)
         .toolbar { toolbar }
@@ -56,6 +58,10 @@ public struct ReaderWindow<F: ReaderFormat>: View {
         .onChange(of: shell.query) { controller.queryChanged() }
         .onChange(of: shell.searchScope) { controller.queryChanged() }
         .navigationSubtitle(subtitle)
+        .background(WindowReader { window in
+            shell.attach(to: window)
+            DispatchQueue.main.async { DefaultApp.offerOnce(shell.family, in: window) }
+        })
         .focusedSceneValue(\.readerTarget, ReaderTargetBox(target: controller))
         .onChange(of: shell.buffer.version) { controller.textChanged() }
         .onChange(of: data) { _, new in
@@ -65,6 +71,7 @@ public struct ReaderWindow<F: ReaderFormat>: View {
             controller.write = write
             let open = openDocument
             controller.openURL = { url in Task { try? await open(at: url) } }
+            controller.openURLAndWait = { url in try? await open(at: url) }
             shell.openDocument = controller.openURL
             await controller.initialLoad()
         }
@@ -181,19 +188,20 @@ public struct ReaderWindow<F: ReaderFormat>: View {
     }
 
     private var sidebarMenu: some View {
-        Menu {
+        let st = controller.commandState
+        // AppKit keeps a toolbar menu once built: a new identity for every state rebuilds it, so the checkmarks follow.
+        let menuState = "\(shell.sidebarMode)|\(shell.sidebarVisibility == .detailOnly)|\(st.floatingTOC)|\(st.wideColumn)"
+        return Menu {
             Button(shell.sidebarVisibility == .detailOnly ? String(localized: "Show Sidebar") : String(localized: "Hide Sidebar")) {
                 controller.perform(.toggleSidebar)
             }
             Divider()
-            Picker(String(localized: "Sidebar"), selection: Binding(get: { shell.sidebarMode }, set: { controller.perform(.sidebarMode($0)) })) {
-                Text(format.outlineTitle).tag(SidebarMode.structure)
-                Text(String(localized: "Files in Folder")).tag(SidebarMode.files)
-                Text(String(localized: "Search Results")).tag(SidebarMode.results)
+            Section(String(localized: "Sidebar")) {
+                sidebarModeToggle(format.outlineTitle, .structure)
+                sidebarModeToggle(String(localized: "Files in Folder"), .files)
+                sidebarModeToggle(String(localized: "Search Results"), .results)
             }
-            .pickerStyle(.inline)
             if shell.family == .markdown {
-                let st = controller.commandState
                 Divider()
                 Toggle(String(localized: "Floating Table of Contents"), isOn: Binding(get: { st.floatingTOC }, set: { _ in controller.perform(.toggleFloatingTOC) }))
                 Divider()
@@ -206,14 +214,14 @@ public struct ReaderWindow<F: ReaderFormat>: View {
             controller.perform(.toggleSidebar)
         }
         .help(String(localized: "Sidebar"))
+        .id(menuState)
+    }
+
+    private func sidebarModeToggle(_ title: String, _ mode: SidebarMode) -> some View {
+        Toggle(title, isOn: Binding(get: { shell.sidebarMode == mode }, set: { _ in controller.perform(.sidebarMode(mode)) }))
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        if shell.sidebarVisibility == .detailOnly {
-            // With the sidebar hidden the button moves next to the window controls, as in Preview.
-            ToolbarItem(placement: .navigation) { sidebarMenu }
-        }
-
         ToolbarItem(placement: .principal) {
             Picker(String(localized: "View"), selection: Binding(get: { shell.isEditing ? .text : shell.contentMode }, set: { controller.perform(.contentMode($0)) })) {
                 Label(shell.family == .markdown ? String(localized: "Rendered") : String(localized: "Tree"),

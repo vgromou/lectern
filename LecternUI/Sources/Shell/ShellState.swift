@@ -40,6 +40,10 @@ public final class ShellState {
     public var isPreview = false
     /// Opens another document in Lectern (links to Markdown files).
     @ObservationIgnored public var openDocument: ((URL) -> Void)?
+    /// The window showing this document.
+    @ObservationIgnored public weak var window: NSWindow?
+    /// Frame taken over from the window this one replaces (Files in Folder).
+    @ObservationIgnored var handoffFrame: NSRect?
 
     /// Index of the error shown in the error capsule.
     public var issueIndex = 0
@@ -62,6 +66,21 @@ public final class ShellState {
         }
         if let raw = UserDefaults.standard.string(forKey: Preferences.defaultDateModeKey), let m = DateDisplayMode(rawValue: raw) {
             dateMode = m
+        }
+        if let h = WindowHandoff.take(fileURL) {
+            sidebarMode = h.sidebarMode
+            sidebarVisibility = h.sidebarVisibility
+            inspectorShown = h.inspectorShown
+            handoffFrame = h.frame
+        }
+    }
+
+    /// Called when the reader view lands in its window.
+    func attach(to window: NSWindow) {
+        self.window = window
+        if let frame = handoffFrame {
+            handoffFrame = nil
+            window.setFrame(frame, display: true)
         }
     }
 

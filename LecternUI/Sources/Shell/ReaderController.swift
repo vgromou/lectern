@@ -22,6 +22,8 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
 
     @ObservationIgnored var write: ((Data) -> Void)?
     @ObservationIgnored var openURL: ((URL) -> Void)?
+    /// Opens a document and returns once its window is up.
+    @ObservationIgnored var openURLAndWait: ((URL) async -> Void)?
     @ObservationIgnored private var reloadTask: Task<Void, Never>?
     @ObservationIgnored private var searchTask: Task<Void, Never>?
     @ObservationIgnored private var loadedVersion = -1
@@ -143,6 +145,30 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
         shell.requestReveal(utf16: mark.range.location, length: mark.range.length, select: shell.isEditing)
     }
 
+    // MARK: Files in Folder
+
+    /// Shows another file of the folder in this window's place, as Preview does: the new window takes this
+    /// window's frame and sidebar, then this one closes. A file that is already open is brought forward instead,
+    /// and a window with unsaved edits stays open.
+    func openInPlace(_ url: URL) {
+        guard let window = shell.window, !shell.isDirty, let openURLAndWait,
+              NSDocumentController.shared.document(for: url) == nil else {
+            openURL?(url)
+            return
+        }
+        WindowHandoff.put(.init(frame: window.frame, sidebarMode: shell.sidebarMode,
+                                sidebarVisibility: shell.sidebarVisibility, inspectorShown: shell.inspectorShown), for: url)
+        Task { @MainActor in
+            await openURLAndWait(url)
+            WindowHandoff.discard(url)
+            let opened = NSDocumentController.shared.document(for: url)?.windowControllers
+                .contains { $0.window != nil && $0.window !== window } ?? false
+            if opened {
+                window.close()
+            }
+        }
+    }
+
     // MARK: ReaderCommandTarget
 
     public var commandState: CommandState {
@@ -195,7 +221,7 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
             shell.sidebarMode = m
             if shell.sidebarVisibility == .detailOnly { withAnimation { shell.sidebarVisibility = .all } }
         case .showFilesInSidebar: perform(.sidebarMode(.files))
-        case .openFile(let url): if url != shell.fileURL { openURL?(url) }
+        case .openFile(let url): if url != shell.fileURL { openInPlace(url) }
         case .copyWhole: format.copyPrimary()
         default: break
         }

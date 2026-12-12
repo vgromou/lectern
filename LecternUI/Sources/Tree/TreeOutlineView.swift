@@ -119,6 +119,7 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
             applyExpansion(nil)
             syncing = false
             syncSelection(model.selection, force: true)
+            outline.updateHoverFromPointer()
         }
 
         func syncExpansion() {
@@ -211,6 +212,15 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
 
         func outlineView(_ outlineView: NSOutlineView, rowViewForItem item: Any) -> NSTableRowView? {
             HoverRowView()
+        }
+
+        func outlineView(_ outlineView: NSOutlineView, didAdd rowView: NSTableRowView, forRow row: Int) {
+            guard let rowView = rowView as? HoverRowView, let outline = outlineView as? TreeNSOutlineView else { return }
+            rowView.isHovered = row == outline.hoveredRow
+        }
+
+        func outlineView(_ outlineView: NSOutlineView, didRemove rowView: NSTableRowView, forRow row: Int) {
+            (rowView as? HoverRowView)?.isHovered = false
         }
 
         func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
@@ -310,8 +320,73 @@ final class NodeItem: NSObject {
 }
 
 /// Outline view that copies the selection on ⌘C; Space previews media or toggles the inspector.
+/// It also tracks the row under the pointer, while the mouse moves and while the content scrolls.
 final class TreeNSOutlineView: NSOutlineView {
     weak var handler: TreeOutlineHandler?
+    private var hoverArea: NSTrackingArea?
+    private(set) var hoveredRow = -1
+    private var clipObserver: NSObjectProtocol?
+
+    isolated deinit {
+        if let clipObserver { NotificationCenter.default.removeObserver(clipObserver) }
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let hoverArea { removeTrackingArea(hoverArea) }
+        let a = NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self)
+        addTrackingArea(a)
+        hoverArea = a
+    }
+
+    override func viewDidMoveToSuperview() {
+        super.viewDidMoveToSuperview()
+        if let clipObserver { NotificationCenter.default.removeObserver(clipObserver) }
+        clipObserver = nil
+        guard let clip = enclosingScrollView?.contentView else { return }
+        clip.postsBoundsChangedNotifications = true
+        clipObserver = NotificationCenter.default.addObserver(forName: NSView.boundsDidChangeNotification, object: clip, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateHoverFromPointer() }
+        }
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        updateHover(at: convert(event.locationInWindow, from: nil))
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        super.mouseEntered(with: event)
+        updateHover(at: convert(event.locationInWindow, from: nil))
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        setHoveredRow(-1)
+    }
+
+    /// After scrolling or a reload the pointer may be over another row without having moved.
+    func updateHoverFromPointer() {
+        guard let window, window.isKeyWindow else { return setHoveredRow(-1) }
+        let p = convert(window.mouseLocationOutsideOfEventStream, from: nil)
+        guard visibleRect.contains(p) else { return setHoveredRow(-1) }
+        updateHover(at: p)
+    }
+
+    private func updateHover(at point: NSPoint) {
+        setHoveredRow(visibleRect.contains(point) ? row(at: point) : -1)
+    }
+
+    private func setHoveredRow(_ row: Int) {
+        guard row != hoveredRow else { return }
+        if hoveredRow >= 0, hoveredRow < numberOfRows, let old = rowView(atRow: hoveredRow, makeIfNecessary: false) as? HoverRowView {
+            old.isHovered = false
+        }
+        hoveredRow = row
+        if row >= 0, let new = rowView(atRow: row, makeIfNecessary: false) as? HoverRowView {
+            new.isHovered = true
+        }
+    }
 
     @objc func copy(_ sender: Any?) { handler?.copySelection() }
 
@@ -330,10 +405,11 @@ final class TreeNSOutlineView: NSOutlineView {
 }
 
 /// Row view that tells its cell when the mouse is over it or the row is selected.
+/// The outline decides which row is hovered (see `TreeNSOutlineView.updateHover`), so a row that scrolls
+/// out from under the pointer loses its buttons even though the mouse did not move.
 final class HoverRowView: NSTableRowView {
-    private var area: NSTrackingArea?
     var isHovered = false {
-        didSet { updateCell() }
+        didSet { if isHovered != oldValue { updateCell() } }
     }
 
     override var isSelected: Bool {
@@ -350,16 +426,6 @@ final class HoverRowView: NSTableRowView {
         (subview as? TreeRowCell)?.setHover(isHovered || isSelected)
     }
 
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        if let area { removeTrackingArea(area) }
-        let a = NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self)
-        addTrackingArea(a)
-        area = a
-    }
-
-    override func mouseEntered(with event: NSEvent) { isHovered = true }
-    override func mouseExited(with event: NSEvent) { isHovered = false }
 }
 
 /// An inline table: one row per record, columns from the model; clicking a cell selects its node.

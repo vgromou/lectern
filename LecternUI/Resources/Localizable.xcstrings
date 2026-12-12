@@ -3012,6 +3012,16 @@
         }
       }
     },
+    "Not Now" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сейчас"
+          }
+        }
+      }
+    },
     "Not recognized: %lld" : {
       "localizations" : {
         "ru" : {
@@ -3102,6 +3112,16 @@
         }
       }
     },
+    "Open %@ files with %@?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывать файлы %1$@ в %2$@?"
+          }
+        }
+      }
+    },
     "Open Link in Browser" : {
       "localizations" : {
         "ru" : {
@@ -3138,6 +3158,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть в Lectern"
+          }
+        }
+      }
+    },
+    "Opens %@ files" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлы %@ открывает"
           }
         }
       }
@@ -3917,6 +3947,16 @@
         }
       }
     },
+    "They open in %@ now. You can change this later in Settings." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас они открываются в %@. Это можно изменить в настройках."
+          }
+        }
+      }
+    },
     "This is a path. Press Return in the search field to go there." : {
       "localizations" : {
         "ru" : {
@@ -4133,6 +4173,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Без названия"
+          }
+        }
+      }
+    },
+    "Use %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать %@"
           }
         }
       }
@@ -4538,6 +4588,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ссылки на задачи MD-142"
+          }
+        }
+      }
+    },
+    "macOS did not change the default app." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS не сменила программу по умолчанию."
           }
         }
       }

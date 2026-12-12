@@ -42,6 +42,11 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
     static let backgroundSearchNodes = 200_000
     @ObservationIgnored var structureCache: (key: String, entries: [StructureEntry])?
     private var loadedOnce = false
+    /// Bumps on every reload; a parse that finishes after a newer one started is dropped.
+    @ObservationIgnored private var reloadGeneration = 0
+    /// Callers of a dropped reload wait here until the newest one has been applied.
+    @ObservationIgnored private var reloadWaiters: [CheckedContinuation<Void, Never>] = []
+    @ObservationIgnored private var appliedGeneration = 0
 
     public init(shell: ShellState) {
         self.shell = shell
@@ -57,6 +62,8 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
     // MARK: Loading
 
     public func reload(_ text: String) async {
+        reloadGeneration += 1
+        let generation = reloadGeneration
         let choice = self.choice
         let start = Date()
         let (newTree, tokens, dates) = await Task.detached(priority: .userInitiated) { () -> (XMLTree, [SyntaxToken], Bool) in
@@ -65,6 +72,18 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
             let tokens = t.isParsed && t.mode == .xml ? [] : XMLLexer.tokens(bytes: bytes)
             return (t, tokens, t.isParsed && XMLFormat.scanForDates(t))
         }.value
+        guard generation == reloadGeneration else {
+            if appliedGeneration != reloadGeneration {
+                await withCheckedContinuation { reloadWaiters.append($0) }
+            }
+            return
+        }
+        defer {
+            appliedGeneration = generation
+            let waiters = reloadWaiters
+            reloadWaiters = []
+            for w in waiters { w.resume() }
+        }
         shell.parseSeconds = Date().timeIntervalSince(start)
         perfMark("parsed", since: shell.createdAt)
         let oldCount = tree?.nodeCount
@@ -79,9 +98,20 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
         if !loadedOnce || oldCount != newTree.nodeCount || oldMode != newTree.mode {
             if newTree.isParsed { loadedOnce = true }
             resetState()
+        } else {
+            dropStaleIDs()
         }
         perfMark("reset state", since: shell.createdAt)
         treeVersion += 1
+    }
+
+    /// Keeps selection, folds and tables only for node ids the current tree has.
+    private func dropStaleIDs() {
+        let n = tree?.nodeCount ?? 0
+        if let f = focus, f >= n { focus = nil }
+        if selection.contains(where: { $0 >= n }) { selection = selection.filter { $0 < n } }
+        if expanded.contains(where: { $0 >= n }) { expanded = expanded.filter { $0 < n } }
+        if tables.contains(where: { $0 >= n }) { tables = tables.filter { $0 < n } }
     }
 
     /// Default folds and selection (port of `defaultExp` and `defaultSel`).
@@ -223,7 +253,7 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
     }
 
     public func pathString(_ id: Int) -> String {
-        guard let tree else { return "" }
+        guard let tree, id >= 0, id < tree.nodeCount else { return "" }
         return pathFormat.format(tree.path(id))
     }
 

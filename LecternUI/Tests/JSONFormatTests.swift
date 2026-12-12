@@ -132,6 +132,51 @@ enum UISamples {
         #expect(!c.shell.isDirty)
     }
 
+    /// Fix, select the last node, Undo: the selection must not point past the broken document (crash in 1.0).
+    @Test func undoAfterFixKeepsValidSelection() async throws {
+        let (c, f) = await load("broken.json")
+        c.perform(.fix)
+        await c.reloadNow()
+        let fixed = try #require(f.doc)
+        f.select(fixed.nodeCount - 1)
+        f.shell.inspectorShown = true
+        c.undoEdits()
+        await c.reloadNow()
+        let doc = try #require(f.doc)
+        #expect(!doc.isParsed)
+        #expect(f.focus.map { $0 < doc.nodeCount } ?? true)
+        #expect(f.selection.allSatisfy { $0 < doc.nodeCount })
+        #expect(f.pathString(fixed.nodeCount + 5) == "")
+    }
+
+    /// Two parses in flight (Undo right after Fix): the older one must not win.
+    @Test func newestReloadWins() async throws {
+        let (c, f) = await load("broken.json")
+        let broken = c.shell.buffer.text
+        c.perform(.fix)
+        let fixedText = c.shell.buffer.text
+        async let first: Void = f.reload(fixedText)
+        c.shell.buffer.undo()
+        async let second: Void = f.reload(broken)
+        _ = await (first, second)
+        #expect(f.doc?.isParsed == false)
+    }
+
+    /// A wrong format (JSON Lines for an ordinary file) and back must not crash or keep stale nodes.
+    @Test func wrongFormatAndBack() async throws {
+        let (c, f) = await load("package.json")
+        let doc = try #require(f.doc)
+        f.select(doc.nodeCount - 1)
+        f.setChoice(.jsonLines)
+        await c.reloadNow()
+        #expect(!f.structuredAvailable)
+        #expect(f.focus.map { $0 < (f.doc?.nodeCount ?? 0) } ?? true)
+        f.setChoice(.auto)
+        await c.reloadNow()
+        #expect(f.structuredAvailable)
+        #expect(f.focus.map { $0 < (f.doc?.nodeCount ?? 0) } ?? true)
+    }
+
     @Test func strictModeOffersJSONC() async throws {
         let (c, f) = await load("settings.jsonc")
         #expect(f.doc?.mode == .jsonc)

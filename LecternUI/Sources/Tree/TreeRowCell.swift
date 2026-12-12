@@ -17,10 +17,10 @@ final class TreeRowCell: NSTableCellView {
     private let swatch = NSView()
     private let thumb = NSImageView()
     private let hint = NSButton()
-    private let tableButton = NSButton()
-    private let urlButton = NSButton()
-    private let copyButton = NSButton()
-    private let pathButton = NSButton()
+    private let tableButton = HoverIconButton()
+    private let urlButton = HoverIconButton()
+    private let copyButton = HoverIconButton()
+    private let pathButton = HoverIconButton()
     private let actions = NSStackView()
     private var content = RowContent()
     private var hits: [TreeHit] = []
@@ -62,7 +62,7 @@ final class TreeRowCell: NSTableCellView {
         hint.action = #selector(hintClicked)
         hint.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
 
-        func iconButton(_ b: NSButton, _ symbol: String?, _ title: String?, _ tip: String, _ sel: Selector) {
+        func iconButton(_ b: HoverIconButton, _ symbol: String?, _ title: String?, _ tip: String, _ sel: Selector) {
             b.isBordered = false
             b.bezelStyle = .accessoryBarAction
             if let symbol { b.image = NSImage(systemSymbolName: symbol, accessibilityDescription: tip) }
@@ -181,4 +181,57 @@ final class TreeRowCell: NSTableCellView {
 
     @objc private func copyClicked() { callbacks?.copyValue() }
     @objc private func pathClicked() { callbacks?.copyPath() }
+}
+
+/// Small borderless button of a tree row with a rounded hover and pressed background, like toolbar accessories.
+final class HoverIconButton: NSButton {
+    private var area: NSTrackingArea?
+    private var hovering = false { didSet { if hovering != oldValue { updateBackground() } } }
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        layer?.cornerRadius = 5
+        layer?.cornerCurve = .continuous
+    }
+
+    required init?(coder: NSCoder) { fatalError("not used") }
+
+    override var intrinsicContentSize: NSSize {
+        var size = super.intrinsicContentSize
+        size.width += 8
+        size.height = max(size.height + 4, 20)
+        return size
+    }
+
+    override var isHighlighted: Bool {
+        didSet { updateBackground() }
+    }
+
+    override var isHidden: Bool {
+        didSet { if isHidden { hovering = false } }
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let area { removeTrackingArea(area) }
+        let a = NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self)
+        addTrackingArea(a)
+        area = a
+    }
+
+    override func mouseEntered(with event: NSEvent) { hovering = true }
+    override func mouseExited(with event: NSEvent) { hovering = false }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        updateBackground()
+    }
+
+    private func updateBackground() {
+        let alpha: CGFloat = isHighlighted ? 0.2 : hovering ? 0.1 : 0
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            layer?.backgroundColor = NSColor.labelColor.withAlphaComponent(alpha).cgColor
+        }
+    }
 }

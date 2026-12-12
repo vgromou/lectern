@@ -47,6 +47,11 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     static let backgroundSearchNodes = 200_000
     @ObservationIgnored var structureCache: (key: String, entries: [StructureEntry])?
     private var loadedOnce = false
+    /// Bumps on every reload; a parse that finishes after a newer one started is dropped.
+    @ObservationIgnored private var reloadGeneration = 0
+    /// Callers of a dropped reload wait here until the newest one has been applied.
+    @ObservationIgnored private var reloadWaiters: [CheckedContinuation<Void, Never>] = []
+    @ObservationIgnored private var appliedGeneration = 0
 
     public init(shell: ShellState) {
         self.shell = shell
@@ -59,6 +64,8 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     // MARK: Loading
 
     public func reload(_ text: String) async {
+        reloadGeneration += 1
+        let generation = reloadGeneration
         let choice = self.choice
         let name = shell.fileName
         let start = Date()
@@ -78,6 +85,19 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
             let auto = choice == .auto ? doc.mode : JSONParser.parse(bytes: bytes, choice: .auto, fileName: name).mode
             return (doc, full, fix, jsonc, dates, tokens, auto)
         }.value
+        // Undo right after Fix, or a format change while a parse runs: only the newest text counts.
+        guard generation == reloadGeneration else {
+            if appliedGeneration != reloadGeneration {
+                await withCheckedContinuation { reloadWaiters.append($0) }
+            }
+            return
+        }
+        defer {
+            appliedGeneration = generation
+            let waiters = reloadWaiters
+            reloadWaiters = []
+            for w in waiters { w.resume() }
+        }
         shell.parseSeconds = Date().timeIntervalSince(start)
         let (newDoc, full, fix, jsonc, dates, tokens, auto) = result
         autoMode = auto
@@ -94,8 +114,25 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         if !loadedOnce || oldCount != newDoc.nodeCount {
             if newDoc.isParsed { loadedOnce = true }
             resetState()
+        } else {
+            dropStaleIDs()
         }
         treeVersion += 1
+    }
+
+    /// Keeps selection, folds and tables only for node ids the current document has.
+    private func dropStaleIDs() {
+        let n = doc?.nodeCount ?? 0
+        if let f = focus, f >= n { focus = nil }
+        if selection.contains(where: { $0 >= n }) { selection = selection.filter { $0 < n } }
+        if expanded.contains(where: { $0 >= n }) { expanded = expanded.filter { $0 < n } }
+        if tables.contains(where: { $0 >= n }) { tables = tables.filter { $0 < n } }
+    }
+
+    /// True when `id` names a node of the current document.
+    func isValid(_ id: Int) -> Bool {
+        guard let doc else { return false }
+        return id >= 0 && id < doc.nodeCount
     }
 
     private func resetState() {
@@ -137,13 +174,13 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     // MARK: Values
 
     public func key(of id: Int) -> String? {
-        guard let doc, case .key(let s) = doc.segment(id) else { return nil }
+        guard let doc, id >= 0, id < doc.nodeCount, case .key(let s) = doc.segment(id) else { return nil }
         return s
     }
 
     public func analysis(_ id: Int) -> ValueAnalysis {
         if let a = analysisCache[id] { return a }
-        guard let doc else { return ValueAnalysis() }
+        guard let doc, id >= 0, id < doc.nodeCount else { return ValueAnalysis() }
         let a: ValueAnalysis
         switch doc.kind(id) {
         case .string: a = ValueAnalyzer.analyze(string: doc.stringValue(id), key: key(of: id))
@@ -192,7 +229,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     }
 
     public func pathString(_ id: Int) -> String {
-        guard let doc else { return "" }
+        guard let doc, id >= 0, id < doc.nodeCount else { return "" }
         return pathFormat.format(doc.path(id))
     }
 
