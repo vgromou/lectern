@@ -168,6 +168,8 @@ extension JSONFormat {
         return hit.field == .key ? doc.keyText(hit.node) : doc.displayValue(hit.node)
     }
 
+    static let structureLimit = 2000
+
     /// Objects and arrays down to the third level, labelled with id/name/title/sku/event of array items.
     var structureEntries: [StructureEntry] {
         _ = treeVersion
@@ -181,18 +183,24 @@ extension JSONFormat {
     private func computeStructureEntries() -> [StructureEntry] {
         guard let doc, doc.isParsed, let root = doc.root, doc.isContainer(root) else { return [] }
         var out: [StructureEntry] = []
+        var maxDepth = 2
         func walk(_ id: Int, depth: Int) {
             for k in children(id) where doc.isContainer(k) && doc.childCount(k) > 0 {
-                if out.count >= 2000 { return }
+                if out.count >= Self.structureLimit { return }
                 let label: String = {
                     if case .index(let i) = doc.segment(k) { return "[\(i)]" }
                     return doc.keyText(k)
                 }()
                 out.append(StructureEntry(id: k, depth: depth, icon: doc.kind(k) == .object ? "{}" : "[]", label: label, sub: itemLabel(k), count: doc.childCount(k)))
-                if depth < 2 && out.count < 2000 { walk(k, depth: depth + 1) }
+                if depth < maxDepth && out.count < Self.structureLimit { walk(k, depth: depth + 1) }
             }
         }
-        walk(root, depth: 0)
-        return out
+        // A big document would be cut off part way: show fewer levels so every top-level item is listed.
+        while true {
+            out = []
+            walk(root, depth: 0)
+            if out.count < Self.structureLimit || maxDepth == 0 { return out }
+            maxDepth -= 1
+        }
     }
 }

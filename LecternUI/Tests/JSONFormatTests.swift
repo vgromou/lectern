@@ -207,6 +207,22 @@ enum UISamples {
         #expect(!f.canExpandAll && !f.canCollapseAll)
     }
 
+    /// A big array lists every item in the structure, with fewer levels, instead of stopping part way.
+    @Test func bigStructureKeepsEveryTopLevelItem() async throws {
+        let items = (0..<500).map { i in
+            "{\"name\":\"Chat \(i)\",\"account\":{\"id\":1},\"messages\":[" + (0..<6).map { _ in "{\"t\":1}" }.joined(separator: ",") + "]}"
+        }
+        let shell = ShellState(family: .json, fileURL: nil, text: "[" + items.joined(separator: ",") + "]")
+        let c = ReaderController(format: JSONFormat(shell: shell))
+        await c.initialLoad()
+        let entries = c.format.structureEntries
+        let top = entries.filter { $0.depth == 0 }
+        #expect(top.count == 500)
+        #expect(top.last?.sub == "Chat 499")
+        #expect(entries.count < JSONFormat.structureLimit)
+        #expect(entries.contains { $0.depth == 1 })
+    }
+
     @Test func strictModeOffersJSONC() async throws {
         let (c, f) = await load("settings.jsonc")
         #expect(f.doc?.mode == .jsonc)

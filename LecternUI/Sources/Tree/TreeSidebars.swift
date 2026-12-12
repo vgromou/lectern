@@ -110,7 +110,7 @@ struct TreeFloatingOutline<Model: TreeSidebarModel>: ViewModifier {
                 let list = model.structureEntries
                 let top = list.map(\.depth).min() ?? 0
                 FloatingOutline(
-                    entries: list.map { FloatingOutlineEntry(id: $0.id, title: $0.label, isMajor: $0.depth == top, hits: model.hitCount(under: $0.id)) },
+                    entries: list.map { FloatingOutlineEntry(id: $0.id, title: $0.label, detail: $0.sub, isMajor: $0.depth == top, hits: model.hitCount(under: $0.id)) },
                     active: model.activeStructureEntry(list), label: String(localized: "Structure")) { model.goToStructureEntry($0) }
             }
         }

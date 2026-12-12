@@ -4,13 +4,16 @@ import SwiftUI
 public struct FloatingOutlineEntry<ID: Hashable>: Identifiable {
     public let id: ID
     public let title: String
+    /// A secondary label after the title, such as an array item's name.
+    public let detail: String?
     /// True for the top level (bold, no indent).
     public let isMajor: Bool
     public let hits: Int
 
-    public init(id: ID, title: String, isMajor: Bool, hits: Int) {
+    public init(id: ID, title: String, detail: String? = nil, isMajor: Bool, hits: Int) {
         self.id = id
         self.title = title
+        self.detail = detail?.isEmpty == true ? nil : detail
         self.isMajor = isMajor
         self.hits = hits
     }
@@ -51,13 +54,41 @@ public struct FloatingOutline<ID: Hashable>: View {
 
     private var maxPanelHeight: CGFloat { max(160, height / 3) }
 
+    /// One dash of the rail: the entries from `start` up to the next dash.
+    private struct Tick: Identifiable {
+        let id: Int
+        let isMajor: Bool
+        let isActive: Bool
+        let hasHits: Bool
+    }
+
+    /// Dashes that fit in about half the height: every entry, else the top level only, else an even sample of it.
+    private var ticks: [Tick] {
+        let fit = max(8, Int(height * 0.5 / 4))
+        var starts = Array(entries.indices)
+        if starts.count > fit { starts = starts.filter { entries[$0].isMajor } }
+        if starts.count > fit {
+            let stride = Double(starts.count) / Double(fit)
+            starts = (0..<fit).map { starts[Int(Double($0) * stride)] }
+        }
+        let activeIndex = active.flatMap { a in entries.firstIndex { $0.id == a } }
+        return starts.enumerated().map { n, start in
+            let end = n + 1 < starts.count ? starts[n + 1] : entries.count
+            let range = start..<max(end, start + 1)
+            return Tick(id: start, isMajor: entries[start].isMajor,
+                        isActive: activeIndex.map { range.contains($0) } ?? false,
+                        hasHits: range.contains { entries[$0].hits > 0 })
+        }
+    }
+
     private var rail: some View {
-        let step: CGFloat = min(8, max(3, (height * 0.5) / CGFloat(max(1, entries.count))))
+        let list = ticks
+        let step: CGFloat = min(8, max(4, (height * 0.5) / CGFloat(max(1, list.count))))
         return VStack(alignment: .trailing, spacing: 0) {
-            ForEach(entries) { e in
+            ForEach(list) { t in
                 Capsule()
-                    .fill(e.hits > 0 ? Palette.color("SearchCurrent") : (e.id == active ? Color.primary : Color.secondary.opacity(0.45)))
-                    .frame(width: e.isMajor ? 18 : 11, height: 2.5)
+                    .fill(t.hasHits ? Palette.color("SearchCurrent") : (t.isActive ? Color.primary : Color.secondary.opacity(0.45)))
+                    .frame(width: t.isMajor ? 18 : 11, height: 2.5)
                     .frame(height: step)
             }
         }
@@ -80,6 +111,13 @@ public struct FloatingOutline<ID: Hashable>: View {
                                     .font(.callout.weight(e.id == active ? .semibold : e.isMajor ? .medium : .regular))
                                     .foregroundStyle(e.id == active ? Color.accentColor : (e.isMajor ? Color.primary : Color.secondary))
                                     .lineLimit(1)
+                                    .layoutPriority(1)
+                                if let detail = e.detail {
+                                    Text(detail)
+                                        .font(.callout)
+                                        .foregroundStyle(.tertiary)
+                                        .lineLimit(1)
+                                }
                                 Spacer(minLength: 4)
                                 if e.hits > 0 {
                                     Text("\(e.hits)")
@@ -93,12 +131,22 @@ public struct FloatingOutline<ID: Hashable>: View {
                         .id(e.id)
                     }
                 }
-                // Rows inset from the rounded edge like menu items, text concentric with the corners.
-                .padding(6)
+            }
+            // Rows inset from the rounded edge like menu items, text concentric with the corners; rows that
+            // scroll past the edge fade out instead of being cut.
+            .contentMargins(.horizontal, 6, for: .scrollContent)
+            .contentMargins(.vertical, 8, for: .scrollContent)
+            .mask {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 10)
+                    Rectangle()
+                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 10)
+                }
             }
             .frame(width: 260)
             .frame(maxHeight: maxPanelHeight)
             .fixedSize(horizontal: false, vertical: true)
+            .clipShape(.rect(cornerRadius: 16))
             .glassEffect(.regular, in: .rect(cornerRadius: 16))
             .onAppear { if let active { proxy.scrollTo(active, anchor: .center) } }
         }

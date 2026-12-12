@@ -335,6 +335,8 @@ extension XMLFormat {
         guard let tree, tree.isParsed else { return [] }
         var out: [StructureEntry] = []
         let plist = isPlist
+        let limit = 500
+        var maxDepth = 2
         func walk(_ id: Int, _ depth: Int) {
             var recsSet: Set<Int>?
             func isRecord(_ k: Int) -> Bool {
@@ -342,7 +344,7 @@ extension XMLFormat {
                 return recsSet!.contains(k)
             }
             for k in tree.children(id) where tree.kind(k) == .element {
-                if out.count >= 500 { return }
+                if out.count >= limit { return }
                 let n = tree.node(k)
                 let isCont = plist ? (n.plistType?.isContainer ?? false) : !elementKids(k).isEmpty
                 guard isCont else { continue }
@@ -366,10 +368,15 @@ extension XMLFormat {
                 let icon = plist ? (n.plistType == .dict ? "{}" : "[]") : "‹›"
                 let count = plist ? tree.children(k).count : elementKids(k).count
                 out.append(StructureEntry(id: k, depth: depth, icon: icon, label: label, sub: sub, count: count))
-                if depth < 2 { walk(k, depth + 1) }
+                if depth < maxDepth { walk(k, depth + 1) }
             }
         }
-        walk(tree.root, 0)
-        return out
+        // A big document would be cut off part way: show fewer levels so every top-level element is listed.
+        while true {
+            out = []
+            walk(tree.root, 0)
+            if out.count < limit || maxDepth == 0 { return out }
+            maxDepth -= 1
+        }
     }
 }
