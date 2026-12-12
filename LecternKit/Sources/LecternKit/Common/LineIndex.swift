@@ -12,9 +12,15 @@ public struct LineIndex: Sendable {
     public init(bytes: [UInt8]) {
         var starts = [0]
         starts.reserveCapacity(bytes.count / 32 + 1)
+        // memchr keeps this fast on files of hundreds of megabytes, also in unoptimized builds.
         bytes.withUnsafeBufferPointer { buf in
-            for i in 0..<buf.count where buf[i] == 0x0A {
-                starts.append(i + 1)
+            guard let base = buf.baseAddress else { return }
+            var p = UnsafeRawPointer(base)
+            let end = p + buf.count
+            while p < end, let hit = memchr(p, 0x0A, end - p) {
+                let next = UnsafeRawPointer(hit) + 1
+                starts.append(next - UnsafeRawPointer(base))
+                p = next
             }
         }
         lineStarts = starts

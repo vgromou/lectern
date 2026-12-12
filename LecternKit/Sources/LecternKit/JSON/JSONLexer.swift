@@ -46,6 +46,14 @@ public enum JSONLexer {
 
     /// True when the source has `//` or `/* */` outside strings.
     public static func containsComments(_ b: [UInt8]) -> Bool {
+        // Most files have neither `//` nor `/*` anywhere: say so without walking every byte.
+        let anyPair = b.withUnsafeBytes { raw -> Bool in
+            guard let base = raw.baseAddress else { return false }
+            return [UInt8(0x2F), 0x2A].contains { second in
+                [UInt8(0x2F), second].withUnsafeBytes { memmem(base, raw.count, $0.baseAddress, 2) != nil }
+            }
+        }
+        guard anyPair else { return false }
         var i = 0
         let n = b.count
         var inString = false
