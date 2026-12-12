@@ -3,6 +3,7 @@ import AppKit
 import QuickLook
 
 /// Lectern JSON: tree, folded text, tables, inspector, formats and Fix on top of the shared shell.
+/// YAML files use the same tree; their Text view is the YAML source.
 @Observable @MainActor
 public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     public let shell: ShellState
@@ -43,6 +44,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     private var full: [Int32] = []
     private var analysisCache: [Int: ValueAnalysis] = [:]
     private var cachedText: (key: String, model: JSONTextModel)?
+    @ObservationIgnored private var cachedYAMLMap: (version: Int, map: YAMLTextMap)?
     private var rawSyntax = SyntaxDecorations()
     var docVersion = 0
     @ObservationIgnored private var searchTask: Task<Void, Never>?
@@ -79,12 +81,14 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
             var fix: JSONRepair.Result?
             var jsonc = false
             var tokens: [SyntaxToken] = []
-            if !doc.isParsed {
+            if doc.mode == .yaml {
+                tokens = YAMLLexer.tokens(bytes: bytes)
+            } else if !doc.isParsed {
                 tokens = JSONLexer.tokens(bytes: bytes)
                 if doc.mode == .json, JSONParser.parse(bytes: bytes, choice: .jsonc).isParsed { jsonc = true }
                 if doc.mode != .jsonLines { fix = JSONRepair.repair(text) }
             }
-            let full = doc.isParsed ? JSONTextModel.fullLineCounts(doc) : []
+            let full = doc.isParsed && doc.mode != .yaml ? JSONTextModel.fullLineCounts(doc) : []
             let dates = doc.isParsed && JSONFormat.scanForDates(doc)
             let auto = choice == .auto ? doc.mode : JSONParser.parse(bytes: bytes, choice: .auto, fileName: name).mode
             let foldable = doc.isParsed ? (0..<doc.nodeCount).count { doc.isContainer($0) && doc.childCount($0) > 0 } : 0
@@ -115,6 +119,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         hasDates = dates
         analysisCache.removeAll()
         cachedText = nil
+        cachedYAMLMap = nil
         docVersion += 1
         rawSyntax = SyntaxDecorations(version: docVersion, tokens: tokens, issues: newDoc.issues.textIssues(for: text))
         if !loadedOnce || oldCount != newDoc.nodeCount {
@@ -135,7 +140,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
             guard text.utf8.count <= 32 << 20 else { return [] }
             let bytes = Array(text.utf8)
             var reads: [JSONMode: Bool] = [known.0: known.1]
-            for mode in [JSONMode.json, .jsonc, .jsonLines] where reads[mode] == nil {
+            for mode in [JSONMode.json, .jsonc, .jsonLines, .yaml] where reads[mode] == nil {
                 // JSONC reads everything strict JSON reads.
                 reads[mode] = mode == .jsonc && reads[.json] == true ? true : JSONParser.parse(bytes: bytes, mode: mode).isParsed
             }
@@ -174,7 +179,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
             e.insert(k)
             if doc.kind(k) == .array, doc.childCount(k) > 0, doc.isContainer(doc.child(k, at: 0)) { e.insert(doc.child(k, at: 0)) }
         }
-        if doc.mode == .jsonLines, doc.childCount(root) > 0 { e.insert(doc.child(root, at: 0)) }
+        if doc.mode == .jsonLines || (doc.yaml?.documentCount ?? 0) > 1, doc.childCount(root) > 0 { e.insert(doc.child(root, at: 0)) }
         expanded = e
         tables = []
         let kids = doc.children(root)
@@ -222,6 +227,26 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         guard let base = shell.fileURL?.deletingLastPathComponent(), !path.contains("://") else { return nil }
         let url = base.appendingPathComponent(path).standardizedFileURL
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
+    /// The file is YAML (read into the same tree).
+    public var isYAML: Bool { doc?.mode == .yaml }
+
+    /// The YAML facts of a node: anchor, alias, tag, comments.
+    func yamlInfo(_ id: Int) -> YAMLNodeInfo? {
+        guard let y = doc?.yaml, id >= 0, id < y.info.count else { return nil }
+        return y.info[id]
+    }
+
+    /// The node an alias copies: the last node before it with that anchor.
+    func anchorNode(for id: Int) -> Int? {
+        guard let y = doc?.yaml, let name = yamlInfo(id)?.alias else { return nil }
+        var x = min(id, y.info.count) - 1
+        while x >= 0 {
+            if y.info[x].anchor == name { return x }
+            x -= 1
+        }
+        return y.info.firstIndex { $0.anchor == name }
     }
 
     public func countText(_ id: Int) -> String {
@@ -282,7 +307,9 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         focus = id
         if reveal {
             treeReveal = (id, UUID())
-            if shell.contentMode == .text, let line = textModel()?.nodeLine[id], let m = cachedText?.model {
+            if shell.contentMode == .text, isYAML, let map = yamlTextMap(), let line = yamlLine(id) {
+                shell.requestReveal(utf16: map.lines.starts[min(line, map.lines.starts.count - 1)])
+            } else if shell.contentMode == .text, let line = textModel()?.nodeLine[id], let m = cachedText?.model {
                 let lines = UTF16Lines(m.text)
                 shell.requestReveal(utf16: lines.starts[min(line, lines.starts.count - 1)])
             }
@@ -311,12 +338,27 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     // MARK: Text view
 
     func textModel() -> JSONTextModel? {
-        guard let doc, doc.isParsed else { return nil }
+        guard let doc, doc.isParsed, doc.mode != .yaml else { return nil }
         let key = "\(docVersion)|\(expansionVersion)|\(sortKeys)"
         if let c = cachedText, c.key == key { return c.model }
         let m = JSONTextModel.build(doc, expanded: expanded, sortKeys: sortKeys, full: full)
         cachedText = (key, m)
         return m
+    }
+
+    /// YAML Text view: the source with a node for every line (for clicks) and UTF-16 line starts.
+    func yamlTextMap() -> YAMLTextMap? {
+        guard let doc, doc.isParsed, let y = doc.yaml else { return nil }
+        if let c = cachedYAMLMap, c.version == docVersion { return c.map }
+        let m = YAMLTextMap(doc, y)
+        cachedYAMLMap = (docVersion, m)
+        return m
+    }
+
+    /// 0-based line of the node in the YAML source.
+    func yamlLine(_ id: Int) -> Int? {
+        guard let doc, doc.yaml != nil, id >= 0, id < doc.nodeCount else { return nil }
+        return doc.line(id) - 1
     }
 
     // MARK: Copy
@@ -325,6 +367,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         guard let doc else { return "" }
         switch doc.kind(id) {
         case .string: return doc.stringValue(id)
+        case .object where doc.mode == .yaml, .array where doc.mode == .yaml: return YAMLEmitter.format(doc, node: id)
         case .object, .array: return JSONFormatter.format(doc, node: id, sortedKeys: false)
         default: return doc.rawValue(id)
         }
@@ -346,7 +389,10 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         if ids.count == 1 { copyValue(ids[0]); return }
         let parents = Set(ids.compactMap { doc.parent($0) })
         let text: String
-        if parents.count == 1, let p = parents.first, doc.kind(p) == .object {
+        if doc.mode == .yaml {
+            let mapping = parents.count == 1 && parents.first.map { doc.kind($0) == .object } == true
+            text = YAMLEmitter.formatMembers(doc, ids, asMapping: mapping)
+        } else if parents.count == 1, let p = parents.first, doc.kind(p) == .object {
             text = "{\n" + ids.map { id in
                 "  " + JSONString.quote(key(of: id) ?? "") + ": " + JSONFormatter.format(doc, node: id).replacingOccurrences(of: "\n", with: "\n  ")
             }.joined(separator: ",\n") + "\n}"
@@ -366,33 +412,54 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
 
     public var issues: [ParseIssue] { doc?.issues ?? [] }
     public var structuredAvailable: Bool { doc?.isParsed ?? false }
-    public var canFix: Bool { fix != nil }
+    public var canFix: Bool { fix != nil && !isYAML }
     public var fixCount: Int { fix?.changes.count ?? 0 }
     public var statsText: String {
         guard let doc, doc.isParsed, let root = doc.root else { return doc?.mode.displayName ?? "" }
         if doc.mode == .jsonLines { return String(localized: "\(doc.childCount(root)) lines") }
+        if let y = doc.yaml, y.documentCount > 1 { return String(localized: "\(y.documentCount) documents") }
         return doc.isContainer(root) ? countText(root) : doc.mode.displayName
     }
     public var supportsFolding: Bool { true }
     /// The tree, or the folded text, is on screen (not the text as in the file).
     private var foldsShown: Bool { structuredAvailable && (shell.contentMode == .structured || !rawText) }
-    public var canExpandAll: Bool { foldsShown && expanded.count < foldableCount }
+    public var canExpandAll: Bool { foldsShown && !(isYAML && shell.contentMode == .text) && expanded.count < foldableCount }
     public var canCollapseAll: Bool {
-        guard foldsShown, let root = doc?.root else { return false }
+        guard foldsShown, !(isYAML && shell.contentMode == .text), let root = doc?.root else { return false }
         return expanded.contains { $0 != root }
     }
     public var inspectorAvailable: Bool { structuredAvailable }
     public var outlineTitle: String { String(localized: "Structure") }
     public var searchPrompt: String { String(localized: "Key, value or $.path") }
-    public var copyPrimaryTitle: String { String(localized: "Copy JSON") }
+    public var copyPrimaryTitle: String { isYAML ? String(localized: "Copy YAML") : String(localized: "Copy JSON") }
 
     public func copyPrimary() {
         guard let doc, doc.isParsed else { shell.copy(shell.buffer.text); return }
+        if doc.mode == .yaml {
+            shell.copy(YAMLEmitter.formatDocument(doc), toast: String(localized: "YAML copied"))
+            return
+        }
+        shell.copy(JSONFormatter.formatDocument(doc), toast: String(localized: "JSON copied"))
+    }
+
+    /// The YAML document as indented JSON.
+    func copyAsJSON() {
+        guard let doc, doc.isParsed else { return }
         shell.copy(JSONFormatter.formatDocument(doc), toast: String(localized: "JSON copied"))
     }
 
     public func copyMenuItems() -> [CopyMenuItem] {
         let ok = structuredAvailable
+        if isYAML {
+            return [
+                CopyMenuItem(String(localized: "Copy YAML"), isEnabled: ok) { [weak self] in self?.copyPrimary() },
+                CopyMenuItem(String(localized: "Copy as JSON"), isEnabled: ok) { [weak self] in self?.copyAsJSON() },
+                CopyMenuItem(String(localized: "Copy as JSON on One Line"), isEnabled: ok) { [weak self] in self?.copyMinified() },
+                CopyMenuItem(String(localized: "Copy As in File")) { [weak self] in self?.copyAsInFile() },
+                CopyMenuItem(String(localized: "Copy Selection"), shortcut: KeyboardShortcut("c"), isEnabled: ok && !selection.isEmpty, separatorBefore: true) { [weak self] in self?.copySelection() },
+                CopyMenuItem(String(localized: "Copy Path"), shortcut: KeyboardShortcut("c", modifiers: [.command, .option]), isEnabled: ok && !selection.isEmpty) { [weak self] in self?.copySelectedPaths() },
+            ]
+        }
         return [
             CopyMenuItem(String(localized: "Copy JSON"), isEnabled: ok) { [weak self] in self?.copyPrimary() },
             CopyMenuItem(String(localized: "Copy on One Line"), isEnabled: ok) { [weak self] in self?.copyMinified() },
@@ -404,7 +471,9 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
 
     func copyMinified() {
         guard let doc, doc.isParsed else { return }
-        shell.copy(JSONFormatter.formatDocument(doc, minified: true), toast: String(localized: "Copied on one line"))
+        // A YAML stream with several documents becomes one JSON array.
+        let text = doc.mode == .yaml ? JSONFormatter.format(doc, node: doc.root ?? 0, minified: true) : JSONFormatter.formatDocument(doc, minified: true)
+        shell.copy(text, toast: String(localized: "Copied on one line"))
     }
 
     func copyAsInFile() {
@@ -429,7 +498,8 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     }
 
     public func editorDecorations(for text: String, version: Int) -> SyntaxDecorations {
-        SyntaxDecorations(version: version, tokens: JSONLexer.tokens(text), issues: issues.textIssues(for: text))
+        let tokens = isYAML ? YAMLLexer.tokens(text) : JSONLexer.tokens(text)
+        return SyntaxDecorations(version: version, tokens: tokens, issues: issues.textIssues(for: text))
     }
 
     // MARK: Search
@@ -506,7 +576,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
 
     private func updateTextMatches() {
         if shell.contentMode == .text, shell.hasQuery, !shell.query.hasPrefix("$") {
-            let text = rawText ? shell.buffer.text : (textModel()?.text ?? "")
+            let text = rawText || isYAML ? shell.buffer.text : (textModel()?.text ?? "")
             textMatches = SearchEngine.ranges(of: shell.query.trimmingCharacters(in: .whitespaces), in: text)
         } else {
             textMatches = []
@@ -578,6 +648,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
             UserDefaults.standard.set(sortKeys, forKey: "jsonSortKeys")
             if shell.hasQuery { runSearch() }
         case .toggleRawText:
+            guard !isYAML else { return true }
             rawText.toggle()
             if rawText { shell.contentMode = .text }
         case .contentMode(let m):
@@ -605,14 +676,16 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     public func fill(_ state: inout CommandState) {
         state.hasDates = hasDates
         state.sortKeys = sortKeys
-        state.rawText = rawText
+        state.rawText = rawText || isYAML
+        state.rawTextAvailable = !isYAML
+        state.isYAML = isYAML
         state.selectionCount = selection.count
     }
 
     // MARK: Views
 
     public func structuredView() -> some View {
-        TreeOutlineView(model: self, accessibilityLabel: String(localized: "JSON tree"))
+        TreeOutlineView(model: self, accessibilityLabel: isYAML ? String(localized: "YAML tree") : String(localized: "JSON tree"))
             .quickLookPreview(Binding(get: { self.previewURL }, set: { self.previewURL = $0 }))
             .modifier(TreeFloatingOutline(model: self))
     }
@@ -651,5 +724,34 @@ extension JSONRepair.Change {
         case .addedClosingBracket(let c): what = String(localized: "Added the closing “\(c)”")
         }
         return String(localized: "Line \(line): \(what)")
+    }
+}
+
+/// Lines of a YAML source and the node each line belongs to (the deepest node starting on it, or the one above).
+nonisolated struct YAMLTextMap: Sendable {
+    let lines: UTF16Lines
+    /// 0-based line → node.
+    let lineNode: [Int]
+
+    init(_ doc: JSONDocument, _ y: YAMLSource) {
+        lines = UTF16Lines(String(decoding: y.bytes, as: UTF8.self))
+        let count = y.lineIndex.lineCount
+        var map = [Int](repeating: -1, count: count)
+        var skipUntil = -1
+        let start = y.documentCount > 1 ? 1 : 0
+        if start < doc.nodeCount {
+            for id in start..<doc.nodeCount {
+                if id < skipUntil { continue }
+                let line = doc.line(id) - 1
+                if line >= 0, line < count { map[line] = id }
+                // Copies made by an alias point into the anchored node's lines: skip them.
+                if y.info[id].alias != nil { skipUntil = id + doc.subtreeSize(id) }
+            }
+        }
+        var last = doc.root ?? 0
+        for l in 0..<count {
+            if map[l] >= 0 { last = map[l] } else { map[l] = last }
+        }
+        lineNode = map
     }
 }

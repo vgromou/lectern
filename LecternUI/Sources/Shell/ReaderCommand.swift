@@ -51,6 +51,7 @@ public struct CommandState: Equatable {
     public var rawTextAvailable = true
     public var showComments = true
     public var isPlist = false
+    public var isYAML = false
     public var selectionCount = 0
     public var sidebarVisible = true
     public var inspectorVisible = false

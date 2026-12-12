@@ -6,7 +6,7 @@ nonisolated public struct FolderFile: Identifiable, Hashable, Sendable {
     public var url: URL
     /// Parse problem summary for the sidebar badge ("error"), nil when the file is fine.
     public var isBroken: Bool
-    /// Short kind label: JSON, JSONC, JSONL, XML, plist, RSS, SVG, MD.
+    /// Short kind label: JSON, JSONC, JSONL, YAML, XML, plist, RSS, SVG, MD.
     public var kind: String
     public var id: URL { url }
     public var name: String { url.lastPathComponent }
@@ -14,7 +14,7 @@ nonisolated public struct FolderFile: Identifiable, Hashable, Sendable {
 
 nonisolated public enum FolderFiles {
     static let extensions: [DocumentFamily: Set<String>] = [
-        .json: ["json", "jsonc", "jsonl", "ndjson"],
+        .json: ["json", "jsonc", "jsonl", "ndjson", "yml", "yaml"],
         .xml: ["xml", "plist", "rss", "atom", "svg", "xsd", "xsl", "xslt", "xhtml", "csproj", "resx", "storyboard", "xib", "entitlements"],
         .markdown: ["md", "markdown", "mdown", "mkd", "mkdn"],
     ]
@@ -50,6 +50,7 @@ nonisolated public enum FolderFiles {
     static func kindLabel(_ ext: String) -> String {
         switch ext {
         case "jsonl", "ndjson": "JSONL"
+        case "yml", "yaml": "YAML"
         case "md", "markdown", "mdown", "mkd", "mkdn": "MD"
         default: ext.uppercased()
         }

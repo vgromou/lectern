@@ -114,6 +114,57 @@ enum UISamples {
         #expect(NSPasteboard.general.string(forType: .string) == "9007199254740993")
     }
 
+    @Test func yamlOpensAsTree() async throws {
+        let (c, f) = await load("services.yaml")
+        let doc = try #require(f.doc)
+        #expect(doc.isParsed)
+        #expect(f.isYAML)
+        #expect(f.autoMode == .yaml)
+        #expect(f.statsText == "2 documents")
+        #expect(c.shell.contentMode == .structured)
+        let root = try #require(doc.root)
+        #expect(f.expanded.contains(doc.child(root, at: 0)))
+        let image = try #require(JSONPathQuery.parse("$[0].services.web.image").resolve(in: doc))
+        #expect(doc.stringValue(image) == "bookshop/web:2.4.1")
+        #expect(doc.line(image) == 16)
+        // Aliases are copies, marked on the row; same-line comments end the row.
+        let merge = try #require(JSONPathQuery.parse("$[0].services.web['<<']").resolve(in: doc))
+        #expect(f.yamlInfo(merge)?.alias == "defaults")
+        #expect(f.anchorNode(for: merge) == JSONPathQuery.parse("$[0]['x-defaults']").resolve(in: doc))
+        #expect(f.rowContent(merge).runs.contains { $0.text.hasPrefix("*defaults") })
+        let port = try #require(JSONPathQuery.parse("$[0].services.web.ports[0]").resolve(in: doc))
+        #expect(f.rowContent(port).runs.last?.text == "   # public port")
+        let flags = try #require(JSONPathQuery.parse("$[0].services.api.environment.FEATURE_FLAGS").resolve(in: doc))
+        #expect(doc.kind(flags) == .string)
+        #expect(f.yamlInfo(flags)?.tag == "!!str")
+        // Copy writes YAML; the copy menu also offers JSON.
+        let web = try #require(JSONPathQuery.parse("$[0].services.web.healthcheck").resolve(in: doc))
+        f.copyValue(web)
+        #expect(NSPasteboard.general.string(forType: .string) == "test: curl -f http://localhost/health || exit 1\ninterval: 30s\n")
+        f.copyPrimary()
+        #expect(NSPasteboard.general.string(forType: .string)?.hasPrefix("---\nx-defaults:\n  restart: unless-stopped\n") == true)
+        #expect(f.copyMenuItems().map(\.title).contains("Copy as JSON"))
+        // The Text view is the YAML source; "Text As in File" is on and unavailable.
+        var state = CommandState()
+        f.fill(&state)
+        #expect(state.rawText && !state.rawTextAvailable && state.isYAML)
+        #expect(f.unfitChoices.isSuperset(of: [.json, .jsonc, .jsonLines]) || f.unfitChoices.isEmpty)
+        c.perform(.contentMode(.text))
+        let map = try #require(f.yamlTextMap())
+        #expect(map.lineNode[15] == image)
+        #expect(f.yamlLine(image) == 15)
+        #expect(!f.canExpandAll && !f.canCollapseAll)
+    }
+
+    @Test func brokenYAMLListsEveryError() async throws {
+        let (c, f) = await load("broken.yaml")
+        #expect(!f.structuredAvailable)
+        #expect(c.shell.contentMode == .text)
+        #expect(f.issues.map(\.line) == [4, 6, 7, 8, 9, 10, 11])
+        #expect(!f.canFix)
+        #expect(f.errorActions.isEmpty)
+    }
+
     @Test func brokenFileOffersFix() async throws {
         let (c, f) = await load("broken.json")
         #expect(!f.structuredAvailable)

@@ -31,6 +31,7 @@
 				<string>public.json</string>
 				<string>app.lectern.jsonc</string>
 				<string>app.lectern.json-lines</string>
+				<string>public.yaml</string>
 			</array>
 			<key>QLSupportsSearchableItems</key>
 			<false/>

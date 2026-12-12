@@ -9,7 +9,23 @@ struct JSONTextPane: View {
 
     var body: some View {
         let shell = model.shell
-        if model.structuredAvailable && !model.rawText, let m = model.textModel() {
+        if model.isYAML, let map = model.yamlTextMap() {
+            // YAML: the source as written, with the selected nodes' lines marked; a click selects the line's node.
+            let selected = IndexSet(model.selection.compactMap { model.yamlLine($0) })
+            SourceTextView(
+                text: shell.buffer.text, fontSize: shell.fontSize, syntax: model.rawDecorations,
+                search: model.textSearch, reveal: shell.reveal, selectedLines: selected,
+                onClickLine: { line, flags in
+                    guard line < map.lineNode.count else { return }
+                    let id = map.lineNode[line]
+                    if flags.contains(.command) {
+                        if model.selection.contains(id) { model.selection.remove(id) } else { model.selection.insert(id) }
+                    } else {
+                        model.selection = [id]
+                    }
+                    model.focus = id
+                })
+        } else if model.structuredAvailable && !model.rawText, let m = model.textModel() {
             let selected = IndexSet(model.selection.compactMap { m.nodeLine[$0] })
             SourceTextView(
                 text: m.text, fontSize: shell.fontSize,
@@ -54,6 +70,7 @@ struct JSONStatusBar: View {
         switch model.autoMode {
         case .jsonc: return String(localized: "Auto: the file has comments or trailing commas, so it opened as JSONC.")
         case .jsonLines: return String(localized: "Auto: one JSON value per line, so it opened as JSON Lines.")
+        case .yaml: return String(localized: "Auto: the file name ends in .yaml or .yml, so it opened as YAML.")
         default: return String(localized: "Auto: strict JSON, RFC 8259.")
         }
     }
@@ -69,6 +86,7 @@ struct JSONStatusBar: View {
                     (.json, "JSON", fit(.json, String(localized: "strict"))),
                     (.jsonc, "JSONC", fit(.jsonc, String(localized: "comments, trailing commas"))),
                     (.jsonLines, "JSON Lines", fit(.jsonLines, String(localized: "one value per line"))),
+                    (.yaml, "YAML", fit(.yaml, String(localized: "indentation, anchors, several documents"))),
                 ],
                 selection: model.choice,
                 disabled: model.unfitChoices,

@@ -102,6 +102,23 @@
           }
         }
       }
+    },
+    "YAML Document" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YAML Document"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Документ YAML"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

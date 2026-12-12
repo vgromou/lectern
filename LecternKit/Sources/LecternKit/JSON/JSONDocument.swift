@@ -7,19 +7,22 @@ public enum JSONMode: String, Sendable, CaseIterable, Codable {
     case jsonc
     /// One JSON value per line.
     case jsonLines
+    /// YAML 1.2, read into the same tree (see `YAMLParser`).
+    case yaml
 
     public var displayName: String {
         switch self {
         case .json: "JSON"
         case .jsonc: "JSONC"
         case .jsonLines: "JSON Lines"
+        case .yaml: "YAML"
         }
     }
 }
 
 /// Format the user picked for a file: automatic or a fixed mode.
 public enum JSONFormatChoice: String, Sendable, CaseIterable, Codable {
-    case auto, json, jsonc, jsonLines
+    case auto, json, jsonc, jsonLines, yaml
 
     public var fixedMode: JSONMode? {
         switch self {
@@ -27,6 +30,7 @@ public enum JSONFormatChoice: String, Sendable, CaseIterable, Codable {
         case .json: .json
         case .jsonc: .jsonc
         case .jsonLines: .jsonLines
+        case .yaml: .yaml
         }
     }
 }
@@ -69,7 +73,8 @@ public enum PathSegment: Sendable, Hashable, CustomStringConvertible {
     }
 }
 
-/// Parsed JSON, JSONC or JSON Lines document. Nodes are stored in a flat arena for speed;
+/// Parsed JSON, JSONC, JSON Lines or YAML document. For YAML, `bytes` is the document written as JSON
+/// (node ranges point into it) and `yaml` holds the source, its positions, comments, anchors and tags. Nodes are stored in a flat arena for speed;
 /// node ids are pre-order (document order). Id 0 is the root when the document parsed.
 public final class JSONDocument: @unchecked Sendable {
     public let bytes: [UInt8]
@@ -84,8 +89,11 @@ public final class JSONDocument: @unchecked Sendable {
     public let hasComments: Bool
     /// Time spent parsing, in seconds.
     public internal(set) var parseDuration: TimeInterval = 0
+    /// The YAML source side, in YAML mode.
+    public let yaml: YAMLSource?
 
-    init(bytes: [UInt8], mode: JSONMode, nodes: [JSONNodeRecord], childIDs: [Int32], issues: [ParseIssue], lineIndex: LineIndex, maxDepth: Int, hasComments: Bool) {
+    init(bytes: [UInt8], mode: JSONMode, nodes: [JSONNodeRecord], childIDs: [Int32], issues: [ParseIssue], lineIndex: LineIndex, maxDepth: Int, hasComments: Bool, yaml: YAMLSource? = nil) {
+        self.yaml = yaml
         self.bytes = bytes
         self.mode = mode
         self.nodes = nodes
@@ -127,8 +135,9 @@ public final class JSONDocument: @unchecked Sendable {
         return false
     }
 
-    /// 1-based line of the node's value (or key, for object members).
+    /// 1-based line of the node's value (or key, for object members). For YAML, the line in the YAML source.
     public func line(_ id: Int) -> Int {
+        if let y = yaml, id < y.info.count { return y.lineIndex.line(ofByte: Int(y.info[id].start)) }
         let n = nodes[id]
         return lineIndex.line(ofByte: Int(n.keyStart >= 0 ? n.keyStart : n.valueStart))
     }

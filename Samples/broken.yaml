@@ -1,0 +1,11 @@
+# Errors a YAML reader should list all at once.
+name: bookshop
+version: 2.4.1
+  build: 118
+services:
+	web: bookshop/web
+  api:
+    image: "bookshop/api
+    ports: [8080, 8443
+tags: @release
+owner: *maintainer

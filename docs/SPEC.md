@@ -9,7 +9,7 @@ Version 1.0, 11 December 2026. This document collects the decisions made while d
 | App | Formats |
 |---|---|
 | Lectern for Markdown | `.md`, `.markdown` and dialects (section 5) |
-| Lectern for JSON | JSON, JSONC, JSON Lines (`.json`, `.jsonc`, `.jsonl`, `.ndjson`) |
+| Lectern for JSON | JSON, JSONC, JSON Lines, YAML (`.json`, `.jsonc`, `.jsonl`, `.ndjson`, `.yaml`, `.yml`) |
 | Lectern for XML | XML, Property List (`.xml`, `.plist`, `.rss`, `.atom`, `.svg` as XML) |
 
 Principles:
@@ -163,8 +163,9 @@ A button with a menu: Hide Sidebar, then the modes:
   - multiple selection as in Finder: ⌘-click, ⇧-click, ⌘A.
 - **A table** for arrays of similar objects; cells are clickable.
 - **Paths:** JSONPath (default), JavaScript, jq, JSON Pointer, each with correct escaping.
-- **Formats:** Auto, JSON (RFC 8259), JSONC, JSON Lines. The choice is remembered per file. A format that cannot read the file is disabled in the menu ("doesn’t read this file"); when no format reads it, all stay available.
+- **Formats:** Auto, JSON (RFC 8259), JSONC, JSON Lines, YAML. The choice is remembered per file. A format that cannot read the file is disabled in the menu ("doesn’t read this file"); when no format reads it, all stay available.
 - **The inspector** shows details by value type: date, colour, link, local image or video (space for a large preview), JSON inside a string, number (as in the file and as a double), container. The value itself is not repeated. The header has a copy button: indented JSON for a container, one line with ⌥.
+- **YAML** (`.yaml`, `.yml`) shows in the same tree, paths, search and inspector. Comments, anchors (`&name`), aliases (`*name`) and tags stay visible: anchors, aliases and tags next to the key, a comment on the same line after the value, and an inspector section with Anchor, Alias of, Tag, scalar style, comment and Go to Anchor. Aliases are shown expanded. A file with several documents shows one root entry per document. The Text view is the file as written, with highlighting; clicking a line selects its node. Copy gives YAML by default, and JSON on request. Every error of a broken file is listed by line; there is no Fix for YAML.
 
 ## 7. Lectern for XML
 

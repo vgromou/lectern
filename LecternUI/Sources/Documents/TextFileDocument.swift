@@ -21,7 +21,7 @@ nonisolated public enum DocumentFamily: String, Sendable, CaseIterable {
     public var readableTypes: [UTType] {
         switch self {
         case .markdown: [.lecternMarkdown, .plainText]
-        case .json: [.json, .lecternJSONC, .lecternJSONLines]
+        case .json: [.json, .lecternJSONC, .lecternJSONLines, .yaml]
         case .xml: [.xml, .propertyList, .lecternRSS, .lecternAtom, .svg]
         }
     }

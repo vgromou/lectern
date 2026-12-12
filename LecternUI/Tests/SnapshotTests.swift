@@ -63,6 +63,26 @@ import SwiftUI
         _ = try await render("orders.json", family: .json, dark: true) { JSONFormat(shell: $0) }
     }
 
+    @Test func yamlWindows() async throws {
+        for name in ["services.yaml", "broken.yaml"] {
+            FileMemory.set(nil, UISamples.url(name), "view")
+            FileMemory.set(nil, UISamples.url(name), "format")
+            let rep = try await render(name, family: .json) { JSONFormat(shell: $0) }
+            #expect(rep.pixelsWide > 0)
+        }
+        _ = try await render("services.yaml", tag: "-text", family: .json, configure: { (f: JSONFormat) in
+            _ = f.perform(.contentMode(.text))
+        }) { JSONFormat(shell: $0) }
+        FileMemory.set(nil, UISamples.url("services.yaml"), "view")
+        _ = try await render("services.yaml", tag: "-alias", family: .json, dark: true, configure: { (f: JSONFormat) in
+            if let doc = f.doc, let web = JSONPathQuery.parse("$[0].services.web").resolve(in: doc) {
+                f.select(web)
+                f.expanded.insert(doc.child(web, at: 0))
+                f.expanded.insert(doc.child(web, at: 2))
+            }
+        }) { JSONFormat(shell: $0) }
+    }
+
     @Test func xmlWindows() async throws {
         for name in ["catalog.xml", "feed.rss", "Info.plist", "broken.xml", "icon.svg"] {
             FileMemory.set(nil, UISamples.url(name), "view")
@@ -162,6 +182,27 @@ import SwiftUI
             f.shell.inspectorShown = true
         }) { JSONFormat(shell: $0) }
         FileMemory.set(nil, orders, "view")
+    }
+
+    @Test func yamlPanels() async throws {
+        let url = UISamples.url("services.yaml")
+        FileMemory.set(nil, url, "view")
+        FileMemory.set(nil, url, "format")
+        let shell = ShellState(family: .json, fileURL: url, text: UISamples.text("services.yaml"))
+        let c = ReaderController(format: JSONFormat(shell: shell))
+        await c.initialLoad()
+        let f = c.format
+        for (tag, path) in [("alias", "$[0].services.web['<<']"), ("anchor", "$[0]['x-defaults']"), ("comment", "$[0].release.rollout"), ("block", "$[0].release.notes"), ("tag", "$[0].services.api.environment.FEATURE_FLAGS")] {
+            f.select(JSONPathQuery.parse(path).resolve(in: f.doc!)!, reveal: false)
+            let host = NSHostingView(rootView: JSONInspector(model: f).frame(width: 300, height: 640).background(.background))
+            host.frame = CGRect(x: 0, y: 0, width: 300, height: 640)
+            host.layoutSubtreeIfNeeded()
+            let rep = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds, to: rep)
+            if let dir = ProcessInfo.processInfo.environment["LECTERN_SNAPSHOT_DIR"] {
+                try rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir).appendingPathComponent("panel-yaml-\(tag).png"))
+            }
+        }
     }
 
     /// Panels that live in the sidebar and inspector, rendered on their own

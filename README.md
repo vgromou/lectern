@@ -12,7 +12,7 @@ Requirements and decisions: [specification](docs/SPEC.md), [decisions log](docs/
 
 ![Lectern Markdown](docs/images/git-guide-md.png)
 
-**Lectern JSON** opens JSON, JSON with comments and JSON Lines as a tree: inline tables for arrays of objects, date, colour and big-number hints, JSON inside strings, paths in four notations, `$.path` queries, an inspector, and every error of a broken file with a Fix.
+**Lectern JSON** opens JSON, JSON with comments, JSON Lines and YAML as a tree: inline tables for arrays of objects, date, colour and big-number hints, JSON inside strings, paths in four notations, `$.path` queries, an inspector, and every error of a broken file with a Fix.
 
 ![Lectern JSON](docs/images/orders-json.png)
 
