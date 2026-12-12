@@ -168,26 +168,52 @@ public struct FormatMenuCapsule<Choice: Hashable>: View {
     }
 }
 
-/// "Local | Original" date switch.
+/// "Local | Original" date switch: two segments on plain glass, like the other bottom capsules. The chosen one
+/// is filled with the accent colour; the other shows a background only under the pointer.
 public struct DateModeSwitch: View {
     @Binding var mode: DateDisplayMode
 
     public init(mode: Binding<DateDisplayMode>) { self._mode = mode }
 
     public var body: some View {
-        Picker(String(localized: "Time"), selection: $mode) {
-            Text(String(localized: "Local \(Formatting.localZoneName())", comment: "Date switch: local time zone"))
-                .tag(DateDisplayMode.local)
-                .help(String(localized: "Times in this Mac’s time zone"))
-            Text(String(localized: "Original")).tag(DateDisplayMode.original)
-                .help(String(localized: "As written in the file, each date in its own time zone"))
+        HStack(spacing: 2) {
+            DateModeSegment(title: String(localized: "Local \(Formatting.localZoneName())", comment: "Date switch: local time zone"),
+                            help: String(localized: "Times in this Mac’s time zone"),
+                            isOn: mode == .local) { mode = .local }
+            DateModeSegment(title: String(localized: "Original"),
+                            help: String(localized: "As written in the file, each date in its own time zone"),
+                            isOn: mode == .original) { mode = .original }
         }
-        .pickerStyle(.segmented)
-        .labelsHidden()
-        // The large segmented control is a capsule: the glass sits right behind it, with no frame of its own.
-        .controlSize(.large)
-        .fixedSize()
+        .padding(3)
         .glassEffect(.regular, in: .capsule)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(String(localized: "Time"))
+    }
+}
+
+private struct DateModeSegment: View {
+    let title: String
+    let help: String
+    let isOn: Bool
+    let action: () -> Void
+    @State private var hover = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.callout.weight(isOn ? .medium : .regular))
+                .foregroundStyle(isOn ? Color.white : Color.primary)
+                .padding(.horizontal, 11)
+                .frame(height: 22)
+                .background {
+                    Capsule().fill(isOn ? Color.accentColor : Color.primary.opacity(hover ? 0.08 : 0))
+                }
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .onHover { hover = $0 }
+        .help(help)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
