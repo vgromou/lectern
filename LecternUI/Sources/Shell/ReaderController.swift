@@ -189,6 +189,11 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
         s.folderFiles = shell.folderFiles.map(\.url)
         s.currentFile = shell.fileURL
         s.hasSearch = shell.hasQuery && shell.matchCount > 0
+        s.canExpandAll = format.canExpandAll
+        s.canCollapseAll = format.canCollapseAll
+        s.canZoomIn = shell.canZoomIn
+        s.canZoomOut = shell.canZoomOut
+        s.isActualSize = shell.isActualSize
         format.fill(&s)
         return s
     }

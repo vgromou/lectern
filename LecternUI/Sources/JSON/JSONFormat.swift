@@ -36,6 +36,10 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     public private(set) var hasDates = false
     /// The mode Auto picks for this file (shown in the format menu).
     public private(set) var autoMode: JSONMode = .json
+    /// Formats in the format menu that cannot read this file (shown disabled).
+    public private(set) var unfitChoices: Set<JSONFormatChoice> = []
+    /// Containers with children: what Expand All opens.
+    private var foldableCount = 0
     private var full: [Int32] = []
     private var analysisCache: [Int: ValueAnalysis] = [:]
     private var cachedText: (key: String, model: JSONTextModel)?
@@ -69,7 +73,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         let choice = self.choice
         let name = shell.fileName
         let start = Date()
-        let result = await Task.detached(priority: .userInitiated) { () -> (JSONDocument, [Int32], JSONRepair.Result?, Bool, Bool, [SyntaxToken], JSONMode) in
+        let result = await Task.detached(priority: .userInitiated) { () -> (JSONDocument, [Int32], JSONRepair.Result?, Bool, Bool, [SyntaxToken], JSONMode, Int) in
             let bytes = Array(text.utf8)
             let doc = JSONParser.parse(bytes: bytes, choice: choice, fileName: name)
             var fix: JSONRepair.Result?
@@ -83,7 +87,8 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
             let full = doc.isParsed ? JSONTextModel.fullLineCounts(doc) : []
             let dates = doc.isParsed && JSONFormat.scanForDates(doc)
             let auto = choice == .auto ? doc.mode : JSONParser.parse(bytes: bytes, choice: .auto, fileName: name).mode
-            return (doc, full, fix, jsonc, dates, tokens, auto)
+            let foldable = doc.isParsed ? (0..<doc.nodeCount).count { doc.isContainer($0) && doc.childCount($0) > 0 } : 0
+            return (doc, full, fix, jsonc, dates, tokens, auto, foldable)
         }.value
         // Undo right after Fix, or a format change while a parse runs: only the newest text counts.
         guard generation == reloadGeneration else {
@@ -99,8 +104,9 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
             for w in waiters { w.resume() }
         }
         shell.parseSeconds = Date().timeIntervalSince(start)
-        let (newDoc, full, fix, jsonc, dates, tokens, auto) = result
+        let (newDoc, full, fix, jsonc, dates, tokens, auto, foldable) = result
         autoMode = auto
+        foldableCount = foldable
         let oldCount = doc?.nodeCount
         doc = newDoc
         self.full = full
@@ -118,6 +124,26 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
             dropStaleIDs()
         }
         treeVersion += 1
+        let known = (newDoc.mode, newDoc.isParsed)
+        Task { await checkChoices(text, known: known, generation: generation) }
+    }
+
+    /// Finds the formats that cannot read the text, so the format menu can disable them. Runs after the
+    /// document is shown. When no format reads the file, all stay available.
+    func checkChoices(_ text: String, known: (JSONMode, Bool), generation: Int) async {
+        let unfit = await Task.detached(priority: .utility) { () -> Set<JSONFormatChoice> in
+            guard text.utf8.count <= 32 << 20 else { return [] }
+            let bytes = Array(text.utf8)
+            var reads: [JSONMode: Bool] = [known.0: known.1]
+            for mode in [JSONMode.json, .jsonc, .jsonLines] where reads[mode] == nil {
+                // JSONC reads everything strict JSON reads.
+                reads[mode] = mode == .jsonc && reads[.json] == true ? true : JSONParser.parse(bytes: bytes, mode: mode).isParsed
+            }
+            guard reads.values.contains(true) else { return [] }
+            return Set(JSONFormatChoice.allCases.filter { c in c.fixedMode.map { reads[$0] == false } ?? false })
+        }.value
+        guard generation == reloadGeneration else { return }
+        unfitChoices = unfit
     }
 
     /// Keeps selection, folds and tables only for node ids the current document has.
@@ -348,6 +374,13 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         return doc.isContainer(root) ? countText(root) : doc.mode.displayName
     }
     public var supportsFolding: Bool { true }
+    /// The tree, or the folded text, is on screen (not the text as in the file).
+    private var foldsShown: Bool { structuredAvailable && (shell.contentMode == .structured || !rawText) }
+    public var canExpandAll: Bool { foldsShown && expanded.count < foldableCount }
+    public var canCollapseAll: Bool {
+        guard foldsShown, let root = doc?.root else { return false }
+        return expanded.contains { $0 != root }
+    }
     public var inspectorAvailable: Bool { structuredAvailable }
     public var outlineTitle: String { String(localized: "Structure") }
     public var searchPrompt: String { String(localized: "Key, value or $.path") }
@@ -536,7 +569,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         case .copyAsInFile: copyAsInFile()
         case .expandAll:
             guard let doc else { return true }
-            expanded = Set((0..<doc.nodeCount).filter { doc.isContainer($0) })
+            expanded = Set((0..<doc.nodeCount).filter { doc.isContainer($0) && doc.childCount($0) > 0 })
         case .collapseAll:
             guard let doc, let root = doc.root else { return true }
             expanded = [root]

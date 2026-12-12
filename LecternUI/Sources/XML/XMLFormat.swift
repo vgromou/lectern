@@ -31,6 +31,8 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
     private(set) var textMatches: [NSRange] = []
 
     public private(set) var hasDates = false
+    /// Containers with children: what Expand All opens.
+    private var foldableCount = 0
     private var analysisCache: [Int: ValueAnalysis] = [:]
     private var recordsCache: [Int: [Int]] = [:]
     private var cachedText: (key: String, model: XMLTextModel)?
@@ -66,11 +68,12 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
         let generation = reloadGeneration
         let choice = self.choice
         let start = Date()
-        let (newTree, tokens, dates) = await Task.detached(priority: .userInitiated) { () -> (XMLTree, [SyntaxToken], Bool) in
+        let (newTree, tokens, dates, foldable) = await Task.detached(priority: .userInitiated) { () -> (XMLTree, [SyntaxToken], Bool, Int) in
             let bytes = Array(text.utf8)
             let t = XMLTree.parse(bytes: bytes, choice: choice)
             let tokens = t.isParsed && t.mode == .xml ? [] : XMLLexer.tokens(bytes: bytes)
-            return (t, tokens, t.isParsed && XMLFormat.scanForDates(t))
+            let foldable = t.isParsed ? XMLFormat.foldable(t).count : 0
+            return (t, tokens, t.isParsed && XMLFormat.scanForDates(t), foldable)
         }.value
         guard generation == reloadGeneration else {
             if appliedGeneration != reloadGeneration {
@@ -90,6 +93,7 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
         let oldMode = tree?.mode
         tree = newTree
         hasDates = dates
+        foldableCount = foldable
         analysisCache.removeAll()
         recordsCache.removeAll()
         cachedText = nil
@@ -598,6 +602,18 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
 
     func hitCount(under node: Int) -> Int { hitCounts[node] ?? 0 }
 
+    /// Containers with children: what Expand All opens.
+    nonisolated static func foldable(_ tree: XMLTree) -> Set<Int> {
+        Set((1..<max(1, tree.nodeCount)).filter { tree.node($0).isContainer && !tree.children($0).isEmpty })
+    }
+
+    /// The tree, or the folded text, is on screen (not the text as in the file).
+    private var foldsShown: Bool {
+        structuredAvailable && (shell.contentMode == .structured || (!rawText && tree?.mode == .xml))
+    }
+    public var canExpandAll: Bool { foldsShown && expanded.count < foldableCount }
+    public var canCollapseAll: Bool { foldsShown && !expanded.isEmpty }
+
     // MARK: Commands
 
     public func perform(_ command: ReaderCommand) -> Bool {
@@ -610,7 +626,7 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
         case .copyPlistAsJSON: copyPlistJSON()
         case .expandAll:
             guard let tree else { return true }
-            expanded = Set((1..<max(1, tree.nodeCount)).filter { tree.node($0).isContainer && !tree.children($0).isEmpty })
+            expanded = XMLFormat.foldable(tree)
         case .collapseAll:
             expanded = []
         case .toggleComments:

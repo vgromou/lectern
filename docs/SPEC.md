@@ -41,6 +41,7 @@ Distribution: separate small apps on a shared core (Swift package `LecternKit`).
   - File: files in the folder, New, Save ⌘S, Save As… ⇧⌘S, Revert to Saved.
   - Edit: copying, Find… ⌘F, Go to Path….
   - View: modes, expand and collapse, time, zoom ⌘+ ⌘− ⌘0, panels.
+- **Unavailable controls are disabled**, in the toolbar and in menus alike, never clickable with no effect. For example: Expand All when everything is open, Collapse All when everything is closed, zoom at its limits, Actual Size at the default size.
 
 ## 3. Shared features
 
@@ -161,7 +162,7 @@ A button with a menu: Hide Sidebar, then the modes:
   - multiple selection as in Finder: ⌘-click, ⇧-click, ⌘A.
 - **A table** for arrays of similar objects; cells are clickable.
 - **Paths:** JSONPath (default), JavaScript, jq, JSON Pointer, each with correct escaping.
-- **Formats:** Auto, JSON (RFC 8259), JSONC, JSON Lines. The choice is remembered per file.
+- **Formats:** Auto, JSON (RFC 8259), JSONC, JSON Lines. The choice is remembered per file. A format that cannot read the file is disabled in the menu ("doesn’t read this file"); when no format reads it, all stay available.
 - **The inspector** shows details by value type: date, colour, link, local image or video (space for a large preview), JSON inside a string, number (as in the file and as a double), container. The value itself is not repeated. The header has a copy button: indented JSON for a container, one line with ⌥.
 
 ## 7. Lectern for XML

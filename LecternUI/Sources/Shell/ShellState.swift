@@ -106,12 +106,16 @@ public final class ShellState {
 
     public func zoom(_ delta: CGFloat?) {
         if let delta {
-            fontSize = min(28, max(9, fontSize + delta))
+            fontSize = min(Preferences.maxFontSize, max(Preferences.minFontSize, fontSize + delta))
         } else {
             fontSize = Preferences.defaultFontSize
         }
         UserDefaults.standard.set(Double(fontSize), forKey: Preferences.editorFontSizeKey)
     }
+
+    public var canZoomIn: Bool { fontSize < Preferences.maxFontSize }
+    public var canZoomOut: Bool { fontSize > Preferences.minFontSize }
+    public var isActualSize: Bool { fontSize == Preferences.defaultFontSize }
 
     public func requestReveal(utf16 location: Int, length: Int = 0, select: Bool = false, atTop: Bool = false) {
         reveal = RevealRequest(location: location, length: length, select: select, atTop: atTop)
@@ -130,4 +134,6 @@ public struct RevealRequest: Equatable {
 
 extension Preferences {
     public static let defaultFontSize: CGFloat = 13
+    public static let minFontSize: CGFloat = 9
+    public static let maxFontSize: CGFloat = 28
 }

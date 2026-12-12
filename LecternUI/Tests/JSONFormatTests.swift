@@ -177,6 +177,36 @@ enum UISamples {
         #expect(f.focus.map { $0 < (f.doc?.nodeCount ?? 0) } ?? true)
     }
 
+    /// Formats that cannot read the file are disabled in the format menu.
+    @Test func unfitFormatsAreDisabled() async throws {
+        // One reload ran (generation 1); the check it started is awaited here directly.
+        let (_, p) = await load("package.json")
+        await p.checkChoices(UISamples.text("package.json"), known: (.json, true), generation: 1)
+        #expect(p.unfitChoices == [.jsonLines])
+        let (_, s) = await load("settings.jsonc")
+        await s.checkChoices(UISamples.text("settings.jsonc"), known: (.jsonc, true), generation: 1)
+        #expect(s.unfitChoices == [.json, .jsonLines])
+        // A file no format reads keeps every choice.
+        let (_, b) = await load("broken.json")
+        await b.checkChoices(UISamples.text("broken.json"), known: (.json, false), generation: 1)
+        #expect(b.unfitChoices.isEmpty)
+    }
+
+    /// Expand All and Collapse All are offered only when they would change something.
+    @Test func foldCommandsFollowState() async throws {
+        let (c, f) = await load("orders.json")
+        #expect(f.canExpandAll)
+        _ = f.perform(.expandAll)
+        #expect(!f.canExpandAll)
+        #expect(f.canCollapseAll)
+        _ = f.perform(.collapseAll)
+        #expect(!f.canCollapseAll)
+        #expect(f.canExpandAll)
+        f.setChoice(.jsonLines)
+        await c.reloadNow()
+        #expect(!f.canExpandAll && !f.canCollapseAll)
+    }
+
     @Test func strictModeOffersJSONC() async throws {
         let (c, f) = await load("settings.jsonc")
         #expect(f.doc?.mode == .jsonc)
@@ -206,7 +236,7 @@ enum UISamples {
         let (_, f) = await load("orders.json")
         let doc = try #require(f.doc)
         f.perform(.expandAll)
-        #expect(f.expanded.count == (0..<doc.nodeCount).filter { doc.isContainer($0) }.count)
+        #expect(f.expanded.count == (0..<doc.nodeCount).filter { doc.isContainer($0) && doc.childCount($0) > 0 }.count)
         f.perform(.collapseAll)
         #expect(f.expanded == [doc.root!])
         let data = try #require(JSONPathQuery.parse("$.data").resolve(in: doc))

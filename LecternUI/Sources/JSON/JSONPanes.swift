@@ -66,11 +66,12 @@ struct JSONStatusBar: View {
                 note: formatNote,
                 choices: [
                     (JSONFormatChoice.auto, String(localized: "Auto"), model.autoMode.displayName),
-                    (.json, "JSON", String(localized: "strict")),
-                    (.jsonc, "JSONC", String(localized: "comments, trailing commas")),
-                    (.jsonLines, "JSON Lines", String(localized: "one value per line")),
+                    (.json, "JSON", fit(.json, String(localized: "strict"))),
+                    (.jsonc, "JSONC", fit(.jsonc, String(localized: "comments, trailing commas"))),
+                    (.jsonLines, "JSON Lines", fit(.jsonLines, String(localized: "one value per line"))),
                 ],
                 selection: model.choice,
+                disabled: model.unfitChoices,
                 pick: { model.setChoice($0) })
             if model.hasDates && model.structuredAvailable {
                 DateModeSwitch(mode: $shell.dateMode)
@@ -87,6 +88,11 @@ struct JSONStatusBar: View {
                 .layoutPriority(1)
             }
         }
+    }
+
+    /// The note under a format in the menu, or why it is disabled.
+    func fit(_ c: JSONFormatChoice, _ note: String) -> String {
+        model.unfitChoices.contains(c) ? String(localized: "doesn’t read this file", comment: "Disabled format in the JSON format menu") : note
     }
 
     func samplePath(_ f: JSONPathFormat) -> String {

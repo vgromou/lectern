@@ -199,6 +199,7 @@ public struct ReaderWindow<F: ReaderFormat>: View {
             Section(String(localized: "Sidebar")) {
                 sidebarModeToggle(format.outlineTitle, .structure)
                 sidebarModeToggle(String(localized: "Files in Folder"), .files)
+                    .disabled(shell.fileURL == nil)
                 sidebarModeToggle(String(localized: "Search Results"), .results)
             }
             if shell.family == .markdown {
@@ -243,12 +244,12 @@ public struct ReaderWindow<F: ReaderFormat>: View {
                     Label(String(localized: "Collapse All"), systemImage: "arrow.down.right.and.arrow.up.left")
                 }
                 .help(String(localized: "Collapse All"))
-                .disabled(!format.structuredAvailable)
+                .disabled(!format.canCollapseAll)
                 Button { controller.perform(.expandAll) } label: {
                     Label(String(localized: "Expand All"), systemImage: "arrow.up.left.and.arrow.down.right")
                 }
                 .help(String(localized: "Expand All"))
-                .disabled(!format.structuredAvailable)
+                .disabled(!format.canExpandAll)
             }
         }
 
@@ -279,10 +280,13 @@ public struct ReaderWindow<F: ReaderFormat>: View {
             ToolbarItemGroup {
                 Button { controller.perform(.zoomOut) } label: { Label(String(localized: "Zoom Out"), systemImage: "minus.magnifyingglass") }
                     .help(String(localized: "Zoom Out (⌘−)"))
+                    .disabled(!shell.canZoomOut)
                 Button { controller.perform(.zoomReset) } label: { Label(String(localized: "Actual Size"), systemImage: "1.magnifyingglass") }
                     .help(String(localized: "Actual Size (⌘0)"))
+                    .disabled(shell.isActualSize)
                 Button { controller.perform(.zoomIn) } label: { Label(String(localized: "Zoom In"), systemImage: "plus.magnifyingglass") }
                     .help(String(localized: "Zoom In (⌘+)"))
+                    .disabled(!shell.canZoomIn)
             }
         }
 

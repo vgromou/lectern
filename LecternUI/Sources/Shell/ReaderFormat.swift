@@ -45,6 +45,10 @@ public struct CopyMenuItem: Identifiable {
     var statsText: String { get }
     /// Collapse All / Expand All apply.
     var supportsFolding: Bool { get }
+    /// Expand All would open something that is closed now.
+    var canExpandAll: Bool { get }
+    /// Collapse All would close something that is open now.
+    var canCollapseAll: Bool { get }
     var inspectorAvailable: Bool { get }
     var outlineTitle: String { get }
     var searchPrompt: String { get }
@@ -81,4 +85,6 @@ public struct CopyMenuItem: Identifiable {
 extension ReaderFormat {
     /// Extra buttons in the error capsule (JSON: "Open as JSONC").
     public var errorActions: [CopyMenuItem] { [] }
+    public var canExpandAll: Bool { false }
+    public var canCollapseAll: Bool { false }
 }

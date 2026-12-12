@@ -4480,6 +4480,17 @@
         }
       }
     },
+    "doesn’t read this file" : {
+      "comment" : "Disabled format in the JSON format menu",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "не читает этот файл"
+          }
+        }
+      }
+    },
     "element" : {
       "localizations" : {
         "ru" : {
