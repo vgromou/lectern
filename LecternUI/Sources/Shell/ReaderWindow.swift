@@ -299,20 +299,13 @@ private struct ReaderDetail<F: ReaderFormat>: View {
         ZStack {
             if controller.isLoading {
                 ProgressView().controlSize(.small)
-            } else if shell.isEditing {
-                SourceTextView(
-                    text: shell.buffer.text,
-                    isEditable: true,
-                    wraps: shell.family == .markdown,
-                    fontSize: shell.fontSize,
-                    syntax: controller.editorSyntax,
-                    reveal: shell.reveal,
-                    onTextChange: { shell.buffer.text = $0 },
-                    onEscape: { controller.setEditing(false) }
-                )
-                .accessibilityLabel(String(localized: "Editor"))
             } else {
-                ContentLayers(controller: controller)
+                // The tree stays under the editor: building it again on leaving took most of a second on a big file.
+                // (The rendered Markdown is not kept: it would render again at every pause in typing.)
+                if !shell.isEditing || shell.family != .markdown {
+                    ContentLayers(controller: controller).contentLayer(visible: !shell.isEditing)
+                }
+                if shell.isEditing { editor.zIndex(2) }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -324,6 +317,20 @@ private struct ReaderDetail<F: ReaderFormat>: View {
         .overlay(alignment: .bottom) {
             bottomOverlays.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bottomOverlayHeight = $0 }
         }
+    }
+
+    private var editor: some View {
+        SourceTextView(
+            text: shell.buffer.text,
+            isEditable: true,
+            wraps: shell.family == .markdown,
+            fontSize: shell.fontSize,
+            syntax: controller.editorSyntax,
+            reveal: shell.reveal,
+            onTextChange: { shell.buffer.text = $0 },
+            onEscape: { controller.setEditing(false) }
+        )
+        .accessibilityLabel(String(localized: "Editor"))
     }
 
     @ViewBuilder private var topOverlays: some View {

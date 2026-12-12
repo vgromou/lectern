@@ -215,6 +215,11 @@ final class HoverIconButton: NSButton {
 
     required init?(coder: NSCoder) { fatalError("not used") }
 
+    override class var cellClass: AnyClass? {
+        get { WholeButtonCell.self }
+        set {}
+    }
+
     override var intrinsicContentSize: NSSize {
         var size = super.intrinsicContentSize
         size.height = max(size.height + 4, 20)
@@ -269,5 +274,14 @@ final class HoverIconButton: NSButton {
             }
             layer?.backgroundColor = fill.cgColor
         }
+    }
+}
+
+/// A borderless button cell takes clicks only on its icon or title: the copy button answered in the middle 9 of its
+/// 20 points. This one takes them anywhere in the button.
+final class WholeButtonCell: NSButtonCell {
+    override func hitTest(for event: NSEvent, in cellFrame: NSRect, of controlView: NSView) -> NSCell.HitResult {
+        let point = controlView.convert(event.locationInWindow, from: nil)
+        return cellFrame.contains(point) ? .contentArea : []
     }
 }

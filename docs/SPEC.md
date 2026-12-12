@@ -58,6 +58,7 @@ Distribution: separate small apps on a shared core (Swift package `LecternKit`).
 - ⌘S saves; ⇧⌘S writes a copy named "name (copy).ext" and opens it. Esc or the pencil leaves editing. Earlier versions are kept by the system (macOS document versions).
 - While there are unsaved edits the subtitle says "Edited · …". Outside the editor a capsule "Edited · not saved" hangs under the toolbar with Undo, Save and Save As… icons.
 - The readable view shows the edited text: the document is parsed again.
+- **Lines over 100 KB are not edited.** The system text engine lays out a line as a whole, so a minified file would freeze the editor. The pencil then offers to format the file (one value per line, saved only on ⌘S) when that makes every line short enough and the file is under 50 MB; otherwise it says the file cannot be edited. Text As in File is off for such files.
 - Open question: how complete the editor should be (live Markdown preview, list continuation).
 
 ### 3.3 Search

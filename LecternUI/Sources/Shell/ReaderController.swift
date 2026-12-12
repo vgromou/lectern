@@ -75,7 +75,7 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
             }
         }
         // A new, untitled document opens ready for typing.
-        if shell.fileURL == nil && !shell.isEditing { setEditing(true) }
+        if shell.fileURL == nil && !shell.isEditing && !shell.buffer.hasLongLines { setEditing(true) }
         let files = await FolderFiles.list(near: shell.fileURL, family: shell.family)
         shell.folderFiles = files
     }
@@ -114,6 +114,10 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
 
     public func setEditing(_ on: Bool) {
         guard on != shell.isEditing else { return }
+        if on, shell.buffer.hasLongLines {
+            offerFormatting()
+            return
+        }
         if on {
             editorSyntax = format.editorDecorations(for: shell.buffer.text, version: shell.buffer.version)
         }
@@ -121,6 +125,33 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
         if !on, format.structuredAvailable, shell.contentMode == .text, FileMemory.string(shell.fileURL, "view") == nil {
             shell.contentMode = .structured
         }
+    }
+
+    /// The file has a line too long for the editor (a minified file): offer to edit it formatted instead.
+    private func offerFormatting() {
+        let size = ByteCountFormatter.string(fromByteCount: Int64(shell.buffer.longestLine), countStyle: .file)
+        let alert = NSAlert()
+        alert.messageText = String(localized: "This file has a line too long to edit")
+        // Formatting takes about a second per 100 MB, so a huge file is not offered it; nor is one whose values
+        // alone are too long (long strings stay on one line).
+        let formatted = shell.buffer.text.utf8.count > 50_000_000 ? nil : format.formattedForEditing()
+            .flatMap { EditBuffer.longestLine(in: $0) <= EditBuffer.longLineLimit ? $0 : nil }
+        if formatted != nil {
+            alert.informativeText = String(localized: "The longest line is \(size). Format the file to edit it: each value goes on its own line. The file changes only when you save it.")
+            alert.addButton(withTitle: String(localized: "Format and Edit"))
+            alert.addButton(withTitle: String(localized: "Cancel"))
+        } else {
+            alert.informativeText = String(localized: "The longest line is \(size). Lectern edits lines up to 100 KB long.")
+            alert.addButton(withTitle: String(localized: "OK"))
+        }
+        let apply: (NSApplication.ModalResponse) -> Void = { [weak self] response in
+            guard let self, response == .alertFirstButtonReturn, let formatted else { return }
+            shell.buffer.replace(with: formatted)
+            shell.buffer.fixDescription = [String(localized: "Formatted: each value on its own line")]
+            setEditing(true)
+        }
+        guard let window = shell.window else { NSSound.beep(); return }
+        alert.beginSheetModal(for: window, completionHandler: apply)
     }
 
     public func save() {

@@ -386,6 +386,11 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
         shell.copy(ids.map(pathString).joined(separator: "\n"), toast: ids.count == 1 ? String(localized: "Path copied") : String(localized: "\(ids.count) paths copied"))
     }
 
+    public func formattedForEditing() -> String? {
+        guard let tree, tree.isParsed, !hasComments else { return nil }
+        return XMLSerializer.format(tree, node: tree.root)
+    }
+
     func copyMinified() {
         guard let tree, tree.isParsed else { return }
         shell.copy(XMLSerializer.format(tree, node: tree.root, minified: true), toast: String(localized: "Copied on one line"))
@@ -635,6 +640,7 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
             UserDefaults.standard.set(showComments, forKey: "xmlShowComments")
             if shell.hasQuery { runSearch() }
         case .toggleRawText:
+            guard rawText || !shell.buffer.hasLongLines else { return true }
             rawText.toggle()
             if rawText { shell.contentMode = .text }
         case .contentMode(let m):
@@ -658,7 +664,7 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
     public func fill(_ state: inout CommandState) {
         state.hasDates = hasDates
         state.rawText = rawText || isPlist
-        state.rawTextAvailable = !isPlist
+        state.rawTextAvailable = !isPlist && (rawText || !shell.buffer.hasLongLines)
         state.showComments = showComments
         state.isPlist = isPlist
         state.selectionCount = selection.count

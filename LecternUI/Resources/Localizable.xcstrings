@@ -2424,6 +2424,16 @@
         }
       }
     },
+    "Format and Edit" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отформатировать и править"
+          }
+        }
+      }
+    },
     "Format chosen manually for this file." : {
       "localizations" : {
         "ru" : {
@@ -2450,6 +2460,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Формат: %@ (авто)"
+          }
+        }
+      }
+    },
+    "Formatted: each value on its own line" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отформатирован: каждое значение на своей строке"
           }
         }
       }
@@ -3089,6 +3109,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Число"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ОК"
           }
         }
       }
@@ -3949,6 +3979,26 @@
         }
       }
     },
+    "The longest line is %@. Format the file to edit it: each value goes on its own line. The file changes only when you save it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самая длинная строка — %@. Чтобы править файл, отформатируйте его: каждое значение встанет на свою строку. Файл изменится, только когда вы его сохраните."
+          }
+        }
+      }
+    },
+    "The longest line is %@. Lectern edits lines up to 100 KB long." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самая длинная строка — %@. Lectern правит строки длиной до 100 КБ."
+          }
+        }
+      }
+    },
     "There is no such path in the document" : {
       "localizations" : {
         "ru" : {
@@ -3965,6 +4015,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сейчас они открываются в %@. Это можно изменить в настройках."
+          }
+        }
+      }
+    },
+    "This file has a line too long to edit" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В файле слишком длинная строка для правки"
           }
         }
       }
@@ -4049,7 +4109,16 @@
         }
       }
     },
-    "Type in the search field above. Matches in names and values appear here with their paths." : {},
+    "Type in the search field above. Matches in names and values appear here with their paths." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите запрос в поле поиска выше. Совпадения в именах и значениях появятся здесь вместе с путями."
+          }
+        }
+      }
+    },
     "Unclosed CDATA section: missing “]]>”" : {
       "comment" : "Parse error",
       "localizations" : {

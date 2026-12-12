@@ -47,6 +47,8 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
     func updateNSView(_ nsView: NSScrollView, context: Context) {
         nsView.applyOverlayInsets(context.environment.overlayInsets)
         let c = context.coordinator
+        // Hidden under the editor: catch up once editing ends instead of rebuilding at every pause in typing.
+        if model.shell.isEditing { return }
         // Read observed state so SwiftUI calls us when it changes.
         // What the rows are (a change rebuilds the outline), and how they look (a change redraws the rows in place).
         // While only matches are shown, new matches change which rows there are.
@@ -195,6 +197,12 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
         private func applyExpansion(_ parent: NodeItem?, expanded: Set<Int>, filtering: Bool) {
             guard let outline else { return }
             let count = outlineView(outline, numberOfChildrenOfItem: parent)
+            if count > 64, parent == nil || outline.isItemExpanded(parent),
+               let last = outlineView(outline, child: count - 1, ofItem: parent) as? NodeItem {
+                // Loads the outline's entries for all the children in one pass. Otherwise each expandItem below
+                // searched the children from the start: 3 s to open 6 000 objects after leaving the editor.
+                _ = outline.row(forItem: last)
+            }
             for i in 0..<count {
                 guard let it = outlineView(outline, child: i, ofItem: parent) as? NodeItem, let id = it.nodeID else { continue }
                 if expanded.contains(id) || filtering {

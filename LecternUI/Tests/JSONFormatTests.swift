@@ -59,6 +59,21 @@ enum UISamples {
         #expect(!f.canExpandAll)
     }
 
+    @Test func longLinesAreNotOpenedInTheEditor() async throws {
+        // A minified file of 200 KB: one line, too long for the text editor.
+        let text = "[" + Array(repeating: "{\"name\": \"" + String(repeating: "x", count: 1000) + "\"}", count: 200).joined(separator: ",") + "]"
+        let shell = ShellState(family: .json, fileURL: nil, text: text)
+        let c = ReaderController(format: JSONFormat(shell: shell))
+        await c.initialLoad()
+        #expect(shell.buffer.hasLongLines)
+        #expect(!shell.isEditing)
+        c.setEditing(true)
+        #expect(!shell.isEditing)
+        let formatted = try #require(c.format.formattedForEditing())
+        #expect(EditBuffer.longestLine(in: formatted) < 2000)
+        #expect(EditBuffer.longestLine(in: "a\nbbb\r\ncc") == 4)
+    }
+
     @Test func structureSidebarEntries() async throws {
         let (_, f) = await load("orders.json")
         let entries = f.structureEntries

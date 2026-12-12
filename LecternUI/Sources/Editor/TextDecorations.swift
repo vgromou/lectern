@@ -78,6 +78,16 @@ nonisolated public struct UTF16Lines: Sendable {
 
     public var count: Int { starts.count }
 
+    /// Length of the longest line in UTF-16 units, line break included.
+    public var longest: Int {
+        var best = 0
+        for i in 0..<starts.count {
+            let end = i + 1 < starts.count ? starts[i + 1] : length
+            best = max(best, end - starts[i])
+        }
+        return best
+    }
+
     /// 0-based line containing a UTF-16 offset.
     public func line(at offset: Int) -> Int {
         var lo = 0, hi = starts.count - 1

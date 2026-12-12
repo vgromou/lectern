@@ -18,6 +18,38 @@ public final class EditBuffer {
     /// The last change came from Fix (changes listed in the dirty capsule).
     public var fixDescription: [String]? = nil
     private var history: [String] = []
+    @ObservationIgnored private var longestLineCache: (version: Int, bytes: Int)?
+
+    /// Lines longer than this (in UTF-8 bytes) are not shown in the text editor: the system text engine lays out a
+    /// line as a whole, and a minified file of a few megabytes would hang it.
+    public static let longLineLimit = 100_000
+
+    /// Length of the longest line, in UTF-8 bytes. Cached per version.
+    public var longestLine: Int {
+        if let c = longestLineCache, c.version == version { return c.bytes }
+        let bytes = EditBuffer.longestLine(in: text)
+        longestLineCache = (version, bytes)
+        return bytes
+    }
+
+    /// The text has a line too long for the text editor.
+    public var hasLongLines: Bool { longestLine > EditBuffer.longLineLimit }
+
+    nonisolated static func longestLine(in text: String) -> Int {
+        var text = text
+        return text.withUTF8 { buf in
+            guard let base = buf.baseAddress else { return 0 }
+            var longest = 0
+            var p = UnsafeRawPointer(base)
+            let end = p + buf.count
+            while p < end {
+                let hit = memchr(p, 0x0A, end - p).map { UnsafeRawPointer($0) } ?? end
+                longest = max(longest, hit - p)
+                p = hit + 1
+            }
+            return longest
+        }
+    }
 
     public init(text: String) {
         self.savedText = text

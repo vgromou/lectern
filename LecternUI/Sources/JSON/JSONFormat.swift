@@ -403,6 +403,11 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         ]
     }
 
+    public func formattedForEditing() -> String? {
+        guard let doc, doc.isParsed, doc.mode == .json else { return nil }
+        return JSONFormatter.formatDocument(doc)
+    }
+
     func copyMinified() {
         guard let doc, doc.isParsed else { return }
         shell.copy(JSONFormatter.formatDocument(doc, minified: true), toast: String(localized: "Copied on one line"))
@@ -579,6 +584,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
             UserDefaults.standard.set(sortKeys, forKey: "jsonSortKeys")
             if shell.hasQuery { runSearch() }
         case .toggleRawText:
+            guard rawText || !shell.buffer.hasLongLines else { return true }
             rawText.toggle()
             if rawText { shell.contentMode = .text }
         case .contentMode(let m):
@@ -607,6 +613,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         state.hasDates = hasDates
         state.sortKeys = sortKeys
         state.rawText = rawText
+        state.rawTextAvailable = rawText || !shell.buffer.hasLongLines
         state.selectionCount = selection.count
     }
 

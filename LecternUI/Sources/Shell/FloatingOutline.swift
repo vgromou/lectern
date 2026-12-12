@@ -41,8 +41,15 @@ public struct FloatingOutline<ID: Hashable>: View {
     public var body: some View {
         Group {
             if entries.count > 1 {
+                let list = ticks
+                let step = tickStep(list.count)
                 ZStack(alignment: .trailing) {
-                    if hover { panel.transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .trailing))) } else { rail }
+                    if hover {
+                        panel(railHeight: CGFloat(list.count) * step + 20)
+                            .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .trailing)))
+                    } else {
+                        rail(list, step: step)
+                    }
                 }
                 .onHover { inside in withAnimation(.snappy(duration: 0.2)) { hover = inside } }
             }
@@ -52,7 +59,10 @@ public struct FloatingOutline<ID: Hashable>: View {
         .padding(.trailing, 10)
     }
 
-    private var maxPanelHeight: CGFloat { max(160, height / 3) }
+    /// Height of one dash: up to 8 points, so that the dashes take about half the height.
+    private func tickStep(_ count: Int) -> CGFloat {
+        min(8, max(4, (height * 0.5) / CGFloat(max(1, count))))
+    }
 
     /// One dash of the rail: the entries from `start` up to the next dash.
     private struct Tick: Identifiable {
@@ -81,10 +91,8 @@ public struct FloatingOutline<ID: Hashable>: View {
         }
     }
 
-    private var rail: some View {
-        let list = ticks
-        let step: CGFloat = min(8, max(4, (height * 0.5) / CGFloat(max(1, list.count))))
-        return VStack(alignment: .trailing, spacing: 0) {
+    private func rail(_ list: [Tick], step: CGFloat) -> some View {
+        VStack(alignment: .trailing, spacing: 0) {
             ForEach(list) { t in
                 Capsule()
                     .fill(t.hasHits ? Palette.color("SearchCurrent") : (t.isActive ? Color.primary : Color.secondary.opacity(0.45)))
@@ -100,36 +108,17 @@ public struct FloatingOutline<ID: Hashable>: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    private var panel: some View {
-        ScrollViewReader { proxy in
+    /// The open outline, as tall as the dashes it replaces (a short list is as tall as its rows). A long list is
+    /// lazy: building a row for each of thousands of entries made the panel lag on every hover.
+    private func panel(railHeight: CGFloat) -> some View {
+        let long = entries.count > 40
+        let panelHeight = max(railHeight, 160)
+        return ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(entries) { e in
-                        Button { go(e.id) } label: {
-                            HStack(spacing: 6) {
-                                Text(e.title)
-                                    .font(.callout.weight(e.id == active ? .semibold : e.isMajor ? .medium : .regular))
-                                    .foregroundStyle(e.id == active ? Color.accentColor : (e.isMajor ? Color.primary : Color.secondary))
-                                    .lineLimit(1)
-                                    .layoutPriority(1)
-                                if let detail = e.detail {
-                                    Text(detail)
-                                        .font(.callout)
-                                        .foregroundStyle(.tertiary)
-                                        .lineLimit(1)
-                                }
-                                Spacer(minLength: 4)
-                                if e.hits > 0 {
-                                    Text("\(e.hits)")
-                                        .font(.caption2.monospacedDigit().weight(.semibold))
-                                        .foregroundStyle(Palette.color("SearchCurrent"))
-                                }
-                            }
-                            .padding(.leading, e.isMajor ? 0 : 14)
-                        }
-                        .buttonStyle(OutlineRowStyle())
-                        .id(e.id)
-                    }
+                if long {
+                    LazyVStack(alignment: .leading, spacing: 0) { rows }
+                } else {
+                    VStack(alignment: .leading, spacing: 0) { rows }
                 }
             }
             // Rows inset from the rounded edge like menu items, text concentric with the corners; rows that
@@ -144,11 +133,41 @@ public struct FloatingOutline<ID: Hashable>: View {
                 }
             }
             .frame(width: 260)
-            .frame(maxHeight: maxPanelHeight)
-            .fixedSize(horizontal: false, vertical: true)
+            .frame(height: long ? panelHeight : nil)
+            .frame(maxHeight: panelHeight)
+            .fixedSize(horizontal: false, vertical: !long)
             .clipShape(.rect(cornerRadius: 16))
             .glassEffect(.regular, in: .rect(cornerRadius: 16))
             .onAppear { if let active { proxy.scrollTo(active, anchor: .center) } }
+        }
+    }
+
+    private var rows: some View {
+        ForEach(entries) { e in
+            Button { go(e.id) } label: {
+                HStack(spacing: 6) {
+                    Text(e.title)
+                        .font(.callout.weight(e.id == active ? .semibold : e.isMajor ? .medium : .regular))
+                        .foregroundStyle(e.id == active ? Color.accentColor : (e.isMajor ? Color.primary : Color.secondary))
+                        .lineLimit(1)
+                        .layoutPriority(1)
+                    if let detail = e.detail {
+                        Text(detail)
+                            .font(.callout)
+                            .foregroundStyle(.tertiary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 4)
+                    if e.hits > 0 {
+                        Text("\(e.hits)")
+                            .font(.caption2.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(Palette.color("SearchCurrent"))
+                    }
+                }
+                .padding(.leading, e.isMajor ? 0 : 14)
+            }
+            .buttonStyle(OutlineRowStyle())
+            .id(e.id)
         }
     }
 }
