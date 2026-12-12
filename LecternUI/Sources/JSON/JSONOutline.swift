@@ -35,6 +35,12 @@ extension JSONFormat {
             }
             c.runs.append(RowRun(":  ", .tertiary))
         }
+        let yaml = yamlInfo(id)
+        if let y = yaml {
+            if let a = y.alias { c.runs.append(RowRun("*" + a + "  ", .literal)) }
+            if let a = y.anchor { c.runs.append(RowRun("&" + a + "  ", .tertiary)) }
+            if let t = y.tag { c.runs.append(RowRun(t + "  ", .tertiary)) }
+        }
         let open = expanded.contains(id) || filtering
         switch doc.kind(id) {
         case .object, .array:
@@ -48,8 +54,13 @@ extension JSONFormat {
             if n > 0 { c.hint = countText(id) }
             let h = hitCount(under: id)
             if h > 0 && !open { c.hint += " · " + String(localized: "\(h) matches") }
-            c.typeName = doc.kind(id) == .object ? String(localized: "object") : String(localized: "array")
-            c.copyTitle = String(localized: "Copy as JSON")
+            if yaml != nil {
+                c.typeName = doc.kind(id) == .object ? String(localized: "mapping") : String(localized: "list")
+                c.copyTitle = String(localized: "Copy as YAML")
+            } else {
+                c.typeName = doc.kind(id) == .object ? String(localized: "object") : String(localized: "array")
+                c.copyTitle = String(localized: "Copy as JSON")
+            }
             c.canTable = isTableable(id) && open && !filtering
         case .string:
             c.runs.append(RowRun("\"", .string))
@@ -88,6 +99,7 @@ extension JSONFormat {
             c.runs.append(RowRun(doc.rawValue(id), .literal, field: .value))
             c.typeName = doc.kind(id) == .bool ? String(localized: "boolean") : "null"
         }
+        if let lc = yaml?.lineComment { c.runs.append(RowRun("   # " + lc, .comment)) }
         return c
     }
 

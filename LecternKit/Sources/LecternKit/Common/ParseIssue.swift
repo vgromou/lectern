@@ -84,6 +84,19 @@ public enum IssueKind: Sendable, Hashable {
     case noRootElement
     case undeclaredPrefix(String)
 
+    // YAML
+    case yamlBadIndentation
+    case yamlTabIndentation
+    case yamlUnexpectedContent
+    case yamlKeyNotAllowed
+    case yamlListNotAllowed
+    case yamlComplexKey
+    case yamlMultilineKey
+    case yamlReservedIndicator(String)
+    case yamlBlockScalarHeader
+    case yamlUnknownAlias(String)
+    case yamlTooDeep
+
     /// Stable code, used in ids and golden files.
     public var code: String {
         switch self {
@@ -138,6 +151,17 @@ public enum IssueKind: Sendable, Hashable {
         case .secondRoot: "secondRoot"
         case .noRootElement: "noRootElement"
         case .undeclaredPrefix: "undeclaredPrefix"
+        case .yamlBadIndentation: "yamlBadIndentation"
+        case .yamlTabIndentation: "yamlTabIndentation"
+        case .yamlUnexpectedContent: "yamlUnexpectedContent"
+        case .yamlKeyNotAllowed: "yamlKeyNotAllowed"
+        case .yamlListNotAllowed: "yamlListNotAllowed"
+        case .yamlComplexKey: "yamlComplexKey"
+        case .yamlMultilineKey: "yamlMultilineKey"
+        case .yamlReservedIndicator: "yamlReservedIndicator"
+        case .yamlBlockScalarHeader: "yamlBlockScalarHeader"
+        case .yamlUnknownAlias: "yamlUnknownAlias"
+        case .yamlTooDeep: "yamlTooDeep"
         }
     }
 
@@ -195,6 +219,17 @@ public enum IssueKind: Sendable, Hashable {
         case .secondRoot(let n): "Second root element <\(n)>: XML allows only one"
         case .noRootElement: "No root element"
         case .undeclaredPrefix(let p): "Prefix “\(p)” isn’t declared"
+        case .yamlBadIndentation: "Wrong indentation"
+        case .yamlTabIndentation: "Tabs aren’t allowed in indentation: use spaces"
+        case .yamlUnexpectedContent: "Unexpected text after the value"
+        case .yamlKeyNotAllowed: "A key can’t start here: put the value on its own line or quote it"
+        case .yamlListNotAllowed: "A list item can’t start here"
+        case .yamlComplexKey: "A list or mapping as a key isn’t supported"
+        case .yamlMultilineKey: "A key must fit on one line"
+        case .yamlReservedIndicator(let c): "“\(c)” can’t start a value: quote it"
+        case .yamlBlockScalarHeader: "Invalid block scalar header"
+        case .yamlUnknownAlias(let a): "Unknown alias *\(a)"
+        case .yamlTooDeep: "Nesting is too deep"
         }
     }
 }

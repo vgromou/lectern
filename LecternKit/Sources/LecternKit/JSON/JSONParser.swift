@@ -28,6 +28,8 @@ public enum JSONParser {
     static func parseAuto(bytes: [UInt8], fileName: String?) -> JSONDocument {
         let ext = fileName.map { ($0 as NSString).pathExtension.lowercased() } ?? ""
         if ext == "jsonl" || ext == "ndjson" { return parse(bytes: bytes, mode: .jsonLines) }
+        // YAML reads almost any text, so it is chosen only by extension (or by hand), never as a fallback.
+        if ext == "yml" || ext == "yaml" { return parse(bytes: bytes, mode: .yaml) }
         let strict = parse(bytes: bytes, mode: .json)
         if strict.isParsed { return strict }
         let tolerant = parse(bytes: bytes, mode: .jsonc)
@@ -36,6 +38,7 @@ public enum JSONParser {
     }
 
     public static func parse(bytes: [UInt8], mode: JSONMode) -> JSONDocument {
+        if mode == .yaml { return YAMLParser.parse(bytes: bytes) }
         let lines = LineIndex(bytes: bytes)
         let hasComments = JSONLexer.containsComments(bytes)
         switch mode {
@@ -48,6 +51,8 @@ public enum JSONParser {
             return JSONDocument(bytes: bytes, mode: mode, nodes: core.nodes, childIDs: core.childIDs, issues: [], lineIndex: lines, maxDepth: core.maxDepth, hasComments: hasComments)
         case .jsonLines:
             return parseLines(bytes: bytes, lines: lines, hasComments: hasComments)
+        case .yaml:
+            return YAMLParser.parse(bytes: bytes)
         }
     }
 

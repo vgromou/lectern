@@ -146,6 +146,10 @@ targets:
             CFBundleTypeRole: Editor
             LSHandlerRank: Owner
             LSItemContentTypes: [app.lectern.json-lines]
+          - CFBundleTypeName: YAML Document
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Default
+            LSItemContentTypes: [public.yaml]
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: app.lectern.jsonc
             UTTypeDescription: JSON with Comments
@@ -280,7 +284,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.quicklook.preview
           NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).PreviewViewController"
           NSExtensionAttributes:
-            QLSupportedContentTypes: [public.json, app.lectern.jsonc, app.lectern.json-lines]
+            QLSupportedContentTypes: [public.json, app.lectern.jsonc, app.lectern.json-lines, public.yaml]
             QLSupportsSearchableItems: false
             QLIsDataBasedPreview: false
     settings:

@@ -15,7 +15,7 @@ public struct ReaderCommands: Commands {
 
     private var wholeName: String {
         switch family {
-        case .json: String(localized: "Copy Whole JSON")
+        case .json: state.isYAML ? String(localized: "Copy Whole YAML") : String(localized: "Copy Whole JSON")
         case .xml: state.isPlist ? String(localized: "Copy Whole Property List") : String(localized: "Copy Whole XML")
         case .markdown: String(localized: "Copy as Markdown")
         }

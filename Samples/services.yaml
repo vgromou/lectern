@@ -1,0 +1,60 @@
+# Deployment settings for the bookshop services.
+# Shared defaults live under x-defaults and are pulled in with aliases.
+
+x-defaults: &defaults
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    max-size: 10m
+  environment: &env
+    TZ: Europe/Moscow
+    LOG_LEVEL: info
+
+services:
+  web:
+    <<: *defaults
+    image: bookshop/web:2.4.1
+    ports:
+      - "8080:80"   # public port
+      - "8443:443"
+    depends_on: [api, cache]
+    healthcheck:
+      test: curl -f http://localhost/health || exit 1
+      interval: 30s
+  api:
+    <<: *defaults
+    image: bookshop/api:2.4.1
+    environment:
+      <<: *env
+      DATABASE_URL: postgres://shop@db:5432/shop
+      FEATURE_FLAGS: !!str 0x1F   # kept as text, not a number
+    command: >
+      gunicorn app:server
+      --workers 4
+      --timeout 120
+  cache:
+    image: redis:7.2
+    ports: ["6379:6379"]
+
+release:
+  version: 2.4.1
+  published: 2026-12-08T09:12:00Z
+  rollout: 0.25          # share of users
+  approved: true
+  notes: |
+    Faster search in the catalog.
+    Orders page loads in one request.
+  owner: ~
+---
+# A second document in the same file: the job that runs migrations.
+kind: Job
+metadata:
+  name: migrate
+  labels: {app: bookshop, tier: db}
+spec:
+  backoffLimit: 2
+  steps:
+    - name: wait-for-db
+      run: until pg_isready -h db; do sleep 1; done
+    - name: migrate
+      run: alembic upgrade head

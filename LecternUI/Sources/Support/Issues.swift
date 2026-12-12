@@ -56,6 +56,17 @@ nonisolated extension IssueKind {
         case .secondRoot(let n): String(localized: "Second root element <\(n)>: XML allows only one", comment: "Parse error")
         case .noRootElement: String(localized: "No root element", comment: "Parse error")
         case .undeclaredPrefix(let p): String(localized: "Prefix “\(p)” isn’t declared", comment: "Parse error")
+        case .yamlBadIndentation: String(localized: "Wrong indentation", comment: "Parse error")
+        case .yamlTabIndentation: String(localized: "Tabs aren’t allowed in indentation: use spaces", comment: "Parse error")
+        case .yamlUnexpectedContent: String(localized: "Unexpected text after the value", comment: "Parse error")
+        case .yamlKeyNotAllowed: String(localized: "A key can’t start here: put the value on its own line or quote it", comment: "Parse error")
+        case .yamlListNotAllowed: String(localized: "A list item can’t start here", comment: "Parse error")
+        case .yamlComplexKey: String(localized: "A list or mapping as a key isn’t supported", comment: "Parse error")
+        case .yamlMultilineKey: String(localized: "A key must fit on one line", comment: "Parse error")
+        case .yamlReservedIndicator(let c): String(localized: "“\(c)” can’t start a value: quote it", comment: "Parse error")
+        case .yamlBlockScalarHeader: String(localized: "Invalid block scalar header", comment: "Parse error")
+        case .yamlUnknownAlias(let a): String(localized: "Unknown alias *\(a)", comment: "Parse error")
+        case .yamlTooDeep: String(localized: "Nesting is too deep", comment: "Parse error")
         }
     }
 }

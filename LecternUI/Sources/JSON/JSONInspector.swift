@@ -42,9 +42,10 @@ private struct NodeDetails: View {
     }
 
     var typeName: String {
-        switch doc.kind(id) {
-        case .object: String(localized: "Object")
-        case .array: String(localized: "Array")
+        let yaml = doc.yaml != nil
+        return switch doc.kind(id) {
+        case .object: yaml ? String(localized: "Mapping") : String(localized: "Object")
+        case .array: yaml ? String(localized: "List") : String(localized: "Array")
         case .string: String(localized: "String")
         case .number: String(localized: "Number")
         case .bool: String(localized: "Boolean")
@@ -62,10 +63,13 @@ private struct NodeDetails: View {
     @ViewBuilder private var details: some View {
         InspectorHeader(
             title: title, type: typeName, path: model.pathString(id),
-            copyHelp: doc.isContainer(id) ? String(localized: "Copy as JSON (⌥ — on one line)") : String(localized: "Copy Value")
+            copyHelp: !doc.isContainer(id) ? String(localized: "Copy Value")
+                : doc.yaml != nil ? String(localized: "Copy as YAML (⌥ — as JSON on one line)") : String(localized: "Copy as JSON (⌥ — on one line)")
         ) {
             let oneLine = NSEvent.modifierFlags.contains(.option)
-            if doc.isContainer(id) {
+            if doc.isContainer(id), doc.yaml != nil, !oneLine {
+                model.copyValue(id)
+            } else if doc.isContainer(id) {
                 model.shell.copy(JSONFormatter.format(doc, node: id, minified: oneLine))
             } else {
                 model.copyValue(id)
@@ -79,6 +83,39 @@ private struct NodeDetails: View {
         default: EmptyView()
         }
         if let d = a.date { dateRows(d) }
+        if doc.yaml != nil { yamlDetails }
+    }
+
+    // MARK: YAML
+
+    @ViewBuilder private var yamlDetails: some View {
+        if let info = model.yamlInfo(id) {
+            let rows = yamlRows(info)
+            if !rows.isEmpty { InfoRows(shell: model.shell, rows: rows) }
+            if info.alias != nil, let anchor = model.anchorNode(for: id) {
+                InspectorWideButton(title: String(localized: "Go to Anchor")) { model.select(anchor) }
+            }
+            let comment = [info.comment, info.lineComment].compactMap { $0 }.joined(separator: "\n")
+            if !comment.isEmpty {
+                InfoRows(shell: model.shell, rows: [(String(localized: "Comment"), comment)])
+            }
+        }
+    }
+
+    private func yamlRows(_ info: YAMLNodeInfo) -> [(String, String)] {
+        var rows: [(String, String)] = []
+        if let a = info.anchor { rows.append((String(localized: "Anchor"), "&" + a)) }
+        if let a = info.alias { rows.append((String(localized: "Alias of"), "*" + a)) }
+        if let t = info.tag { rows.append((String(localized: "Tag"), t)) }
+        switch info.style {
+        case .literal: rows.append((String(localized: "Style"), String(localized: "Literal block (|)")))
+        case .folded: rows.append((String(localized: "Style"), String(localized: "Folded block (>)")))
+        case .singleQuoted: rows.append((String(localized: "Style"), String(localized: "Single-quoted")))
+        case .doubleQuoted: rows.append((String(localized: "Style"), String(localized: "Double-quoted")))
+        default: break
+        }
+        if !doc.isContainer(id) { rows.append((String(localized: "Line in file"), Formatting.count(doc.line(id)))) }
+        return rows
     }
 
     // MARK: Cards

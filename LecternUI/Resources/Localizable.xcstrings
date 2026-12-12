@@ -261,6 +261,58 @@
         }
       }
     },
+    "%lld documents" : {
+      "localizations" : {
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld документ"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld документа"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld документов"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld документа"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld document"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld elements" : {
       "localizations" : {
         "en" : {
@@ -1036,6 +1088,50 @@
         }
       }
     },
+    "A key can’t start here: put the value on its own line or quote it" : {
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь не может начинаться ключ: перенесите значение на отдельную строку или возьмите в кавычки"
+          }
+        }
+      }
+    },
+    "A key must fit on one line" : {
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ должен помещаться в одну строку"
+          }
+        }
+      }
+    },
+    "A list item can’t start here" : {
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь не может начинаться элемент списка"
+          }
+        }
+      }
+    },
+    "A list or mapping as a key isn’t supported" : {
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список или словарь в роли ключа не поддерживается"
+          }
+        }
+      }
+    },
     "A name is required after “<?”" : {
       "comment" : "Parse error",
       "localizations" : {
@@ -1118,6 +1214,16 @@
         }
       }
     },
+    "Alias of" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылка на"
+          }
+        }
+      }
+    },
     "All" : {
       "localizations" : {
         "ru" : {
@@ -1144,6 +1250,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Всегда отправлять диаграммы на сервер"
+          }
+        }
+      }
+    },
+    "Anchor" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якорь"
           }
         }
       }
@@ -1364,6 +1480,16 @@
         }
       }
     },
+    "Auto: the file name ends in .yaml or .yml, so it opened as YAML." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Авто: имя файла оканчивается на .yaml или .yml, открыт как YAML."
+          }
+        }
+      }
+    },
     "Auto: the root is <plist>, so it shows as dictionaries and arrays." : {
       "localizations" : {
         "ru" : {
@@ -1519,6 +1645,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Свернуть всё"
+          }
+        }
+      }
+    },
+    "Comment" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Комментарий"
           }
         }
       }
@@ -1798,6 +1934,16 @@
         }
       }
     },
+    "Copy Whole YAML" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать весь YAML"
+          }
+        }
+      }
+    },
     "Copy XML" : {
       "localizations" : {
         "ru" : {
@@ -1818,6 +1964,16 @@
         }
       }
     },
+    "Copy YAML" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать YAML"
+          }
+        }
+      }
+    },
     "Copy as JSON" : {
       "localizations" : {
         "ru" : {
@@ -1834,6 +1990,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скопировать как JSON (⌥ — в одну строку)"
+          }
+        }
+      }
+    },
+    "Copy as JSON on One Line" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать как JSON в одну строку"
           }
         }
       }
@@ -1884,6 +2050,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скопировать как XML"
+          }
+        }
+      }
+    },
+    "Copy as YAML" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать как YAML"
+          }
+        }
+      }
+    },
+    "Copy as YAML (⌥ — as JSON on one line)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать как YAML (⌥ — как JSON в одну строку)"
           }
         }
       }
@@ -2015,6 +2201,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Диалект: %@"
+          }
+        }
+      }
+    },
+    "Double-quoted" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В двойных кавычках"
           }
         }
       }
@@ -2424,6 +2620,16 @@
         }
       }
     },
+    "Folded block (>)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свёрнутый блок (>)"
+          }
+        }
+      }
+    },
     "Format chosen manually for this file." : {
       "localizations" : {
         "ru" : {
@@ -2470,6 +2676,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Во всю ширину"
+          }
+        }
+      }
+    },
+    "Go to Anchor" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перейти к якорю"
           }
         }
       }
@@ -2550,6 +2766,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Инспектор (⌥⌘I)"
+          }
+        }
+      }
+    },
+    "Invalid block scalar header" : {
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неверный заголовок блочного текста"
           }
         }
       }
@@ -2766,6 +2993,26 @@
         }
       }
     },
+    "List" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список"
+          }
+        }
+      }
+    },
+    "Literal block (|)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Блок как есть (|)"
+          }
+        }
+      }
+    },
     "Load Image from %@" : {
       "localizations" : {
         "ru" : {
@@ -2813,6 +3060,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Местное %@"
+          }
+        }
+      }
+    },
+    "Mapping" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Словарь"
           }
         }
       }
@@ -2907,6 +3164,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Узкая колонка"
+          }
+        }
+      }
+    },
+    "Nesting is too deep" : {
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слишком глубокая вложенность"
           }
         }
       }
@@ -3650,6 +3918,16 @@
         }
       }
     },
+    "Single-quoted" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В одинарных кавычках"
+          }
+        }
+      }
+    },
     "Size" : {
       "localizations" : {
         "ru" : {
@@ -3710,6 +3988,16 @@
         }
       }
     },
+    "Style" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стиль"
+          }
+        }
+      }
+    },
     "Table" : {
       "localizations" : {
         "ru" : {
@@ -3726,6 +4014,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Оглавление"
+          }
+        }
+      }
+    },
+    "Tabs aren’t allowed in indentation: use spaces" : {
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Табы в отступах недопустимы: используйте пробелы"
+          }
+        }
+      }
+    },
+    "Tag" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тег"
           }
         }
       }
@@ -4124,6 +4433,28 @@
         }
       }
     },
+    "Unexpected text after the value" : {
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лишний текст после значения"
+          }
+        }
+      }
+    },
+    "Unknown alias *%@" : {
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неизвестная ссылка *%@"
+          }
+        }
+      }
+    },
     "Unknown entity %@" : {
       "comment" : "Parse error",
       "localizations" : {
@@ -4268,6 +4599,17 @@
         }
       }
     },
+    "Wrong indentation" : {
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неверный отступ"
+          }
+        }
+      }
+    },
     "XML copied" : {
       "localizations" : {
         "ru" : {
@@ -4294,6 +4636,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "XPath с индексами"
+          }
+        }
+      }
+    },
+    "YAML copied" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YAML скопирован"
+          }
+        }
+      }
+    },
+    "YAML tree" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дерево YAML"
           }
         }
       }
@@ -4593,6 +4955,16 @@
         }
       }
     },
+    "indentation, anchors, several documents" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "отступы, якоря, несколько документов"
+          }
+        }
+      }
+    },
     "integer" : {
       "localizations" : {
         "ru" : {
@@ -4609,6 +4981,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ссылки на задачи MD-142"
+          }
+        }
+      }
+    },
+    "list" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "список"
           }
         }
       }
@@ -4630,6 +5012,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "вручную"
+          }
+        }
+      }
+    },
+    "mapping" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "словарь"
           }
         }
       }
@@ -4933,6 +5325,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "~~зачёркивание~~"
+          }
+        }
+      }
+    },
+    "“%@” can’t start a value: quote it" : {
+      "comment" : "Parse error",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значение не может начинаться с «%@»: возьмите его в кавычки"
           }
         }
       }
