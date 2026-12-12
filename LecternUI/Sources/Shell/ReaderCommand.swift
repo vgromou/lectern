@@ -30,6 +30,7 @@ public enum ReaderCommand: Hashable, Sendable {
     case toggleSidebar, toggleInspector
     case sidebarMode(SidebarMode)
     case openFile(URL)
+    case openFileInNewWindow(URL)
     case showFilesInSidebar
     case undoEdits
     case fix
@@ -60,6 +61,11 @@ public struct CommandState: Equatable {
     public var folderFiles: [URL] = []
     public var currentFile: URL?
     public var hasSearch = false
+    public var canExpandAll = false
+    public var canCollapseAll = false
+    public var canZoomIn = true
+    public var canZoomOut = true
+    public var isActualSize = true
     public var floatingTOC = true
     public var wideColumn = false
 

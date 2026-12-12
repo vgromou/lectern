@@ -59,6 +59,8 @@ protocol OutlineModel: AnyObject, Observable {
     var focus: Int? { get set }
     var tables: Set<Int> { get set }
     var treeVersion: Int { get }
+    /// Bumped when search matches change: rows redraw their highlights in place.
+    var hitsVersion: Int { get }
     var expansionVersion: Int { get }
     var treeReveal: (node: Int, id: UUID)? { get }
     var filtering: Bool { get }
@@ -134,5 +136,32 @@ extension OutlineModel {
         }
         walk(topLevel.map { .node($0) })
         return out
+    }
+}
+
+extension OutlineModel {
+    /// What Expand All opens: folded rows level by level, up to `budget` new rows. A small file opens fully; a huge one
+    /// opens in steps, more with each press, since opening millions of rows at once froze the window for many seconds.
+    func expandAllStep(budget: Int = 50_000) -> Set<Int> {
+        var result = expanded
+        var added = 0
+        var queue = topLevel
+        var i = 0
+        while i < queue.count {
+            let id = queue[i]
+            i += 1
+            guard isExpandable(id) else { continue }
+            let kids = outlineChildren(id).compactMap { child -> Int? in
+                if case .node(let k) = child { return k }
+                return nil
+            }
+            if !result.contains(id) {
+                if added > 0 && added + kids.count > budget { break }
+                result.insert(id)
+                added += kids.count
+            }
+            queue.append(contentsOf: kids)
+        }
+        return result
     }
 }

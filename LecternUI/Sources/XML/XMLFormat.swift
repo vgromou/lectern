@@ -20,6 +20,7 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
     public var focus: Int?
     public var tables: Set<Int> = [] { didSet { treeVersion += 1 } }
     public private(set) var treeVersion = 0
+    public private(set) var hitsVersion = 0
     public private(set) var expansionVersion = 0
     public var treeReveal: (node: Int, id: UUID)?
     public var previewURL: URL?
@@ -31,6 +32,8 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
     private(set) var textMatches: [NSRange] = []
 
     public private(set) var hasDates = false
+    /// Containers with children: what Expand All opens.
+    private var foldableCount = 0
     private var analysisCache: [Int: ValueAnalysis] = [:]
     private var recordsCache: [Int: [Int]] = [:]
     private var cachedText: (key: String, model: XMLTextModel)?
@@ -42,6 +45,11 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
     static let backgroundSearchNodes = 200_000
     @ObservationIgnored var structureCache: (key: String, entries: [StructureEntry])?
     private var loadedOnce = false
+    /// Bumps on every reload; a parse that finishes after a newer one started is dropped.
+    @ObservationIgnored private var reloadGeneration = 0
+    /// Callers of a dropped reload wait here until the newest one has been applied.
+    @ObservationIgnored private var reloadWaiters: [CheckedContinuation<Void, Never>] = []
+    @ObservationIgnored private var appliedGeneration = 0
 
     public init(shell: ShellState) {
         self.shell = shell
@@ -57,20 +65,36 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
     // MARK: Loading
 
     public func reload(_ text: String) async {
+        reloadGeneration += 1
+        let generation = reloadGeneration
         let choice = self.choice
         let start = Date()
-        let (newTree, tokens, dates) = await Task.detached(priority: .userInitiated) { () -> (XMLTree, [SyntaxToken], Bool) in
+        let (newTree, tokens, dates, foldable) = await Task.detached(priority: .userInitiated) { () -> (XMLTree, [SyntaxToken], Bool, Int) in
             let bytes = Array(text.utf8)
             let t = XMLTree.parse(bytes: bytes, choice: choice)
             let tokens = t.isParsed && t.mode == .xml ? [] : XMLLexer.tokens(bytes: bytes)
-            return (t, tokens, t.isParsed && XMLFormat.scanForDates(t))
+            let foldable = t.isParsed ? XMLFormat.foldable(t).count : 0
+            return (t, tokens, t.isParsed && XMLFormat.scanForDates(t), foldable)
         }.value
+        guard generation == reloadGeneration else {
+            if appliedGeneration != reloadGeneration {
+                await withCheckedContinuation { reloadWaiters.append($0) }
+            }
+            return
+        }
+        defer {
+            appliedGeneration = generation
+            let waiters = reloadWaiters
+            reloadWaiters = []
+            for w in waiters { w.resume() }
+        }
         shell.parseSeconds = Date().timeIntervalSince(start)
         perfMark("parsed", since: shell.createdAt)
         let oldCount = tree?.nodeCount
         let oldMode = tree?.mode
         tree = newTree
         hasDates = dates
+        foldableCount = foldable
         analysisCache.removeAll()
         recordsCache.removeAll()
         cachedText = nil
@@ -79,9 +103,20 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
         if !loadedOnce || oldCount != newTree.nodeCount || oldMode != newTree.mode {
             if newTree.isParsed { loadedOnce = true }
             resetState()
+        } else {
+            dropStaleIDs()
         }
         perfMark("reset state", since: shell.createdAt)
         treeVersion += 1
+    }
+
+    /// Keeps selection, folds and tables only for node ids the current tree has.
+    private func dropStaleIDs() {
+        let n = tree?.nodeCount ?? 0
+        if let f = focus, f >= n { focus = nil }
+        if selection.contains(where: { $0 >= n }) { selection = selection.filter { $0 < n } }
+        if expanded.contains(where: { $0 >= n }) { expanded = expanded.filter { $0 < n } }
+        if tables.contains(where: { $0 >= n }) { tables = tables.filter { $0 < n } }
     }
 
     /// Default folds and selection (port of `defaultExp` and `defaultSel`).
@@ -223,7 +258,7 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
     }
 
     public func pathString(_ id: Int) -> String {
-        guard let tree else { return "" }
+        guard let tree, id >= 0, id < tree.nodeCount else { return "" }
         return pathFormat.format(tree.path(id))
     }
 
@@ -266,7 +301,7 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
             treeReveal = (id, UUID())
             if shell.contentMode == .text, let line = textModel()?.nodeLine[id], let m = cachedText?.model {
                 let lines = UTF16Lines(m.text)
-                shell.requestReveal(utf16: lines.starts[min(line, lines.starts.count - 1)])
+                shell.requestReveal(utf16: lines.starts[min(line, lines.starts.count - 1)], atTop: true)
             }
         }
     }
@@ -349,6 +384,11 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
         let ids = selection.sorted()
         guard !ids.isEmpty else { return }
         shell.copy(ids.map(pathString).joined(separator: "\n"), toast: ids.count == 1 ? String(localized: "Path copied") : String(localized: "\(ids.count) paths copied"))
+    }
+
+    public func formattedForEditing() -> String? {
+        guard let tree, tree.isParsed, !hasComments else { return nil }
+        return XMLSerializer.format(tree, node: tree.root)
     }
 
     func copyMinified() {
@@ -496,14 +536,14 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
         updateTextMatches()
         shell.matchCount = shell.contentMode == .text ? textMatches.count : hits.count
         shell.matchIndex = min(shell.matchIndex, max(0, shell.matchCount - 1))
-        treeVersion += 1
+        hitsVersion += 1
         revealCurrent()
     }
 
     private func clearSearch() {
         searchTask?.cancel()
         searchGeneration += 1
-        if !hits.isEmpty || !textMatches.isEmpty { treeVersion += 1 }
+        if !hits.isEmpty || !textMatches.isEmpty { hitsVersion += 1 }
         hits = []
         hitCounts = [:]
         hitNodes = []
@@ -568,6 +608,18 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
 
     func hitCount(under node: Int) -> Int { hitCounts[node] ?? 0 }
 
+    /// Containers with children: what Expand All opens.
+    nonisolated static func foldable(_ tree: XMLTree) -> Set<Int> {
+        Set((1..<max(1, tree.nodeCount)).filter { tree.node($0).isContainer && !tree.children($0).isEmpty })
+    }
+
+    /// The tree, or the folded text, is on screen (not the text as in the file).
+    private var foldsShown: Bool {
+        structuredAvailable && (shell.contentMode == .structured || (!rawText && tree?.mode == .xml))
+    }
+    public var canExpandAll: Bool { foldsShown && expanded.count < foldableCount }
+    public var canCollapseAll: Bool { foldsShown && !expanded.isEmpty }
+
     // MARK: Commands
 
     public func perform(_ command: ReaderCommand) -> Bool {
@@ -579,8 +631,8 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
         case .copyAsInFile: copyAsInFile()
         case .copyPlistAsJSON: copyPlistJSON()
         case .expandAll:
-            guard let tree else { return true }
-            expanded = Set((1..<max(1, tree.nodeCount)).filter { tree.node($0).isContainer && !tree.children($0).isEmpty })
+            guard tree != nil else { return true }
+            expanded = expandAllStep()
         case .collapseAll:
             expanded = []
         case .toggleComments:
@@ -588,6 +640,7 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
             UserDefaults.standard.set(showComments, forKey: "xmlShowComments")
             if shell.hasQuery { runSearch() }
         case .toggleRawText:
+            guard rawText || !shell.buffer.hasLongLines else { return true }
             rawText.toggle()
             if rawText { shell.contentMode = .text }
         case .contentMode(let m):
@@ -611,7 +664,7 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
     public func fill(_ state: inout CommandState) {
         state.hasDates = hasDates
         state.rawText = rawText || isPlist
-        state.rawTextAvailable = !isPlist
+        state.rawTextAvailable = !isPlist && (rawText || !shell.buffer.hasLongLines)
         state.showComments = showComments
         state.isPlist = isPlist
         state.selectionCount = selection.count
@@ -622,6 +675,7 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
     public func structuredView() -> some View {
         TreeOutlineView(model: self, accessibilityLabel: isPlist ? String(localized: "Property list tree") : String(localized: "XML tree"))
             .quickLookPreview(Binding(get: { self.previewURL }, set: { self.previewURL = $0 }))
+            .modifier(TreeFloatingOutline(model: self))
     }
 
     func previewMedia(_ id: Int) -> Bool {
@@ -630,7 +684,8 @@ public final class XMLFormat: ReaderFormat, TreeSidebarModel {
         return true
     }
 
-    public func textView() -> some View { XMLTextPane(model: self) }
+    public func textView() -> some View { XMLTextPane(model: self).modifier(TreeFloatingOutline(model: self)) }
+    public var floatingOutlineShown: Bool { treeFloatingOutlineShown }
     public func outlineView() -> some View { StructureSidebar(model: self) }
     public func resultsView() -> some View { ResultsSidebar(model: self) }
     public func inspectorView() -> some View { XMLInspector(model: self) }

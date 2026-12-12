@@ -12,6 +12,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${LECTERN_RELEASE_DIR:-$HOME/Library/Developer/Xcode/DerivedData/Lectern/release}"
 DERIVED="$HOME/Library/Developer/Xcode/DerivedData/Lectern"
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 SIGN=""
 TEAM=""
 while [ $# -gt 0 ]; do
@@ -84,6 +85,14 @@ PLISTEOF
     sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHA256@/$SHA/g" "$ROOT/packaging/homebrew/lectern-$SLUG.rb" > "$OUT/casks/lectern-$SLUG.rb"
     echo "   $DMG"
     echo "   sha256 $SHA"
+
+    # Archiving registers its intermediate copies with Launch Services. Once they are deleted, Quick Look still
+    # picks their extensions and shows "Extension app.lectern.….quicklook not found". Forget every copy made here,
+    # so the installed app (or the Debug build) is the one macOS uses.
+    for COPY in "$DERIVED/Build/Intermediates.noindex/ArchiveIntermediates/$APP/InstallationBuildProductsLocation/Applications/$APP.app" \
+                "$ARCHIVE/Products/Applications/$APP.app" "$OUT/export/$FORMAT/$APP.app" "$OUT/apps/$APP.app"; do
+        "$LSREGISTER" -u "$COPY" 2>/dev/null || true
+    done
 done
 
 echo "Done. Apps: $OUT/apps, disk images: $OUT/dmg, casks: $OUT/casks"

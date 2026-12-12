@@ -5,33 +5,25 @@ struct JSONInspector: View {
     let model: JSONFormat
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                content
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        InspectorPanel(shell: model.shell) {
+            content
         }
-        .scrollEdgeEffectStyle(.soft, for: .top)
     }
 
     @ViewBuilder private var content: some View {
         if let doc = model.doc, doc.isParsed {
             if model.selection.count > 1 {
-                Text(String(localized: "\(model.selection.count) nodes")).font(.headline)
-                VStack(alignment: .leading, spacing: 4) {
-                    ForEach(model.selection.sorted().prefix(50), id: \.self) { id in
-                        Button(model.pathString(id)) { model.select(id) }
-                            .buttonStyle(.link)
-                            .font(.callout.monospaced())
-                            .lineLimit(1)
-                    }
-                }
+                InspectorPathList(
+                    title: String(localized: "\(model.selection.count) nodes"),
+                    paths: model.selection.filter { $0 < doc.nodeCount }.sorted().prefix(50).map { ($0, model.pathString($0)) },
+                    select: { model.select($0) })
             } else if let id = model.focus, id < doc.nodeCount {
                 NodeDetails(model: model, doc: doc, id: id)
             } else {
                 Text(String(localized: "Nothing selected")).foregroundStyle(.secondary)
             }
+        } else {
+            Text(String(localized: "Nothing selected")).foregroundStyle(.secondary)
         }
     }
 }
@@ -61,25 +53,23 @@ private struct NodeDetails: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(title).font(.headline).lineLimit(2)
-                Text(typeName).font(.caption).foregroundStyle(.secondary)
-                Spacer()
-                Button {
-                    let oneLine = NSEvent.modifierFlags.contains(.option)
-                    if doc.isContainer(id) {
-                        model.shell.copy(JSONFormatter.format(doc, node: id, minified: oneLine))
-                    } else {
-                        model.copyValue(id)
-                    }
-                } label: {
-                    Image(systemName: "doc.on.doc")
-                }
-                .buttonStyle(.borderless)
-                .help(doc.isContainer(id) ? String(localized: "Copy as JSON (⌥ — on one line)") : String(localized: "Copy Value"))
+        // The document can be replaced (Fix, Undo, another format) before this view is rebuilt.
+        if model.doc === doc && id < doc.nodeCount {
+            details
+        }
+    }
+
+    @ViewBuilder private var details: some View {
+        InspectorHeader(
+            title: title, type: typeName, path: model.pathString(id),
+            copyHelp: doc.isContainer(id) ? String(localized: "Copy as JSON (⌥ — on one line)") : String(localized: "Copy Value")
+        ) {
+            let oneLine = NSEvent.modifierFlags.contains(.option)
+            if doc.isContainer(id) {
+                model.shell.copy(JSONFormatter.format(doc, node: id, minified: oneLine))
+            } else {
+                model.copyValue(id)
             }
-            Text(model.pathString(id)).font(.caption.monospaced()).foregroundStyle(.secondary).textSelection(.enabled)
         }
         let a = model.analysis(id)
         switch doc.kind(id) {
@@ -103,7 +93,7 @@ private struct NodeDetails: View {
             (String(localized: "Line in file"), Formatting.count(doc.line(id))),
         ] + composition())
         if model.isTableable(id) {
-            Button(model.tables.contains(id) ? String(localized: "Show as Tree") : String(localized: "Show as Table")) {
+            InspectorWideButton(title: model.tables.contains(id) ? String(localized: "Show as Tree") : String(localized: "Show as Table")) {
                 if model.tables.contains(id) { model.tables.remove(id) } else { model.tables.insert(id); model.setExpanded(id, true) }
             }
         }

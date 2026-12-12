@@ -52,6 +52,7 @@ public struct ReaderCommands: Commands {
                     }
                 }
                 Button(String(localized: "Show Files in Sidebar")) { run(.showFilesInSidebar) }
+                    .disabled(state.sidebarVisible && state.sidebarMode == .files)
             }
         }
 
@@ -109,6 +110,7 @@ public struct ReaderCommands: Commands {
         case .markdown:
             Toggle(String(localized: "Rendered"), isOn: binding(s.contentMode == .structured) { run(.contentMode(.structured)) })
                 .keyboardShortcut("1")
+                .disabled(s.isEditing)
             Toggle(String(localized: "Source"), isOn: binding(s.contentMode == .text) { run(.contentMode(.text)) })
                 .keyboardShortcut("2")
             Divider()
@@ -119,16 +121,20 @@ public struct ReaderCommands: Commands {
         case .json, .xml:
             Toggle(String(localized: "Tree"), isOn: binding(s.contentMode == .structured) { run(.contentMode(.structured)) })
                 .keyboardShortcut("1")
-                .disabled(!s.structuredAvailable)
+                .disabled(!s.structuredAvailable || s.isEditing)
             Toggle(String(localized: "Text"), isOn: binding(s.contentMode == .text) { run(.contentMode(.text)) })
                 .keyboardShortcut("2")
             Divider()
+            Toggle(String(localized: "Floating Structure"), isOn: binding(s.floatingTOC) { run(.toggleFloatingTOC) })
+                .keyboardShortcut("t", modifiers: [.command, .option])
+                .disabled(!s.structuredAvailable)
+            Divider()
             Button(String(localized: "Expand All")) { run(.expandAll) }
                 .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
-                .disabled(target == nil || s.isBroken || s.isEditing)
+                .disabled(target == nil || s.isEditing || !s.canExpandAll)
             Button(String(localized: "Collapse All")) { run(.collapseAll) }
                 .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
-                .disabled(target == nil || s.isBroken || s.isEditing)
+                .disabled(target == nil || s.isEditing || !s.canCollapseAll)
             Divider()
             Toggle(String(localized: "Time: Local"), isOn: binding(s.dateMode == .local) { run(.dateMode(.local)) })
                 .disabled(!s.hasDates)
@@ -145,8 +151,11 @@ public struct ReaderCommands: Commands {
         }
         Divider()
         Button(String(localized: "Zoom In")) { run(.zoomIn) }.keyboardShortcut("+")
+            .disabled(target == nil || !s.canZoomIn)
         Button(String(localized: "Zoom Out")) { run(.zoomOut) }.keyboardShortcut("-")
+            .disabled(target == nil || !s.canZoomOut)
         Button(String(localized: "Actual Size")) { run(.zoomReset) }.keyboardShortcut("0")
+            .disabled(target == nil || s.isActualSize)
         Divider()
         Button(s.inspectorVisible ? String(localized: "Hide Inspector") : String(localized: "Show Inspector")) { run(.toggleInspector) }
             .keyboardShortcut("i", modifiers: [.command, .option])

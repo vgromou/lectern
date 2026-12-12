@@ -121,14 +121,21 @@ public struct SourceTextView: NSViewRepresentable {
         guard let tv = c.textView else { return }
         c.parent = self
         var textChanged = false
-        if force || (tv.string != text && !c.isEditingFromView) {
+        // Compared with the text last set or typed: comparing with tv.string went character by character through the
+        // text view's storage at every update (over a second for a few megabytes).
+        if force || (text != c.lastText && !c.isEditingFromView) {
             let selection = tv.selectedRanges
             tv.string = text
+            c.lastText = text
             if !force, tv.isEditable { tv.selectedRanges = clamp(selection, to: (text as NSString).length) }
             textChanged = true
         }
         if force || c.lines == nil || textChanged {
-            c.lines = UTF16Lines(tv.string)
+            c.lines = UTF16Lines(c.lastText)
+        }
+        if force, isEditable {
+            // The editor takes the keyboard as soon as it opens.
+            DispatchQueue.main.async { [weak tv] in tv?.window?.makeFirstResponder(tv) }
         }
         tv.isEditable = isEditable
         tv.isSelectable = true
@@ -142,19 +149,23 @@ public struct SourceTextView: NSViewRepresentable {
         if force || c.wraps != wraps {
             c.wraps = wraps
             if let container = tv.textContainer {
+                // The container always takes the view's width. A container wider than the view (the usual way to keep
+                // long lines unwrapped) made the system lay out the whole text to find the widest line: seconds for
+                // a file of a few megabytes, each time the view appeared. Unwrapped text gets a view as wide as its
+                // longest line instead (see updateWidth).
+                container.widthTracksTextView = true
+                tv.isHorizontallyResizable = false
                 if wraps {
-                    container.widthTracksTextView = true
-                    tv.isHorizontallyResizable = false
+                    tv.autoresizingMask = [.width]
                     tv.enclosingScrollView?.hasHorizontalScroller = false
-                    container.size = NSSize(width: tv.bounds.width, height: .greatestFiniteMagnitude)
+                    if let clip = tv.enclosingScrollView?.contentView { tv.setFrameSize(NSSize(width: clip.bounds.width, height: tv.frame.height)) }
                 } else {
-                    container.widthTracksTextView = false
-                    tv.isHorizontallyResizable = true
+                    tv.autoresizingMask = []
                     tv.enclosingScrollView?.hasHorizontalScroller = true
-                    container.size = NSSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)
                 }
             }
         }
+        if !wraps { c.updateWidth(measure: textChanged || force, newText: textChanged || force) }
         if textChanged || c.syntaxVersion != syntax.version || c.lastSearch != search {
             c.syntaxVersion = syntax.version
             c.lastSearch = search
@@ -162,6 +173,12 @@ public struct SourceTextView: NSViewRepresentable {
         }
         c.ruler?.lineNumbers = lineNumbers
         c.ruler?.folds = folds
+        // Sized before the text is laid out: widening it later moved the clip view, and AppKit scrolled wide text
+        // sideways by as much to keep it in place.
+        if let ruler = c.ruler, let needed = ruler.neededThickness(), abs(ruler.ruleThickness - needed) > 1 {
+            ruler.ruleThickness = needed
+            tv.enclosingScrollView?.tile()
+        }
         tv.selectedLineSet = selectedLines
         tv.needsDisplay = true
         c.ruler?.needsDisplay = true
@@ -183,6 +200,54 @@ public struct SourceTextView: NSViewRepresentable {
     public final class Coordinator: NSObject, NSTextViewDelegate {
         var parent: SourceTextView?
         weak var textView: LecternTextView?
+        /// The text last put in the view or typed in it.
+        var lastText = ""
+        /// Width the unwrapped text needs: its longest line, widened when a line turns out wider on screen.
+        private var contentWidth: CGFloat = 0
+
+        private var lastLeftInset: CGFloat = 0
+
+        /// Unwrapped text: makes the view as wide as the longest line (at least as wide as the scroll view).
+        func updateWidth(measure: Bool, newText: Bool = false) {
+            guard let tv = textView, let clip = tv.enclosingScrollView?.contentView else { return }
+            if measure {
+                let font = tv.font ?? NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+                let advance = ("0" as NSString).size(withAttributes: [.font: font]).width
+                let padding = 2 * (tv.textContainerInset.width + (tv.textContainer?.lineFragmentPadding ?? 5))
+                contentWidth = CGFloat(lines?.longest ?? 0) * advance + padding + 20
+            }
+            // The visible width: the floating outline's room at the trailing edge is a content inset.
+            let visible = clip.bounds.width - clip.contentInsets.left - clip.contentInsets.right
+            let width = max(visible, contentWidth).rounded(.down)
+            if abs(tv.frame.width - width) > 0.5 { tv.setFrameSize(NSSize(width: width, height: tv.frame.height)) }
+            // Text wider than the view was left at x = 0 when the line number ruler came in as a left inset, so its
+            // first characters sat under the ruler. New text, or a new inset, starts at the inset unless the text was
+            // scrolled further.
+            let left = clip.contentInsets.left
+            if newText || left != lastLeftInset, clip.bounds.minX > -left, clip.bounds.minX <= 0 {
+                clip.scroll(to: NSPoint(x: -left, y: clip.bounds.minY))
+                tv.enclosingScrollView?.reflectScrolledClipView(clip)
+            }
+            lastLeftInset = left
+        }
+
+        /// A line on screen wrapped (wide characters take more room than the estimate): widen the view to fit it.
+        private func widenForWrappedLines() {
+            guard wraps == false, let tv = textView, let tlm = tv.textLayoutManager,
+                  let viewport = tlm.textViewportLayoutController.viewportRange else { return }
+            var needed: CGFloat = 0
+            tlm.enumerateTextLayoutFragments(from: viewport.location, options: []) { fragment in
+                if fragment.rangeInElement.location.compare(viewport.endLocation) != .orderedAscending { return false }
+                let lines = fragment.textLineFragments
+                if lines.count > 1 { needed = max(needed, lines.reduce(0) { $0 + $1.typographicBounds.width }) }
+                return true
+            }
+            guard needed > 0 else { return }
+            let padding = 2 * (tv.textContainerInset.width + (tv.textContainer?.lineFragmentPadding ?? 5))
+            contentWidth = max(contentWidth, needed + padding + 20)
+            updateWidth(measure: false)
+        }
+
         weak var ruler: LineNumberRuler?
         var observer: (any NSObjectProtocol)?
         var lines: UTF16Lines?
@@ -202,8 +267,13 @@ public struct SourceTextView: NSViewRepresentable {
         public func textDidChange(_ notification: Notification) {
             guard let tv = textView else { return }
             isEditingFromView = true
-            lines = UTF16Lines(tv.string)
-            parent?.onTextChange?(tv.string)
+            // A native copy: the bridged string of the text view is slow to compare and to read.
+            var text = tv.string
+            text.makeContiguousUTF8()
+            lastText = text
+            lines = UTF16Lines(text)
+            if wraps == false { updateWidth(measure: true) }
+            parent?.onTextChange?(text)
             isEditingFromView = false
             ruler?.needsDisplay = true
         }
@@ -220,11 +290,11 @@ public struct SourceTextView: NSViewRepresentable {
         }
 
         func viewportChanged() {
-            guard let tv = textView, let tlm = tv.textLayoutManager, let tcm = tlm.textContentManager else { return }
-            let visible = tv.visibleRect
-            guard let top = tlm.textLayoutFragment(for: CGPoint(x: 0, y: visible.minY)) ?? tlm.textLayoutFragment(for: tlm.documentRange.location) else { return }
-            let bottom = tlm.textLayoutFragment(for: CGPoint(x: 0, y: visible.maxY))
-            let startOffset = tcm.offset(from: tlm.documentRange.location, to: top.rangeInElement.location)
+            // Only what is laid out on screen. Before the view is in a window its visible rect is the whole
+            // document, and asking for the fragment at its bottom laid out the whole file: a 300 MB file hung.
+            guard let tv = textView, tv.window != nil, let tlm = tv.textLayoutManager, let tcm = tlm.textContentManager,
+                  let viewport = tlm.textViewportLayoutController.viewportRange else { return }
+            let startOffset = tcm.offset(from: tlm.documentRange.location, to: viewport.location)
             if let report = parent?.onTopLine, let lines {
                 let line = lines.line(at: startOffset)
                 if line != lastTopLine {
@@ -232,7 +302,7 @@ public struct SourceTextView: NSViewRepresentable {
                     DispatchQueue.main.async { report(line) }
                 }
             }
-            let endOffset = bottom.map { tcm.offset(from: tlm.documentRange.location, to: $0.rangeInElement.endLocation) } ?? (lines?.length ?? 0)
+            let endOffset = tcm.offset(from: tlm.documentRange.location, to: viewport.endLocation)
             let first = max(0, startOffset / chunkSize - 1)
             let last = endOffset / chunkSize + 1
             for chunk in first...last where !appliedChunks.contains(chunk) {
@@ -240,6 +310,19 @@ public struct SourceTextView: NSViewRepresentable {
                 applyTokens(in: NSRange(location: chunk * chunkSize, length: chunkSize))
             }
             ruler?.needsDisplay = true
+        }
+
+        private var viewportPending = false
+
+        /// The viewport was laid out (on scrolling, resizing or a new text): colour it on the next turn, outside layout.
+        func viewportLaidOut() {
+            guard !viewportPending else { return }
+            viewportPending = true
+            DispatchQueue.main.async { [weak self] in
+                self?.viewportPending = false
+                self?.widenForWrappedLines()
+                self?.viewportChanged()
+            }
         }
 
         private func textRange(_ r: NSRange) -> NSTextRange? {
@@ -290,11 +373,22 @@ public struct SourceTextView: NSViewRepresentable {
             if let tr = textRange(range) {
                 tv.textLayoutManager?.ensureLayout(for: tr)
             }
-            if r.atTop, let rect = rects(for: NSRange(location: range.location, length: 0)).first ?? rects(for: range).first,
-               let clip = tv.enclosingScrollView?.contentView {
-                let y = max(0, rect.minY - tv.textContainerInset.height - clip.contentInsets.top)
-                clip.scroll(to: NSPoint(x: clip.bounds.minX, y: y - 0))
-                tv.enclosingScrollView?.reflectScrolledClipView(clip)
+            if let rect = rects(for: NSRange(location: range.location, length: 0)).first ?? rects(for: range).first,
+               let scroll = tv.enclosingScrollView {
+                let clip = scroll.contentView
+                let insets = clip.contentInsets
+                let top = scroll.coveredTop
+                let shown = NSRect(x: 0, y: clip.bounds.minY + top, width: 1, height: clip.bounds.height - top - insets.bottom)
+                let y: CGFloat? = {
+                    if r.atTop { return rect.minY - tv.textContainerInset.height - top }
+                    // Already in view: stay. Otherwise bring it to the middle.
+                    if rect.minY >= shown.minY && rect.maxY <= shown.maxY { return nil }
+                    return rect.midY - top - shown.height / 2
+                }()
+                if let y {
+                    let maxY = max(-insets.top, tv.frame.height - clip.bounds.height + insets.bottom)
+                    glide(scroll, to: NSPoint(x: clip.bounds.minX, y: min(max(y, -insets.top), maxY)))
+                }
             } else {
                 tv.scrollRangeToVisible(range)
             }
@@ -304,6 +398,26 @@ public struct SourceTextView: NSViewRepresentable {
             }
             if range.length > 0 { tv.showFindIndicator(for: range) }
             viewportChanged()
+        }
+
+        /// Scrolls smoothly to a point, or at once with Reduce Motion or when the distance is tiny.
+        private func glide(_ scroll: NSScrollView, to target: NSPoint) {
+            let clip = scroll.contentView
+            if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion || abs(clip.bounds.minY - target.y) < 2 {
+                clip.scroll(to: target)
+                scroll.reflectScrolledClipView(clip)
+                return
+            }
+            NSAnimationContext.runAnimationGroup { ctx in
+                ctx.duration = 0.35
+                ctx.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                clip.animator().setBoundsOrigin(target)
+            } completionHandler: { [weak self] in
+                MainActor.assumeIsolated {
+                    scroll.reflectScrolledClipView(clip)
+                    self?.viewportChanged()
+                }
+            }
         }
 
         /// Rectangles (view coordinates) of a UTF-16 range.
@@ -334,6 +448,38 @@ public struct SourceTextView: NSViewRepresentable {
 final class LecternTextView: NSTextView {
     weak var coordinator: SourceTextView.Coordinator?
     var selectedLineSet = IndexSet()
+
+    // Read-only text (reading mode, Quick Look) keeps the arrow pointer: the I-beam suggests typing. Text can still
+    // be selected and copied.
+    override var isEditable: Bool {
+        didSet { if oldValue != isEditable { window?.invalidateCursorRects(for: self) } }
+    }
+
+    /// The scroll view changed size (window resize, the line number ruler appearing): unwrapped text keeps a view at
+    /// least as wide as the scroll view.
+    override func resize(withOldSuperviewSize oldSize: NSSize) {
+        super.resize(withOldSuperviewSize: oldSize)
+        if coordinator?.wraps == false { coordinator?.updateWidth(measure: false) }
+    }
+
+    /// Colours what was just laid out on screen.
+    override func textViewportLayoutControllerDidLayout(_ controller: NSTextViewportLayoutController) {
+        super.textViewportLayoutControllerDidLayout(controller)
+        coordinator?.viewportLaidOut()
+    }
+
+    override func resetCursorRects() {
+        if isEditable { super.resetCursorRects() } else { addCursorRect(visibleRect, cursor: .arrow) }
+    }
+
+    override func cursorUpdate(with event: NSEvent) {
+        if isEditable { super.cursorUpdate(with: event) } else { NSCursor.arrow.set() }
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        if !isEditable { NSCursor.arrow.set() }
+    }
 
     override func cancelOperation(_ sender: Any?) {
         if let esc = coordinator?.parent?.onEscape { esc() } else { super.cancelOperation(sender) }
@@ -440,6 +586,15 @@ final class LineNumberRuler: NSRulerView {
 
     override var isFlipped: Bool { true }
 
+    /// Room for the largest line number and the fold arrows.
+    func neededThickness() -> CGFloat? {
+        guard let tv = textView, let lines = tv.coordinator?.lines else { return nil }
+        let fontSize = max(9, (tv.font?.pointSize ?? 13) - 2)
+        let maxNumber = lineNumbers?.last ?? lines.count
+        let digits = max(3, String(maxNumber).count)
+        return CGFloat(digits) * fontSize * 0.62 + (folds.isEmpty ? 16 : 26)
+    }
+
     override func drawHashMarksAndLabels(in rect: NSRect) {
         guard let tv = textView, let c = tv.coordinator, let lines = c.lines,
               let tlm = tv.textLayoutManager, let tcm = tlm.textContentManager else { return }
@@ -448,10 +603,7 @@ final class LineNumberRuler: NSRulerView {
         let fontSize = max(9, (tv.font?.pointSize ?? 13) - 2)
         let font = NSFont.monospacedDigitSystemFont(ofSize: fontSize, weight: .regular)
         let errorLines = Set(c.issues.map(\.line))
-        let maxNumber = lineNumbers?.last ?? lines.count
-        let digits = max(3, String(maxNumber).count)
-        let needed = CGFloat(digits) * fontSize * 0.62 + (folds.isEmpty ? 16 : 26)
-        if abs(ruleThickness - needed) > 1 {
+        if let needed = neededThickness(), abs(ruleThickness - needed) > 1 {
             DispatchQueue.main.async { self.ruleThickness = needed }
         }
         let visible = tv.visibleRect
@@ -508,3 +660,4 @@ final class LineNumberRuler: NSRulerView {
         }
     }
 }
+

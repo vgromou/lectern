@@ -19,6 +19,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     public var tables: Set<Int> = [] { didSet { treeVersion += 1 } }
     /// Bumps when the tree must reload its rows.
     public private(set) var treeVersion = 0
+    public private(set) var hitsVersion = 0
     public private(set) var expansionVersion = 0
     /// Scroll the tree to a node.
     public var treeReveal: (node: Int, id: UUID)?
@@ -36,6 +37,10 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     public private(set) var hasDates = false
     /// The mode Auto picks for this file (shown in the format menu).
     public private(set) var autoMode: JSONMode = .json
+    /// Formats in the format menu that cannot read this file (shown disabled).
+    public private(set) var unfitChoices: Set<JSONFormatChoice> = []
+    /// Containers with children: what Expand All opens.
+    private var foldableCount = 0
     private var full: [Int32] = []
     private var analysisCache: [Int: ValueAnalysis] = [:]
     private var cachedText: (key: String, model: JSONTextModel)?
@@ -47,6 +52,11 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     static let backgroundSearchNodes = 200_000
     @ObservationIgnored var structureCache: (key: String, entries: [StructureEntry])?
     private var loadedOnce = false
+    /// Bumps on every reload; a parse that finishes after a newer one started is dropped.
+    @ObservationIgnored private var reloadGeneration = 0
+    /// Callers of a dropped reload wait here until the newest one has been applied.
+    @ObservationIgnored private var reloadWaiters: [CheckedContinuation<Void, Never>] = []
+    @ObservationIgnored private var appliedGeneration = 0
 
     public init(shell: ShellState) {
         self.shell = shell
@@ -59,10 +69,12 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     // MARK: Loading
 
     public func reload(_ text: String) async {
+        reloadGeneration += 1
+        let generation = reloadGeneration
         let choice = self.choice
         let name = shell.fileName
         let start = Date()
-        let result = await Task.detached(priority: .userInitiated) { () -> (JSONDocument, [Int32], JSONRepair.Result?, Bool, Bool, [SyntaxToken], JSONMode) in
+        let result = await Task.detached(priority: .userInitiated) { () -> (JSONDocument, [Int32], JSONRepair.Result?, Bool, Bool, [SyntaxToken], JSONMode, Int) in
             let bytes = Array(text.utf8)
             let doc = JSONParser.parse(bytes: bytes, choice: choice, fileName: name)
             var fix: JSONRepair.Result?
@@ -76,11 +88,26 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
             let full = doc.isParsed ? JSONTextModel.fullLineCounts(doc) : []
             let dates = doc.isParsed && JSONFormat.scanForDates(doc)
             let auto = choice == .auto ? doc.mode : JSONParser.parse(bytes: bytes, choice: .auto, fileName: name).mode
-            return (doc, full, fix, jsonc, dates, tokens, auto)
+            let foldable = doc.isParsed ? (0..<doc.nodeCount).count { doc.isContainer($0) && doc.childCount($0) > 0 } : 0
+            return (doc, full, fix, jsonc, dates, tokens, auto, foldable)
         }.value
+        // Undo right after Fix, or a format change while a parse runs: only the newest text counts.
+        guard generation == reloadGeneration else {
+            if appliedGeneration != reloadGeneration {
+                await withCheckedContinuation { reloadWaiters.append($0) }
+            }
+            return
+        }
+        defer {
+            appliedGeneration = generation
+            let waiters = reloadWaiters
+            reloadWaiters = []
+            for w in waiters { w.resume() }
+        }
         shell.parseSeconds = Date().timeIntervalSince(start)
-        let (newDoc, full, fix, jsonc, dates, tokens, auto) = result
+        let (newDoc, full, fix, jsonc, dates, tokens, auto, foldable) = result
         autoMode = auto
+        foldableCount = foldable
         let oldCount = doc?.nodeCount
         doc = newDoc
         self.full = full
@@ -94,8 +121,45 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         if !loadedOnce || oldCount != newDoc.nodeCount {
             if newDoc.isParsed { loadedOnce = true }
             resetState()
+        } else {
+            dropStaleIDs()
         }
         treeVersion += 1
+        let known = (newDoc.mode, newDoc.isParsed)
+        Task { await checkChoices(text, known: known, generation: generation) }
+    }
+
+    /// Finds the formats that cannot read the text, so the format menu can disable them. Runs after the
+    /// document is shown. When no format reads the file, all stay available.
+    func checkChoices(_ text: String, known: (JSONMode, Bool), generation: Int) async {
+        let unfit = await Task.detached(priority: .utility) { () -> Set<JSONFormatChoice> in
+            guard text.utf8.count <= 32 << 20 else { return [] }
+            let bytes = Array(text.utf8)
+            var reads: [JSONMode: Bool] = [known.0: known.1]
+            for mode in [JSONMode.json, .jsonc, .jsonLines] where reads[mode] == nil {
+                // JSONC reads everything strict JSON reads.
+                reads[mode] = mode == .jsonc && reads[.json] == true ? true : JSONParser.parse(bytes: bytes, mode: mode).isParsed
+            }
+            guard reads.values.contains(true) else { return [] }
+            return Set(JSONFormatChoice.allCases.filter { c in c.fixedMode.map { reads[$0] == false } ?? false })
+        }.value
+        guard generation == reloadGeneration else { return }
+        unfitChoices = unfit
+    }
+
+    /// Keeps selection, folds and tables only for node ids the current document has.
+    private func dropStaleIDs() {
+        let n = doc?.nodeCount ?? 0
+        if let f = focus, f >= n { focus = nil }
+        if selection.contains(where: { $0 >= n }) { selection = selection.filter { $0 < n } }
+        if expanded.contains(where: { $0 >= n }) { expanded = expanded.filter { $0 < n } }
+        if tables.contains(where: { $0 >= n }) { tables = tables.filter { $0 < n } }
+    }
+
+    /// True when `id` names a node of the current document.
+    func isValid(_ id: Int) -> Bool {
+        guard let doc else { return false }
+        return id >= 0 && id < doc.nodeCount
     }
 
     private func resetState() {
@@ -137,13 +201,13 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     // MARK: Values
 
     public func key(of id: Int) -> String? {
-        guard let doc, case .key(let s) = doc.segment(id) else { return nil }
+        guard let doc, id >= 0, id < doc.nodeCount, case .key(let s) = doc.segment(id) else { return nil }
         return s
     }
 
     public func analysis(_ id: Int) -> ValueAnalysis {
         if let a = analysisCache[id] { return a }
-        guard let doc else { return ValueAnalysis() }
+        guard let doc, id >= 0, id < doc.nodeCount else { return ValueAnalysis() }
         let a: ValueAnalysis
         switch doc.kind(id) {
         case .string: a = ValueAnalyzer.analyze(string: doc.stringValue(id), key: key(of: id))
@@ -192,7 +256,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     }
 
     public func pathString(_ id: Int) -> String {
-        guard let doc else { return "" }
+        guard let doc, id >= 0, id < doc.nodeCount else { return "" }
         return pathFormat.format(doc.path(id))
     }
 
@@ -221,7 +285,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
             treeReveal = (id, UUID())
             if shell.contentMode == .text, let line = textModel()?.nodeLine[id], let m = cachedText?.model {
                 let lines = UTF16Lines(m.text)
-                shell.requestReveal(utf16: lines.starts[min(line, lines.starts.count - 1)])
+                shell.requestReveal(utf16: lines.starts[min(line, lines.starts.count - 1)], atTop: true)
             }
         }
     }
@@ -311,6 +375,13 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         return doc.isContainer(root) ? countText(root) : doc.mode.displayName
     }
     public var supportsFolding: Bool { true }
+    /// The tree, or the folded text, is on screen (not the text as in the file).
+    private var foldsShown: Bool { structuredAvailable && (shell.contentMode == .structured || !rawText) }
+    public var canExpandAll: Bool { foldsShown && expanded.count < foldableCount }
+    public var canCollapseAll: Bool {
+        guard foldsShown, let root = doc?.root else { return false }
+        return expanded.contains { $0 != root }
+    }
     public var inspectorAvailable: Bool { structuredAvailable }
     public var outlineTitle: String { String(localized: "Structure") }
     public var searchPrompt: String { String(localized: "Key, value or $.path") }
@@ -330,6 +401,11 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
             CopyMenuItem(String(localized: "Copy Selection"), shortcut: KeyboardShortcut("c"), isEnabled: ok && !selection.isEmpty, separatorBefore: true) { [weak self] in self?.copySelection() },
             CopyMenuItem(String(localized: "Copy Path"), shortcut: KeyboardShortcut("c", modifiers: [.command, .option]), isEnabled: ok && !selection.isEmpty) { [weak self] in self?.copySelectedPaths() },
         ]
+    }
+
+    public func formattedForEditing() -> String? {
+        guard let doc, doc.isParsed, doc.mode == .json else { return nil }
+        return JSONFormatter.formatDocument(doc)
     }
 
     func copyMinified() {
@@ -417,14 +493,14 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         updateTextMatches()
         shell.matchCount = shell.contentMode == .text ? textMatches.count : hits.count
         shell.matchIndex = min(shell.matchIndex, max(0, shell.matchCount - 1))
-        treeVersion += 1
+        hitsVersion += 1
         revealCurrent()
     }
 
     private func clearSearch() {
         searchTask?.cancel()
         searchGeneration += 1
-        if !hits.isEmpty || !textMatches.isEmpty { treeVersion += 1 }
+        if !hits.isEmpty || !textMatches.isEmpty { hitsVersion += 1 }
         hits = []
         hitCounts = [:]
         hitNodes = []
@@ -498,8 +574,8 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         case .copyWholeMinified: copyMinified()
         case .copyAsInFile: copyAsInFile()
         case .expandAll:
-            guard let doc else { return true }
-            expanded = Set((0..<doc.nodeCount).filter { doc.isContainer($0) })
+            guard doc != nil else { return true }
+            expanded = expandAllStep()
         case .collapseAll:
             guard let doc, let root = doc.root else { return true }
             expanded = [root]
@@ -508,6 +584,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
             UserDefaults.standard.set(sortKeys, forKey: "jsonSortKeys")
             if shell.hasQuery { runSearch() }
         case .toggleRawText:
+            guard rawText || !shell.buffer.hasLongLines else { return true }
             rawText.toggle()
             if rawText { shell.contentMode = .text }
         case .contentMode(let m):
@@ -536,6 +613,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         state.hasDates = hasDates
         state.sortKeys = sortKeys
         state.rawText = rawText
+        state.rawTextAvailable = rawText || !shell.buffer.hasLongLines
         state.selectionCount = selection.count
     }
 
@@ -544,6 +622,7 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
     public func structuredView() -> some View {
         TreeOutlineView(model: self, accessibilityLabel: String(localized: "JSON tree"))
             .quickLookPreview(Binding(get: { self.previewURL }, set: { self.previewURL = $0 }))
+            .modifier(TreeFloatingOutline(model: self))
     }
 
     /// Space on a row with a local image or video: preview it. Returns false when there is nothing to show.
@@ -553,7 +632,8 @@ public final class JSONFormat: ReaderFormat, TreeSidebarModel {
         return true
     }
 
-    public func textView() -> some View { JSONTextPane(model: self) }
+    public func textView() -> some View { JSONTextPane(model: self).modifier(TreeFloatingOutline(model: self)) }
+    public var floatingOutlineShown: Bool { treeFloatingOutlineShown }
 
     public func outlineView() -> some View { StructureSidebar(model: self) }
 

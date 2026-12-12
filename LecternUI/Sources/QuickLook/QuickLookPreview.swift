@@ -3,6 +3,26 @@ import AppKit
 
 /// Builds the Quick Look preview for a file: the app's readable view in a compact layout.
 public enum QuickLookPreview {
+    /// Larger files are not parsed in Quick Look, only their beginning is shown. A 312 MB file opens fully in a
+    /// second or two, so the limit only guards the extension's memory against files of gigabytes.
+    public static let fullPreviewLimit = 1024 * 1024 * 1024
+    /// How much of a larger file the preview shows, as text.
+    public static let headBytes = 256 * 1024
+
+    /// The preview of the file at `url`: the compact reader, or for a large file the beginning of it as text.
+    public static func view(url: URL, family: DocumentFamily, limit: Int = fullPreviewLimit) throws -> AnyView {
+        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        guard size > limit else {
+            return AnyView(view(data: try Data(contentsOf: url), url: url, family: family))
+        }
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        var head = try handle.read(upToCount: headBytes) ?? Data()
+        // End on a whole line, so no character is cut in half.
+        if let newline = head.lastIndex(of: 0x0A) { head = head[..<newline] }
+        return AnyView(LargeFilePreview(head: TextDecoding.load(Data(head), xml: family == .xml).string, size: size, family: family))
+    }
+
     public static func view(data: Data, url: URL, family: DocumentFamily) -> some View {
         Group {
             switch family {
@@ -12,17 +32,11 @@ public enum QuickLookPreview {
             }
         }
     }
-
-    /// The app that owns an extension at `App.app/Contents/PlugIns/X.appex`.
-    public static func hostApp(of extensionBundle: Bundle = .main) -> URL? {
-        let app = extensionBundle.bundleURL.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        return app.pathExtension == "app" ? app : nil
-    }
 }
 
 /// Compact reader for Quick Look: always opens in the readable view (tree or rendered text), with a
 /// two-icon switch in the corner, a short ⇧ to switch, a 0.7 s HUD, a "damaged" capsule for broken
-/// files and an Open in Lectern button. No sidebar, toolbar or editor.
+/// files. No sidebar, toolbar or editor; Quick Look's own title bar has the button that opens the app.
 struct CompactPreview<F: ReaderFormat>: View {
     @State private var format: F
     @State private var loaded = false
@@ -30,7 +44,6 @@ struct CompactPreview<F: ReaderFormat>: View {
     @State private var hudID = UUID()
     @State private var topHeight: CGFloat = 0
     private let text: String
-    private let url: URL
 
     init(data: Data, url: URL, family: DocumentFamily, make: (ShellState) -> F) {
         let text = TextDecoding.load(data, xml: family == .xml).string
@@ -39,7 +52,6 @@ struct CompactPreview<F: ReaderFormat>: View {
         shell.sidebarVisibility = .detailOnly
         shell.contentMode = .structured
         self.text = text
-        self.url = url
         _format = State(initialValue: make(shell))
     }
 
@@ -58,7 +70,8 @@ struct CompactPreview<F: ReaderFormat>: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .environment(\.overlayInsets, EdgeInsets(top: topHeight, leading: 0, bottom: 0, trailing: 0))
+        .environment(\.overlayInsets, EdgeInsets(top: topHeight, leading: 0, bottom: 0,
+                                                 trailing: loaded && format.floatingOutlineShown ? FloatingOutline<Int>.railWidth : 0))
         .overlay(alignment: .top) {
             HStack(alignment: .top) {
                 if broken {
@@ -70,7 +83,6 @@ struct CompactPreview<F: ReaderFormat>: View {
                     .foregroundStyle(Palette.color("ErrorText"))
                 }
                 Spacer()
-                openButton
             }
             .padding(10)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topHeight = broken ? $0 : 0 }
@@ -127,16 +139,6 @@ struct CompactPreview<F: ReaderFormat>: View {
         .opacity(loaded ? 1 : 0)
     }
 
-    @ViewBuilder private var openButton: some View {
-        if let app = QuickLookPreview.hostApp() {
-            Button(String(localized: "Open in Lectern")) {
-                NSWorkspace.shared.open([url], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
-            }
-            .buttonStyle(.glass)
-            .help(String(localized: "Open in \(app.deletingPathExtension().lastPathComponent)"))
-        }
-    }
-
     private func toggle() {
         guard loaded, !broken else { return }
         setMode(shell.contentMode == .structured ? .text : .structured)
@@ -152,6 +154,41 @@ struct CompactPreview<F: ReaderFormat>: View {
         Task {
             try? await Task.sleep(for: .milliseconds(700))
             if hudID == id { withAnimation(.easeIn(duration: 0.2)) { hud = nil } }
+        }
+    }
+}
+
+/// Quick Look for a file too large to parse there: its first lines as text, and a note saying so.
+struct LargeFilePreview: View {
+    let head: String
+    let size: Int
+    let family: DocumentFamily
+    @State private var topHeight: CGFloat = 0
+
+    var body: some View {
+        SourceTextView(text: head, wraps: family == .markdown, syntax: SyntaxDecorations(version: 1, tokens: tokens))
+            .environment(\.overlayInsets, EdgeInsets(top: topHeight, leading: 0, bottom: 0, trailing: 0))
+            .overlay(alignment: .top) {
+                HStack {
+                    GlassCapsule {
+                        Image(systemName: "doc.text.magnifyingglass")
+                        Text(String(localized: "Large file · \(Formatting.fileSize(size)) · showing the beginning",
+                                    comment: "Quick Look note on a file too large to preview whole"))
+                            .font(.callout.weight(.semibold))
+                    }
+                    .help(String(localized: "Open the file in Lectern to see all of it."))
+                    Spacer()
+                }
+                .padding(10)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topHeight = $0 }
+            }
+    }
+
+    private var tokens: [SyntaxToken] {
+        switch family {
+        case .json: JSONLexer.tokens(head)
+        case .xml: XMLLexer.tokens(head)
+        case .markdown: MarkdownLexer.tokens(head)
         }
     }
 }

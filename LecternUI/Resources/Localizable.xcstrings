@@ -2404,12 +2404,32 @@
         }
       }
     },
+    "Floating Structure" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плавающая структура"
+          }
+        }
+      }
+    },
     "Floating Table of Contents" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Плавающее оглавление"
+          }
+        }
+      }
+    },
+    "Format and Edit" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отформатировать и править"
           }
         }
       }
@@ -2440,6 +2460,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Формат: %@ (авто)"
+          }
+        }
+      }
+    },
+    "Formatted: each value on its own line" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отформатирован: каждое значение на своей строке"
           }
         }
       }
@@ -2693,6 +2723,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Язык выбран вручную"
+          }
+        }
+      }
+    },
+    "Large file · %@ · showing the beginning" : {
+      "comment" : "Quick Look note on a file too large to preview whole",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Большой файл · %@ · показано начало"
           }
         }
       }
@@ -3012,6 +3053,16 @@
         }
       }
     },
+    "Not Now" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сейчас"
+          }
+        }
+      }
+    },
     "Not recognized: %lld" : {
       "localizations" : {
         "ru" : {
@@ -3062,6 +3113,16 @@
         }
       }
     },
+    "OK" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ОК"
+          }
+        }
+      }
+    },
     "Object" : {
       "localizations" : {
         "ru" : {
@@ -3102,22 +3163,22 @@
         }
       }
     },
+    "Open %@ files with %@?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывать файлы %1$@ в %2$@?"
+          }
+        }
+      }
+    },
     "Open Link in Browser" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть ссылку в браузере"
-          }
-        }
-      }
-    },
-    "Open in %@" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открыть в %@"
           }
         }
       }
@@ -3132,12 +3193,32 @@
         }
       }
     },
-    "Open in Lectern" : {
+    "Open in New Window" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть в Lectern"
+            "value" : "Открыть в новом окне"
+          }
+        }
+      }
+    },
+    "Open the file in Lectern to see all of it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте файл в Lectern, чтобы увидеть его целиком."
+          }
+        }
+      }
+    },
+    "Opens %@ files" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлы %@ открывает"
           }
         }
       }
@@ -3500,6 +3581,7 @@
       }
     },
     "Search with the field in the toolbar. Matches in names and values appear here with their paths." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -3907,12 +3989,52 @@
         }
       }
     },
+    "The longest line is %@. Format the file to edit it: each value goes on its own line. The file changes only when you save it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самая длинная строка — %@. Чтобы править файл, отформатируйте его: каждое значение встанет на свою строку. Файл изменится, только когда вы его сохраните."
+          }
+        }
+      }
+    },
+    "The longest line is %@. Lectern edits lines up to 100 KB long." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самая длинная строка — %@. Lectern правит строки длиной до 100 КБ."
+          }
+        }
+      }
+    },
     "There is no such path in the document" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Такого пути в документе нет"
+          }
+        }
+      }
+    },
+    "They open in %@ now. You can change this later in Settings." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас они открываются в %@. Это можно изменить в настройках."
+          }
+        }
+      }
+    },
+    "This file has a line too long to edit" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В файле слишком длинная строка для правки"
           }
         }
       }
@@ -3993,6 +4115,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дерево"
+          }
+        }
+      }
+    },
+    "Type in the search field above. Matches in names and values appear here with their paths." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите запрос в поле поиска выше. Совпадения в именах и значениях появятся здесь вместе с путями."
           }
         }
       }
@@ -4133,6 +4265,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Без названия"
+          }
+        }
+      }
+    },
+    "Use %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать %@"
           }
         }
       }
@@ -4450,6 +4592,17 @@
         }
       }
     },
+    "doesn’t read this file" : {
+      "comment" : "Disabled format in the JSON format menu",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "не читает этот файл"
+          }
+        }
+      }
+    },
     "element" : {
       "localizations" : {
         "ru" : {
@@ -4491,6 +4644,16 @@
         }
       }
     },
+    "everything recognized" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "всё распознано"
+          }
+        }
+      }
+    },
     "fixed" : {
       "comment" : "Suffix for a saved fixed copy: name (fixed).json",
       "localizations" : {
@@ -4508,6 +4671,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "сноски [^1]"
+          }
+        }
+      }
+    },
+    "found: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "найдено: %@"
           }
         }
       }
@@ -4538,6 +4711,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ссылки на задачи MD-142"
+          }
+        }
+      }
+    },
+    "macOS did not change the default app." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS не сменила программу по умолчанию."
           }
         }
       }
@@ -4579,6 +4762,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "нет значения"
+          }
+        }
+      }
+    },
+    "not recognized: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "не распознано: %@"
           }
         }
       }
@@ -4680,6 +4873,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "спойлеры ||…||"
+          }
+        }
+      }
+    },
+    "standard Markdown only" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "только стандартный Markdown"
           }
         }
       }
@@ -4876,16 +5079,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "«]]>» нельзя использовать в тексте"
-          }
-        }
-      }
-    },
-    "…" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "…"
           }
         }
       }

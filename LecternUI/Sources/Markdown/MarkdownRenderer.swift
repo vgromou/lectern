@@ -182,7 +182,12 @@ public final class MarkdownRenderer {
     func scrollTo(_ id: String) { run("window.lectern.scrollTo(id)", ["id": id]) }
     func setFontSize(_ px: Int) { run("window.lectern.setFontSize(px)", ["px": px]) }
     func setWide(_ on: Bool) { run("window.lectern.setWide(on)", ["on": on]) }
-    func setInsets(top: Double, bottom: Double) { run("window.lectern.setInsets(t, b)", ["t": top, "b": bottom]) }
+    /// Space the window's glass overlays take; kept so every render scrolls headings clear of them.
+    private(set) var insets: (top: Double, bottom: Double) = (0, 0)
+    func setInsets(top: Double, bottom: Double) {
+        insets = (top, bottom)
+        run("window.lectern.setInsets(t, b)", ["t": top, "b": bottom])
+    }
     func setPlantUML(_ index: Int, svg: String? = nil, error: String? = nil, consent: Bool = false) {
         var r: [String: Any] = [:]
         if let svg { r["svg"] = svg }

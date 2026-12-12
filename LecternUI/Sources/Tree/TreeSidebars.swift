@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// One container in the Structure sidebar.
-public struct StructureEntry: Identifiable {
+public struct StructureEntry: Identifiable, Equatable {
     public let id: Int
     public let depth: Int
     public let icon: String
@@ -33,27 +33,12 @@ struct StructureSidebar<Model: TreeSidebarModel>: View {
 
     var body: some View {
         let list = model.structureEntries
-        List(selection: Binding<Int?>(get: { activeEntry(list) }, set: { if let id = $0 { model.setExpanded(id, true); model.select(id, reveal: true) } })) {
+        List(selection: Binding<Int?>(get: { activeEntry(list) }, set: { if let id = $0 { model.goToStructureEntry(id) } })) {
             Section(String(localized: "Structure")) {
                 ForEach(list) { e in
-                    HStack(spacing: 6) {
-                        Text(e.icon).font(.caption.monospaced()).foregroundStyle(.secondary)
-                        Text(e.label).lineLimit(1)
-                        if let sub = e.sub { Text(sub).foregroundStyle(.secondary).lineLimit(1) }
-                        Spacer(minLength: 4)
-                        let hits = model.hitCount(under: e.id)
-                        if hits > 0 {
-                            Text("\(hits)")
-                                .font(.caption2.monospacedDigit().weight(.semibold))
-                                .padding(.horizontal, 5)
-                                .background(Palette.color("SearchMatch"), in: .capsule)
-                                .foregroundStyle(.black)
-                        } else {
-                            Text("\(e.count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                        }
-                    }
-                    .padding(.leading, CGFloat(e.depth) * 14)
-                    .tag(e.id)
+                    StructureRow(entry: e, hits: model.hitCount(under: e.id))
+                        .equatable()
+                        .tag(e.id)
                 }
             }
         }
@@ -69,17 +54,77 @@ struct StructureSidebar<Model: TreeSidebarModel>: View {
         }
     }
 
-    /// The entry that holds the selected node (highlighted like the current section).
-    private func activeEntry(_ list: [StructureEntry]) -> Int? {
-        guard let f = model.focus else { return nil }
+    private func activeEntry(_ list: [StructureEntry]) -> Int? { model.activeStructureEntry(list) }
+}
+
+/// One structure entry. Equatable, so a click elsewhere in the sidebar does not lay every row out again.
+private struct StructureRow: View, Equatable {
+    let entry: StructureEntry
+    let hits: Int
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(verbatim: entry.icon).font(.caption.monospaced()).foregroundStyle(.secondary)
+            Text(verbatim: entry.label).lineLimit(1)
+            if let sub = entry.sub { Text(verbatim: sub).foregroundStyle(.secondary).lineLimit(1) }
+            Spacer(minLength: 4)
+            if hits > 0 {
+                Text(verbatim: "\(hits)")
+                    .font(.caption2.monospacedDigit().weight(.semibold))
+                    .padding(.horizontal, 5)
+                    .background(Palette.color("SearchMatch"), in: .capsule)
+                    .foregroundStyle(.black)
+            } else {
+                Text(verbatim: "\(entry.count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.leading, CGFloat(entry.depth) * 14)
+    }
+}
+
+extension TreeSidebarModel {
+    /// The structure entry that holds the selected node (highlighted like the current section).
+    func activeStructureEntry(_ list: [StructureEntry]) -> Int? {
+        guard let f = focus else { return nil }
         let ids = Set(list.map(\.id))
         var cur: Int? = f
-        var chain: [Int] = []
-        while let c = cur { chain.append(c); cur = parentOf(c) }
-        return chain.first { ids.contains($0) }
+        while let c = cur {
+            if ids.contains(c) { return c }
+            cur = parentOfNode(c)
+        }
+        return nil
     }
 
-    private func parentOf(_ id: Int) -> Int? { model.parentOfNode(id) }
+    /// Goes to a structure entry from the sidebar or the floating outline.
+    func goToStructureEntry(_ id: Int) {
+        setExpanded(id, true)
+        select(id, reveal: true)
+    }
+
+    /// The floating outline is over the content: turned on, the tree parsed, and the sidebar not already
+    /// showing the same structure.
+    var treeFloatingOutlineShown: Bool {
+        shell.floatingOutline && isParsedTree && !shell.isEditing
+            && !(shell.sidebarVisibility != .detailOnly && shell.sidebarMode == .structure)
+            && structureEntries.count > 1
+    }
+}
+
+/// The floating structure outline over the tree and the text (JSON, XML).
+struct TreeFloatingOutline<Model: TreeSidebarModel>: ViewModifier {
+    let model: Model
+
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .trailing) {
+            if model.treeFloatingOutlineShown {
+                let list = model.structureEntries
+                let top = list.map(\.depth).min() ?? 0
+                FloatingOutline(
+                    entries: list.map { FloatingOutlineEntry(id: $0.id, title: $0.label, detail: $0.sub, isMajor: $0.depth == top, hits: model.hitCount(under: $0.id)) },
+                    active: model.activeStructureEntry(list), label: String(localized: "Structure")) { model.goToStructureEntry($0) }
+            }
+        }
+    }
 }
 
 /// Search results with scope switch and the "Only matches in tree" filter.
@@ -124,7 +169,7 @@ struct ResultsSidebar<Model: TreeSidebarModel>: View {
         let q = model.shell.query.trimmingCharacters(in: .whitespaces)
         if let c = q.first, c == model.pathQueryPrefix { return String(localized: "This is a path. Press Return in the search field to go there.") }
         if model.shell.hasQuery { return String(localized: "No matches") }
-        return String(localized: "Search with the field in the toolbar. Matches in names and values appear here with their paths.")
+        return String(localized: "Type in the search field above. Matches in names and values appear here with their paths.")
     }
 
     func snippet(_ h: TreeHit) -> Text {

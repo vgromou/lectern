@@ -3,44 +3,65 @@
     {
       "value": {
         "linear-gradient": [
-          "srgb:0.23529,0.81176,0.81176,1.00000",
-          "srgb:0.00000,0.51373,0.54118,1.00000"
+          "srgb:0.93333,0.98431,0.98431,1.00000",
+          "srgb:0.80392,0.93725,0.94118,1.00000"
         ],
         "orientation": {
           "start": {
             "x": 0.5,
-            "y": 0.0
+            "y": 0
           },
           "stop": {
             "x": 0.5,
-            "y": 1.0
+            "y": 1
           }
         }
       }
     },
     {
       "appearance": "dark",
-      "value": "system-dark"
+      "value": {
+        "linear-gradient": [
+          "srgb:0.04314,0.30196,0.31373,1.00000",
+          "srgb:0.01569,0.14510,0.15294,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
+      }
     }
   ],
   "groups": [
     {
-      "name": "Glyph",
+      "name": "Sign",
       "layers": [
         {
-          "image-name": "glyph.svg",
-          "name": "glyph",
+          "image-name": "front.svg",
+          "name": "front",
           "glass": true,
           "fill-specializations": [
             {
               "value": {
-                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
+                "solid": "srgb:0.00000,0.51373,0.54118,1.00000"
               }
             },
             {
               "appearance": "dark",
               "value": {
-                "solid": "srgb:0.25098,0.83922,0.83922,1.00000"
+                "solid": "srgb:0.43529,0.90196,0.90196,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
               }
             }
           ]
@@ -53,48 +74,48 @@
       "specular": true,
       "translucency": {
         "enabled": true,
-        "value": 0.3
+        "value": 0.2
       }
     },
     {
-      "name": "Ledge",
+      "name": "Copy",
       "layers": [
         {
-          "image-name": "ledge.svg",
-          "name": "ledge",
+          "image-name": "back.svg",
+          "name": "back",
           "glass": true,
-          "opacity-specializations": [
-            {
-              "value": 0.6
-            },
-            {
-              "appearance": "dark",
-              "value": 0.9
-            }
-          ],
           "fill-specializations": [
             {
               "value": {
-                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
+                "solid": "srgb:0.23529,0.81176,0.81176,1.00000"
               }
             },
             {
               "appearance": "dark",
               "value": {
-                "solid": "srgb:0.68235,0.68235,0.69804,1.00000"
+                "solid": "srgb:0.00000,0.65882,0.68235,1.00000"
               }
+            }
+          ],
+          "opacity-specializations": [
+            {
+              "value": 0.55
+            },
+            {
+              "appearance": "dark",
+              "value": 0.6
             }
           ]
         }
       ],
       "shadow": {
-        "kind": "neutral",
-        "opacity": 0.35
+        "kind": "layer-color",
+        "opacity": 0.6
       },
       "specular": true,
       "translucency": {
         "enabled": true,
-        "value": 0.5
+        "value": 0.2
       }
     }
   ],

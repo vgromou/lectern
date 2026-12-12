@@ -45,6 +45,12 @@ public struct CopyMenuItem: Identifiable {
     var statsText: String { get }
     /// Collapse All / Expand All apply.
     var supportsFolding: Bool { get }
+    /// The floating outline is over the content now (scroll views keep their rows clear of it).
+    var floatingOutlineShown: Bool { get }
+    /// Expand All would open something that is closed now.
+    var canExpandAll: Bool { get }
+    /// Collapse All would close something that is open now.
+    var canCollapseAll: Bool { get }
     var inspectorAvailable: Bool { get }
     var outlineTitle: String { get }
     var searchPrompt: String { get }
@@ -54,6 +60,9 @@ public struct CopyMenuItem: Identifiable {
     func copyMenuItems() -> [CopyMenuItem]
     /// Extra buttons in the error capsule.
     var errorActions: [CopyMenuItem] { get }
+    /// The document laid out one value per line, offered when the file has lines too long to edit. Nil when the
+    /// format cannot do it without losing anything (comments, JSON Lines).
+    func formattedForEditing() -> String?
 
     /// Highlighting and error marks for the editor, computed for the given text.
     func editorDecorations(for text: String, version: Int) -> SyntaxDecorations
@@ -81,4 +90,8 @@ public struct CopyMenuItem: Identifiable {
 extension ReaderFormat {
     /// Extra buttons in the error capsule (JSON: "Open as JSONC").
     public var errorActions: [CopyMenuItem] { [] }
+    public func formattedForEditing() -> String? { nil }
+    public var floatingOutlineShown: Bool { false }
+    public var canExpandAll: Bool { false }
+    public var canCollapseAll: Bool { false }
 }

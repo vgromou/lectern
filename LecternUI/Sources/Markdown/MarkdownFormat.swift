@@ -91,8 +91,8 @@ public final class MarkdownFormat: ReaderFormat {
             remoteImages: UserDefaults.standard.bool(forKey: Preferences.showRemoteImagesKey),
             languages: languages,
             headings: headings,
-            topInset: 0,
-            bottomInset: 0,
+            topInset: renderer.insets.top,
+            bottomInset: renderer.insets.bottom,
             scrollTo: keepPosition ? renderer.activeHeading : nil))
         if shell.hasQuery { runSearch() }
     }
@@ -133,6 +133,8 @@ public final class MarkdownFormat: ReaderFormat {
 
     public func go(to slug: String) {
         if isRendered {
+            // Selected at once, before the page has scrolled there.
+            renderer.activeHeading = slug
             renderer.scrollTo(slug)
         } else if let h = analysis.headings.first(where: { $0.slug == slug }) {
             revealLine(h.line)
@@ -362,6 +364,23 @@ public final class MarkdownFormat: ReaderFormat {
         let missing = unrecognized
         if missing.isEmpty { return String(localized: "All constructs in the document are recognized.") }
         return String(localized: "In this dialect these aren’t recognized: \(missing.map(Self.featureName).joined(separator: ", ")). Code and diagrams are always recognized.")
+    }
+
+    /// The short line under a dialect in the menu: what Auto found, or what the chosen dialect leaves as text.
+    /// Menu lines don't wrap, so long lists are cut ("GitHub (GFM), Obsidian +2"); the full text is the tooltip.
+    public func dialectSubtitle(_ d: MarkdownDialect) -> String? {
+        if d == .auto {
+            let found = MarkdownDialect.dialectsFound(in: analysis.features).map(\.displayName)
+            return found.isEmpty ? String(localized: "standard Markdown only") : String(localized: "found: \(Self.shortList(found))")
+        }
+        guard d == dialect else { return nil }
+        let missing = unrecognized.map(Self.featureName)
+        return missing.isEmpty ? String(localized: "everything recognized") : String(localized: "not recognized: \(Self.shortList(missing))")
+    }
+
+    static func shortList(_ items: [String]) -> String {
+        guard items.count > 2 else { return ListFormatter.localizedString(byJoining: items) }
+        return items.prefix(2).joined(separator: ", ") + " +\(items.count - 2)"
     }
 
     static func featureName(_ f: MarkdownFeature) -> String {

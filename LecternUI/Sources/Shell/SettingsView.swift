@@ -13,6 +13,7 @@ public struct LecternSettings: View {
 
     public var body: some View {
         Form {
+            DefaultAppSection(family: family)
             Section {
                 Stepper(value: $fontSize, in: 9...28, step: 1) {
                     LabeledContent(String(localized: "Text Size"), value: "\(Int(fontSize)) pt")

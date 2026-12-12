@@ -34,13 +34,15 @@ Distribution: separate small apps on a shared core (Swift package `LecternKit`).
   - `.searchable`;
   - `glassEffect` and `GlassEffectContainer` for floating elements: overlays, the error capsule, the table of contents;
   - `NSGlassEffectView` only for non-standard HUDs.
-- **The window** works like Preview. The toolbar has no background and the document scrolls under it. Buttons are grouped into capsules. The sidebar button is an icon plus a menu of modes. The inspector is on the right (⌥⌘I).
+- **The window** works like Preview. The toolbar has no background and the document scrolls under it. Buttons are grouped into capsules. The sidebar button is an icon plus a menu of modes. The inspector is on the right (⌥⌘I). It runs the full height of the window like the sidebar, its button sits above it while it is shown, and its rows are grouped in faint cards as in Preview (label on the left, value on the right). Read-only text keeps the arrow pointer.
 - **Themes.** Light and dark, Xcode-style syntax highlighting.
 - **Scroll bars** have no track anywhere: a thin overlay thumb.
 - **Menu bar.**
   - File: files in the folder, New, Save ⌘S, Save As… ⇧⌘S, Revert to Saved.
   - Edit: copying, Find… ⌘F, Go to Path….
   - View: modes, expand and collapse, time, zoom ⌘+ ⌘− ⌘0, panels.
+- **Unavailable controls are disabled**, in the toolbar and in menus alike, never clickable with no effect. For example: Expand All when everything is open, Collapse All when everything is closed, zoom at its limits, Actual Size at the default size.
+- **Expand All opens up to 50 000 rows at a time**, level by level. A small file opens fully; a huge one opens further with each press, so the window never freezes.
 
 ## 3. Shared features
 
@@ -56,25 +58,27 @@ Distribution: separate small apps on a shared core (Swift package `LecternKit`).
 - ⌘S saves; ⇧⌘S writes a copy named "name (copy).ext" and opens it. Esc or the pencil leaves editing. Earlier versions are kept by the system (macOS document versions).
 - While there are unsaved edits the subtitle says "Edited · …". Outside the editor a capsule "Edited · not saved" hangs under the toolbar with Undo, Save and Save As… icons.
 - The readable view shows the edited text: the document is parsed again.
+- **Lines over 100 KB are not edited.** The system text engine lays out a line as a whole, so a minified file would freeze the editor. The pencil then offers to format the file (one value per line, saved only on ⌘S) when that makes every line short enough and the file is under 50 MB; otherwise it says the file cannot be edited. Text As in File is off for such files.
 - Open question: how complete the editor should be (live Markdown preview, list continuation).
 
 ### 3.3 Search
 - ⌘F opens a capsule field in the toolbar. Search ignores case and starts at 2 characters.
 - Counter "3 of 11", Return / ⇧Return to step, Esc to leave. The current match is orange, the others yellow.
 - Ancestors of a match are expanded. In the structure or contents sidebar, branches with matches show a count.
-- The sidebar has a Search Results mode: path and snippet, an "All / Names (Keys) / Values" switch, and a "Show only matches in the tree" checkbox.
+- The sidebar has a Search Results mode: path and snippet, an "All / Names (Keys) / Values" switch, and a "Show only matches in the tree" checkbox. In this mode the search field moves from the toolbar to the top of the sidebar, above the results.
 - **Go to path.** A query that starts with `$` (JSON), `/` (XML) or `:` (plist) is a path. Return goes to the node.
 
 ### 3.4 Sidebar
 A button with a menu: Hide Sidebar, then the modes:
 - Structure or Contents;
-- Files in Folder, with an "error" badge on broken files;
+- Files in Folder, with an "error" badge on broken files. A click shows the file in this window, as in Preview (a window with unsaved edits stays open beside it); ⌘-click or Open in New Window in the context menu opens it in a window of its own;
 - Search Results.
 
-### 3.5 Floating table of contents (Markdown and preview)
-- On the right, vertically centred, at most a third of the window high. A rail of dashes: dash length depends on heading level, the active dash is darker.
-- On hover the rail expands into a glass panel with the active item in the middle. A long list scrolls with faded edges.
-- A click scrolls the document smoothly to the section. The active section follows scrolling.
+### 3.5 Floating outline (all three apps)
+- Markdown shows its table of contents; JSON and XML show the structure (the same entries as the Structure sidebar). It is hidden while the sidebar already shows that list. Sidebar menu and View menu: Floating Table of Contents / Floating Structure, ⌥⌘T.
+- On the right, vertically centred, at most a third of the window high. A rail of dashes: dash length depends on the level, the active dash is darker. In the tree and text of JSON and XML the rows end before the rail.
+- On hover the rail expands into a glass panel with the active item in the middle. Rows are inset like menu items and highlight on hover. A long list scrolls.
+- A click selects the item at once and keeps it selected while the document scrolls smoothly there; the active item follows scrolling again once the reader scrolls.
 
 ### 3.6 Dates and times
 - **Recognised:**
@@ -105,8 +109,9 @@ A button with a menu: Hide Sidebar, then the modes:
 - The preview has:
   - copy value and copy path on rows;
   - date hints;
-  - the floating table of contents for Markdown;
-  - an Open in Lectern button.
+  - the floating outline: contents for Markdown, structure for JSON and XML.
+- The preview draws no button of its own to open the app: Quick Look's title bar already has "Open with Lectern …".
+- The preview parses files fully, even large ones (a 312 MB JSON opens in it). Only files over 1 GB are not parsed: it shows their first 256 KB as text, with a note "Large file · 1.4 GB · showing the beginning".
 - Needs a prototype: can a Quick Look extension read ⇧ through `NSEvent.modifierFlags` without taking focus.
 
 ### 3.10 Network and privacy
@@ -161,7 +166,7 @@ A button with a menu: Hide Sidebar, then the modes:
   - multiple selection as in Finder: ⌘-click, ⇧-click, ⌘A.
 - **A table** for arrays of similar objects; cells are clickable.
 - **Paths:** JSONPath (default), JavaScript, jq, JSON Pointer, each with correct escaping.
-- **Formats:** Auto, JSON (RFC 8259), JSONC, JSON Lines. The choice is remembered per file.
+- **Formats:** Auto, JSON (RFC 8259), JSONC, JSON Lines. The choice is remembered per file. A format that cannot read the file is disabled in the menu ("doesn’t read this file"); when no format reads it, all stay available.
 - **The inspector** shows details by value type: date, colour, link, local image or video (space for a large preview), JSON inside a string, number (as in the file and as a double), container. The value itself is not repeated. The header has a copy button: indented JSON for a container, one line with ⌥.
 
 ## 7. Lectern for XML

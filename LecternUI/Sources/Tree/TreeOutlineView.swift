@@ -47,17 +47,46 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
     func updateNSView(_ nsView: NSScrollView, context: Context) {
         nsView.applyOverlayInsets(context.environment.overlayInsets)
         let c = context.coordinator
+        // Hidden under the editor: catch up once editing ends instead of rebuilding at every pause in typing.
+        if model.shell.isEditing { return }
         // Read observed state so SwiftUI calls us when it changes.
-        let signature = "\(model.treeVersion)|\(model.shell.dateMode)|\(model.shell.fontSize)|\(model.shell.matchIndex)|\(model.filtering)"
+        // What the rows are (a change rebuilds the outline), and how they look (a change redraws the rows in place).
+        // While only matches are shown, new matches change which rows there are.
+        let signature = "\(model.treeVersion)|\(model.filtering)|\(model.filtering ? model.hitsVersion : 0)"
+        let look = "\(model.shell.dateMode)|\(model.shell.fontSize)|\(model.shell.matchIndex)|\(model.hitsVersion)"
         let expansion = model.expansionVersion
         let reveal = model.treeReveal
         let selection = model.selection
         if signature != c.signature {
+            // Dates switching between local and original time cross-fade instead of jumping.
+            if c.dateMode != model.shell.dateMode, !c.signature.isEmpty, let layer = c.outline?.enclosingScrollView?.contentView.layer,
+               !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                let fade = CATransition()
+                fade.type = .fade
+                fade.duration = 0.25
+                layer.add(fade, forKey: "dates")
+            }
+            c.dateMode = model.shell.dateMode
             c.signature = signature
+            c.look = look
             c.reload()
-        } else if expansion != c.expansionVersion {
-            c.syncExpansion()
+        } else {
+            if look != c.look {
+                if c.dateMode != model.shell.dateMode, let layer = c.outline?.enclosingScrollView?.contentView.layer,
+                   !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                    let fade = CATransition()
+                    fade.type = .fade
+                    fade.duration = 0.25
+                    layer.add(fade, forKey: "dates")
+                }
+                let heights = c.fontSize != model.shell.fontSize
+                c.dateMode = model.shell.dateMode
+                c.look = look
+                c.refreshRows(heights: heights)
+            }
+            if expansion != c.expansionVersion { c.syncExpansion() }
         }
+        c.fontSize = model.shell.fontSize
         c.expansionVersion = expansion
         c.syncSelection(selection)
         if let reveal, reveal.id != c.lastReveal {
@@ -71,6 +100,9 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
         let model: Model
         weak var outline: TreeNSOutlineView?
         var signature = ""
+        var look = ""
+        var fontSize: CGFloat = 0
+        var dateMode: DateDisplayMode?
         var expansionVersion = -1
         var lastReveal: UUID?
         private var syncing = false
@@ -114,14 +146,39 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
             guard let outline else { return }
             syncing = true
             items.removeAll()
+            opened.removeAll()
             clearChildCache()
             outline.reloadData()
             applyExpansion(nil)
             syncing = false
             syncSelection(model.selection, force: true)
+            outline.updateHoverFromPointer()
+        }
+
+        /// Redraws the rows that exist with what they show now (dates, font size, current match), without rebuilding
+        /// the outline: rebuilding made a date switch or a zoom step take over 100 ms even on a small file.
+        func refreshRows(heights: Bool) {
+            guard let outline else { return }
+            if heights, outline.numberOfRows > 0 {
+                NSAnimationContext.beginGrouping()
+                NSAnimationContext.current.duration = 0
+                outline.noteHeightOfRows(withIndexesChanged: IndexSet(integersIn: 0..<outline.numberOfRows))
+                NSAnimationContext.endGrouping()
+            }
+            outline.enumerateAvailableRowViews { rowView, row in
+                guard let cell = rowView.view(atColumn: 0) as? TreeRowCell,
+                      let it = outline.item(atRow: row) as? NodeItem, let id = it.nodeID else { return }
+                configure(cell, id)
+            }
         }
 
         func syncExpansion() {
+            // Closing many rows one by one is slow (Collapse All on a big file took most of a second): build the
+            // outline again instead, which opens only what stays open.
+            if opened.count > 500, opened.count - opened.intersection(model.expanded).count > 500 {
+                reload()
+                return
+            }
             clearChildCache()
             syncing = true
             applyExpansion(nil)
@@ -129,7 +186,10 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
         }
 
         private func applyExpansion(_ parent: NodeItem?) {
+            // One batch: opening rows one by one updated the visible rows each time.
+            outline?.beginUpdates()
             applyExpansion(parent, expanded: model.expanded, filtering: model.filtering)
+            outline?.endUpdates()
         }
 
         /// Opens the model's expanded nodes and closes the rest. Only nodes that are expanded in the model or
@@ -137,6 +197,12 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
         private func applyExpansion(_ parent: NodeItem?, expanded: Set<Int>, filtering: Bool) {
             guard let outline else { return }
             let count = outlineView(outline, numberOfChildrenOfItem: parent)
+            if count > 64, parent == nil || outline.isItemExpanded(parent),
+               let last = outlineView(outline, child: count - 1, ofItem: parent) as? NodeItem {
+                // Loads the outline's entries for all the children in one pass. Otherwise each expandItem below
+                // searched the children from the start: 3 s to open 6 000 objects after leaving the editor.
+                _ = outline.row(forItem: last)
+            }
             for i in 0..<count {
                 guard let it = outlineView(outline, child: i, ofItem: parent) as? NodeItem, let id = it.nodeID else { continue }
                 if expanded.contains(id) || filtering {
@@ -171,9 +237,34 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
             syncing = true
             if !outline.selectedRowIndexes.contains(r) { outline.selectRowIndexes([r], byExtendingSelection: false) }
             syncing = false
+            scrollSmoothly(to: r)
+        }
+
+        /// Glides the row to the top of the visible area, clear of the toolbar, unless it is already in view.
+        private func scrollSmoothly(to row: Int) {
+            guard let outline, let scroll = outline.enclosingScrollView else { return }
+            let clip = scroll.contentView
+            let insets = clip.contentInsets
+            let top = scroll.coveredTop
+            let visible = clip.bounds
+            let rowRect = outline.rect(ofRow: row)
+            let shownTop = visible.minY + top
+            let shownBottom = visible.maxY - insets.bottom
+            guard rowRect.minY < shownTop || rowRect.maxY > shownBottom else { return }
+            let maxY = max(-insets.top, outline.frame.height - clip.bounds.height + insets.bottom)
+            let y = min(max(rowRect.minY - top - 8, -insets.top), maxY)
+            let target = NSPoint(x: clip.bounds.minX, y: y)
+            if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                clip.scroll(to: target)
+                scroll.reflectScrolledClipView(clip)
+                return
+            }
             NSAnimationContext.runAnimationGroup { ctx in
-                ctx.allowsImplicitAnimation = true
-                outline.scrollRowToVisible(r)
+                ctx.duration = 0.35
+                ctx.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                clip.animator().setBoundsOrigin(target)
+            } completionHandler: {
+                MainActor.assumeIsolated { scroll.reflectScrolledClipView(clip) }
             }
         }
 
@@ -211,6 +302,15 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
 
         func outlineView(_ outlineView: NSOutlineView, rowViewForItem item: Any) -> NSTableRowView? {
             HoverRowView()
+        }
+
+        func outlineView(_ outlineView: NSOutlineView, didAdd rowView: NSTableRowView, forRow row: Int) {
+            guard let rowView = rowView as? HoverRowView, let outline = outlineView as? TreeNSOutlineView else { return }
+            rowView.isHovered = row == outline.hoveredRow
+        }
+
+        func outlineView(_ outlineView: NSOutlineView, didRemove rowView: NSTableRowView, forRow row: Int) {
+            (rowView as? HoverRowView)?.isHovered = false
         }
 
         func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
@@ -266,7 +366,9 @@ struct TreeOutlineView<Model: OutlineModel>: NSViewRepresentable {
         }
 
         private func itemChanged(_ notification: Notification, open: Bool) {
-            if open, let id = (notification.userInfo?["NSObject"] as? NodeItem)?.nodeID { opened.insert(id) }
+            if let id = (notification.userInfo?["NSObject"] as? NodeItem)?.nodeID {
+                if open { opened.insert(id) } else { opened.remove(id) }
+            }
             guard !syncing, let it = notification.userInfo?["NSObject"] as? NodeItem, let id = it.nodeID else { return }
             model.setExpanded(id, open)
             expansionVersion = model.expansionVersion
@@ -310,8 +412,73 @@ final class NodeItem: NSObject {
 }
 
 /// Outline view that copies the selection on ⌘C; Space previews media or toggles the inspector.
+/// It also tracks the row under the pointer, while the mouse moves and while the content scrolls.
 final class TreeNSOutlineView: NSOutlineView {
     weak var handler: TreeOutlineHandler?
+    private var hoverArea: NSTrackingArea?
+    private(set) var hoveredRow = -1
+    private var clipObserver: NSObjectProtocol?
+
+    isolated deinit {
+        if let clipObserver { NotificationCenter.default.removeObserver(clipObserver) }
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let hoverArea { removeTrackingArea(hoverArea) }
+        let a = NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self)
+        addTrackingArea(a)
+        hoverArea = a
+    }
+
+    override func viewDidMoveToSuperview() {
+        super.viewDidMoveToSuperview()
+        if let clipObserver { NotificationCenter.default.removeObserver(clipObserver) }
+        clipObserver = nil
+        guard let clip = enclosingScrollView?.contentView else { return }
+        clip.postsBoundsChangedNotifications = true
+        clipObserver = NotificationCenter.default.addObserver(forName: NSView.boundsDidChangeNotification, object: clip, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateHoverFromPointer() }
+        }
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        updateHover(at: convert(event.locationInWindow, from: nil))
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        super.mouseEntered(with: event)
+        updateHover(at: convert(event.locationInWindow, from: nil))
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        setHoveredRow(-1)
+    }
+
+    /// After scrolling or a reload the pointer may be over another row without having moved.
+    func updateHoverFromPointer() {
+        guard let window, window.isKeyWindow else { return setHoveredRow(-1) }
+        let p = convert(window.mouseLocationOutsideOfEventStream, from: nil)
+        guard visibleRect.contains(p) else { return setHoveredRow(-1) }
+        updateHover(at: p)
+    }
+
+    private func updateHover(at point: NSPoint) {
+        setHoveredRow(visibleRect.contains(point) ? row(at: point) : -1)
+    }
+
+    private func setHoveredRow(_ row: Int) {
+        guard row != hoveredRow else { return }
+        if hoveredRow >= 0, hoveredRow < numberOfRows, let old = rowView(atRow: hoveredRow, makeIfNecessary: false) as? HoverRowView {
+            old.isHovered = false
+        }
+        hoveredRow = row
+        if row >= 0, let new = rowView(atRow: row, makeIfNecessary: false) as? HoverRowView {
+            new.isHovered = true
+        }
+    }
 
     @objc func copy(_ sender: Any?) { handler?.copySelection() }
 
@@ -330,10 +497,11 @@ final class TreeNSOutlineView: NSOutlineView {
 }
 
 /// Row view that tells its cell when the mouse is over it or the row is selected.
+/// The outline decides which row is hovered (see `TreeNSOutlineView.updateHover`), so a row that scrolls
+/// out from under the pointer loses its buttons even though the mouse did not move.
 final class HoverRowView: NSTableRowView {
-    private var area: NSTrackingArea?
     var isHovered = false {
-        didSet { updateCell() }
+        didSet { if isHovered != oldValue { updateCell() } }
     }
 
     override var isSelected: Bool {
@@ -350,16 +518,6 @@ final class HoverRowView: NSTableRowView {
         (subview as? TreeRowCell)?.setHover(isHovered || isSelected)
     }
 
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        if let area { removeTrackingArea(area) }
-        let a = NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self)
-        addTrackingArea(a)
-        area = a
-    }
-
-    override func mouseEntered(with event: NSEvent) { isHovered = true }
-    override func mouseExited(with event: NSEvent) { isHovered = false }
 }
 
 /// An inline table: one row per record, columns from the model; clicking a cell selects its node.

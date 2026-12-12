@@ -1,7 +1,114 @@
 import SwiftUI
 import AVKit
 
-/// Label/value rows; clicking a row copies its value.
+/// The inspector column: the details of the selected node. Its show/hide button sits in the toolbar above it.
+struct InspectorPanel<Content: View>: View {
+    let shell: ShellState
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                content
+            }
+            .padding(.horizontal, 14)
+            .padding(.top, 4)
+            .padding(.bottom, 18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .scrollEdgeEffectStyle(.soft, for: .top)
+    }
+}
+
+/// Title, type badge, copy button and path of the inspected node.
+struct InspectorHeader: View {
+    let title: String
+    let type: String
+    let path: String
+    let copyHelp: String
+    let copy: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                Text(title)
+                    .font(.system(size: 17, weight: .bold))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .help(title)
+                if !type.isEmpty {
+                    Text(type)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 1)
+                        .background(.quaternary, in: .capsule)
+                        .fixedSize()
+                }
+                Spacer(minLength: 0)
+                Button(action: copy) {
+                    Image(systemName: "doc.on.doc")
+                        .font(.system(size: 12))
+                        .frame(width: 26, height: 26)
+                }
+                .buttonStyle(HoverCircleButtonStyle())
+                .foregroundStyle(.secondary)
+                .help(copyHelp)
+                .accessibilityLabel(copyHelp)
+            }
+            if !path.isEmpty {
+                Text(path)
+                    .font(.system(size: 11.5, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+/// Paths of a multiple selection; clicking one selects that node.
+struct InspectorPathList: View {
+    let title: String
+    let paths: [(id: Int, path: String)]
+    let select: (Int) -> Void
+
+    var body: some View {
+        Text(title).font(.system(size: 17, weight: .bold))
+        VStack(alignment: .leading, spacing: 1) {
+            ForEach(paths, id: \.id) { p in
+                Button { select(p.id) } label: {
+                    Text(p.path)
+                        .font(.system(size: 11.5, design: .monospaced))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .multilineTextAlignment(.leading)
+                        .padding(.vertical, 4)
+                        .padding(.horizontal, 8)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(HoverRowButtonStyle(cornerRadius: 6))
+            }
+        }
+    }
+}
+
+/// A full-width capsule button ("Show as Table").
+struct InspectorWideButton: View {
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title).frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .controlSize(.regular)
+    }
+}
+
+/// Label/value rows in a card, as in Preview's inspector: the label on the left, the value on the right, or under it
+/// on the right when both don't fit on one line. Clicking a row copies its value.
 struct InfoRows: View {
     let shell: ShellState
     let rows: [(String, String)]
@@ -12,19 +119,86 @@ struct InfoRows: View {
                 Button {
                     shell.copy(row.1)
                 } label: {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(row.0).foregroundStyle(.secondary).frame(width: 96, alignment: .leading)
-                        Text(row.1).frame(maxWidth: .infinity, alignment: .leading).multilineTextAlignment(.leading)
-                    }
-                    .font(.callout)
-                    .padding(.vertical, 5)
-                    .contentShape(.rect)
+                    InfoRow(label: row.0, value: row.1)
+                        .padding(.vertical, 8)
+                        .padding(.horizontal, 12)
+                        .contentShape(.rect)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(HoverRowButtonStyle(cornerRadius: 0))
                 .help(String(localized: "Click to copy"))
-                if i < rows.count - 1 { Divider() }
+                if i < rows.count - 1 { Divider().padding(.horizontal, 12) }
             }
         }
+        .inspectorCard()
+    }
+}
+
+/// One label and its value.
+struct InfoRow: View {
+    let label: String
+    let value: String
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                labelText
+                Spacer(minLength: 0)
+                valueText.fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                labelText
+                valueText
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+        .font(.system(size: 13))
+    }
+
+    private var labelText: some View { Text(label).foregroundStyle(.primary).lineLimit(1).fixedSize() }
+    private var valueText: some View { Text(value).foregroundStyle(.secondary).multilineTextAlignment(.trailing) }
+}
+
+extension View {
+    /// A card like the groups in Preview's inspector: a faint fill on the inspector's own background, no edge.
+    func inspectorCard() -> some View {
+        self
+            .background(Color.primary.opacity(0.045))
+            .clipShape(.rect(cornerRadius: 12, style: .continuous))
+    }
+}
+
+/// Plain button that tints its background while the pointer is over it (inspector rows and path lists).
+struct HoverRowButtonStyle: ButtonStyle {
+    var cornerRadius: CGFloat
+
+    func makeBody(configuration: Configuration) -> some View {
+        HoverBackground(cornerRadius: cornerRadius, pressed: configuration.isPressed) { configuration.label }
+    }
+}
+
+/// Round icon button with a hover and pressed background.
+struct HoverCircleButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HoverBackground(cornerRadius: 100, pressed: configuration.isPressed) { configuration.label }
+    }
+}
+
+private struct HoverBackground<Label: View>: View {
+    let cornerRadius: CGFloat
+    let pressed: Bool
+    @ViewBuilder let label: Label
+    @State private var hovering = false
+
+    var body: some View {
+        label
+            .background {
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .fill(Color.primary.opacity(pressed ? 0.16 : hovering ? 0.08 : 0))
+            }
+            .contentShape(.rect(cornerRadius: cornerRadius))
+            .onHover { hovering = $0 }
     }
 }
 
@@ -65,10 +239,10 @@ struct ValueCards: View {
         let value = text
         if let c = a.color {
             let hsl = c.hsl
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: 10)
                 .fill(Color(.sRGB, red: Double(c.red) / 255, green: Double(c.green) / 255, blue: Double(c.blue) / 255, opacity: c.alpha))
                 .frame(height: 64)
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
+                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.black.opacity(0.2), lineWidth: 0.5))
             InfoRows(shell: shell, rows: [
                 ("HEX", String(format: "#%02X%02X%02X", c.red, c.green, c.blue)),
                 ("RGB", "\(c.red), \(c.green), \(c.blue)" + (c.alpha < 1 ? ", \(c.alpha.formatted(.number.precision(.fractionLength(0...2))))" : "")),
@@ -79,42 +253,53 @@ struct ValueCards: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 10) {
                     Text(String(url.host()?.first.map(String.init) ?? "?").uppercased())
-                        .font(.title3.weight(.semibold))
-                        .frame(width: 34, height: 34)
-                        .background(.tint.opacity(0.15), in: .rect(cornerRadius: 8))
-                    VStack(alignment: .leading) {
-                        Text(url.host() ?? "").font(.callout.weight(.semibold))
-                        Text(url.path()).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 30, height: 30)
+                        .background(.tint, in: .rect(cornerRadius: 8))
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(url.host() ?? "").font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                        Text(url.path()).font(.system(size: 11.5)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                     }
                 }
-                Link(String(localized: "Open in Browser"), destination: url)
+                Button(String(localized: "Open in Browser")) { NSWorkspace.shared.open(url) }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.small)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(10)
-            .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
+            .padding(12)
+            .inspectorCard()
         }
         if let m = a.media {
             if let file = localFile(value) {
                 MediaCard(kind: m, url: file, preview: preview)
             } else {
-                Label(String(localized: "File not found next to the document"), systemImage: "questionmark.square.dashed")
+                Text(String(localized: "File not found next to the document"))
                     .foregroundStyle(.secondary)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .inspectorCard()
             }
         }
         if a.embeddedJSON {
             let inner = JSONParser.parse(value, choice: .json)
             let pretty = JSONFormatter.formatDocument(inner)
             HStack {
-                Text(String(localized: "JSON in string")).font(.subheadline.weight(.semibold))
+                Text(String(localized: "JSON in string")).font(.system(size: 13, weight: .semibold))
                 Spacer()
-                Button(String(localized: "Copy")) { shell.copy(pretty) }.controlSize(.small)
+                Button(String(localized: "Copy")) { shell.copy(pretty) }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.small)
             }
             Text(highlighted(pretty))
-                .font(.system(size: shell.fontSize - 1, design: .monospaced))
+                .font(.system(size: 11.5, design: .monospaced))
+                .lineSpacing(3)
                 .textSelection(.enabled)
-                .padding(8)
+                .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.color("CodeBackground"), in: .rect(cornerRadius: 8))
+                .inspectorCard()
         }
         if a.isEmpty {
             InfoRows(shell: shell, rows: [(String(localized: "Length"), String(localized: "\(value.count) characters"))])
@@ -144,7 +329,8 @@ struct MediaCard: View {
             case .image:
                 if let img = NSImage(contentsOf: url) {
                     Button { preview(url) } label: {
-                        Image(nsImage: img).resizable().scaledToFit().frame(maxHeight: 180).clipShape(.rect(cornerRadius: 8))
+                        Image(nsImage: img).resizable().scaledToFit().frame(maxHeight: 220).clipShape(.rect(cornerRadius: 10))
+                            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5))
                     }
                     .buttonStyle(.plain)
                     .help(String(localized: "Preview (Space)"))
@@ -153,7 +339,7 @@ struct MediaCard: View {
             case .video:
                 VideoPlayer(player: AVPlayer(url: url))
                     .frame(height: 160)
-                    .clipShape(.rect(cornerRadius: 8))
+                    .clipShape(.rect(cornerRadius: 10))
                 Text(info).font(.caption).foregroundStyle(.secondary)
                     .task {
                         let asset = AVURLAsset(url: url)

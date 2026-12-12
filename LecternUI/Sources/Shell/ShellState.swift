@@ -22,9 +22,25 @@ public final class ShellState {
     public var inspectorShown = false
 
     // Search
-    public var query = ""
+    public var query = "" {
+        didSet {
+            if query != oldValue { searchChanged?() }
+            let active = hasQuery
+            if searchActive != active { searchActive = active }
+        }
+    }
+
+    /// Whether a search runs (`hasQuery`), kept as its own value so that views showing only that do not update on
+    /// every keystroke.
+    public private(set) var searchActive = false
+    /// Set to put the focus in the search field; the window clears it once done.
     public var searchPresented = false
-    public var searchScope: SearchScope = .all
+    public var searchScope: SearchScope = .all {
+        didSet { if searchScope != oldValue { searchChanged?() } }
+    }
+    /// Called when the query or its scope changes (set by the window's controller). A call, not a view watching
+    /// the query, so typing does not lay the window out.
+    @ObservationIgnored public var searchChanged: (() -> Void)?
     public var filterOnly = false
     /// 0-based index of the current match, and number of matches (set by the format).
     public var matchIndex = 0
@@ -34,12 +50,18 @@ public final class ShellState {
 
     public var dateMode: DateDisplayMode = .local
     public var fontSize: CGFloat = Preferences.defaultFontSize
+    /// The floating structure outline at the right edge (JSON and XML; Markdown keeps its own setting).
+    public var floatingOutline = UserDefaults.standard.object(forKey: Preferences.floatingOutlineKey) as? Bool ?? true
     public var toast: Toast?
     public var folderFiles: [FolderFile] = []
     /// True in a Quick Look preview: nothing is remembered per file and there is no sidebar or editor.
     public var isPreview = false
     /// Opens another document in Lectern (links to Markdown files).
     @ObservationIgnored public var openDocument: ((URL) -> Void)?
+    /// The window showing this document.
+    @ObservationIgnored public weak var window: NSWindow?
+    /// Frame taken over from the window this one replaces (Files in Folder).
+    @ObservationIgnored var handoffFrame: NSRect?
 
     /// Index of the error shown in the error capsule.
     public var issueIndex = 0
@@ -62,6 +84,25 @@ public final class ShellState {
         }
         if let raw = UserDefaults.standard.string(forKey: Preferences.defaultDateModeKey), let m = DateDisplayMode(rawValue: raw) {
             dateMode = m
+        }
+        if let h = WindowHandoff.take(fileURL) {
+            sidebarMode = h.sidebarMode
+            sidebarVisibility = h.sidebarVisibility
+            inspectorShown = h.inspectorShown
+            handoffFrame = h.frame
+        }
+    }
+
+    /// Called when the reader view lands in its window.
+    func attach(to window: NSWindow) {
+        self.window = window
+        if let frame = handoffFrame {
+            handoffFrame = nil
+            window.setFrame(frame, display: true)
+            // It takes the place of the window it replaces: no zoom-in as for a new window.
+            let behavior = window.animationBehavior
+            window.animationBehavior = .none
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { window.animationBehavior = behavior }
         }
     }
 
@@ -87,12 +128,16 @@ public final class ShellState {
 
     public func zoom(_ delta: CGFloat?) {
         if let delta {
-            fontSize = min(28, max(9, fontSize + delta))
+            fontSize = min(Preferences.maxFontSize, max(Preferences.minFontSize, fontSize + delta))
         } else {
             fontSize = Preferences.defaultFontSize
         }
         UserDefaults.standard.set(Double(fontSize), forKey: Preferences.editorFontSizeKey)
     }
+
+    public var canZoomIn: Bool { fontSize < Preferences.maxFontSize }
+    public var canZoomOut: Bool { fontSize > Preferences.minFontSize }
+    public var isActualSize: Bool { fontSize == Preferences.defaultFontSize }
 
     public func requestReveal(utf16 location: Int, length: Int = 0, select: Bool = false, atTop: Bool = false) {
         reveal = RevealRequest(location: location, length: length, select: select, atTop: atTop)
@@ -111,4 +156,7 @@ public struct RevealRequest: Equatable {
 
 extension Preferences {
     public static let defaultFontSize: CGFloat = 13
+    static let floatingOutlineKey = "floatingOutline"
+    public static let minFontSize: CGFloat = 9
+    public static let maxFontSize: CGFloat = 28
 }

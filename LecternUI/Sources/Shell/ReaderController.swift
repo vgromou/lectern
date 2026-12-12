@@ -22,6 +22,8 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
 
     @ObservationIgnored var write: ((Data) -> Void)?
     @ObservationIgnored var openURL: ((URL) -> Void)?
+    /// Opens a document and returns once its window is up.
+    @ObservationIgnored var openURLAndWait: ((URL) async -> Void)?
     @ObservationIgnored private var reloadTask: Task<Void, Never>?
     @ObservationIgnored private var searchTask: Task<Void, Never>?
     @ObservationIgnored private var loadedVersion = -1
@@ -31,6 +33,23 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
     }
 
     // MARK: Loading
+
+    /// After the content view is swapped, keyboard focus must not stay in the view that was hidden.
+    func releaseHiddenFocus() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+            for window in NSApp.windows {
+                guard let responder = window.firstResponder as? NSView else { continue }
+                var v: NSView? = responder
+                while let view = v {
+                    if view.isHidden || view.alphaValue < 0.01 {
+                        window.makeFirstResponder(nil)
+                        break
+                    }
+                    v = view.superview
+                }
+            }
+        }
+    }
 
     func initialLoad() async {
         perfMark("load start", since: shell.createdAt)
@@ -56,7 +75,7 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
             }
         }
         // A new, untitled document opens ready for typing.
-        if shell.fileURL == nil && !shell.isEditing { setEditing(true) }
+        if shell.fileURL == nil && !shell.isEditing && !shell.buffer.hasLongLines { setEditing(true) }
         let files = await FolderFiles.list(near: shell.fileURL, family: shell.family)
         shell.folderFiles = files
     }
@@ -95,6 +114,10 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
 
     public func setEditing(_ on: Bool) {
         guard on != shell.isEditing else { return }
+        if on, shell.buffer.hasLongLines {
+            offerFormatting()
+            return
+        }
         if on {
             editorSyntax = format.editorDecorations(for: shell.buffer.text, version: shell.buffer.version)
         }
@@ -102,6 +125,33 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
         if !on, format.structuredAvailable, shell.contentMode == .text, FileMemory.string(shell.fileURL, "view") == nil {
             shell.contentMode = .structured
         }
+    }
+
+    /// The file has a line too long for the editor (a minified file): offer to edit it formatted instead.
+    private func offerFormatting() {
+        let size = ByteCountFormatter.string(fromByteCount: Int64(shell.buffer.longestLine), countStyle: .file)
+        let alert = NSAlert()
+        alert.messageText = String(localized: "This file has a line too long to edit")
+        // Formatting takes about a second per 100 MB, so a huge file is not offered it; nor is one whose values
+        // alone are too long (long strings stay on one line).
+        let formatted = shell.buffer.text.utf8.count > 50_000_000 ? nil : format.formattedForEditing()
+            .flatMap { EditBuffer.longestLine(in: $0) <= EditBuffer.longLineLimit ? $0 : nil }
+        if formatted != nil {
+            alert.informativeText = String(localized: "The longest line is \(size). Format the file to edit it: each value goes on its own line. The file changes only when you save it.")
+            alert.addButton(withTitle: String(localized: "Format and Edit"))
+            alert.addButton(withTitle: String(localized: "Cancel"))
+        } else {
+            alert.informativeText = String(localized: "The longest line is \(size). Lectern edits lines up to 100 KB long.")
+            alert.addButton(withTitle: String(localized: "OK"))
+        }
+        let apply: (NSApplication.ModalResponse) -> Void = { [weak self] response in
+            guard let self, response == .alertFirstButtonReturn, let formatted else { return }
+            shell.buffer.replace(with: formatted)
+            shell.buffer.fixDescription = [String(localized: "Formatted: each value on its own line")]
+            setEditing(true)
+        }
+        guard let window = shell.window else { NSSound.beep(); return }
+        alert.beginSheetModal(for: window, completionHandler: apply)
     }
 
     public func save() {
@@ -143,6 +193,32 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
         shell.requestReveal(utf16: mark.range.location, length: mark.range.length, select: shell.isEditing)
     }
 
+    // MARK: Files in Folder
+
+    /// Shows another file of the folder in this window's place, as Preview does: the new window takes this
+    /// window's frame and sidebar, then this one closes. A file that is already open is brought forward instead,
+    /// and a window with unsaved edits stays open. With ⌘ held, or `newWindow`, the file opens in a window of its own.
+    func openInPlace(_ url: URL, newWindow: Bool = false) {
+        guard !newWindow, !NSEvent.modifierFlags.contains(.command),
+              let window = shell.window, !shell.isDirty, let openURLAndWait,
+              NSDocumentController.shared.document(for: url) == nil else {
+            openURL?(url)
+            return
+        }
+        WindowHandoff.put(.init(frame: window.frame, sidebarMode: shell.sidebarMode,
+                                sidebarVisibility: shell.sidebarVisibility, inspectorShown: shell.inspectorShown), for: url)
+        Task { @MainActor in
+            await openURLAndWait(url)
+            WindowHandoff.discard(url)
+            let opened = NSDocumentController.shared.document(for: url)?.windowControllers
+                .contains { $0.window != nil && $0.window !== window } ?? false
+            if opened {
+                window.animationBehavior = .none
+                window.close()
+            }
+        }
+    }
+
     // MARK: ReaderCommandTarget
 
     public var commandState: CommandState {
@@ -163,6 +239,12 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
         s.folderFiles = shell.folderFiles.map(\.url)
         s.currentFile = shell.fileURL
         s.hasSearch = shell.hasQuery && shell.matchCount > 0
+        s.canExpandAll = format.canExpandAll
+        s.canCollapseAll = format.canCollapseAll
+        s.canZoomIn = shell.canZoomIn
+        s.canZoomOut = shell.canZoomOut
+        s.isActualSize = shell.isActualSize
+        s.floatingTOC = shell.floatingOutline
         format.fill(&s)
         return s
     }
@@ -195,7 +277,11 @@ public final class ReaderController<F: ReaderFormat>: ReaderCommandTarget {
             shell.sidebarMode = m
             if shell.sidebarVisibility == .detailOnly { withAnimation { shell.sidebarVisibility = .all } }
         case .showFilesInSidebar: perform(.sidebarMode(.files))
-        case .openFile(let url): if url != shell.fileURL { openURL?(url) }
+        case .toggleFloatingTOC:
+            shell.floatingOutline.toggle()
+            UserDefaults.standard.set(shell.floatingOutline, forKey: Preferences.floatingOutlineKey)
+        case .openFile(let url): if url != shell.fileURL { openInPlace(url) }
+        case .openFileInNewWindow(let url): openInPlace(url, newWindow: true)
         case .copyWhole: format.copyPrimary()
         default: break
         }

@@ -40,6 +40,40 @@ enum UISamples {
         #expect(f.topLevel.count == 3)
     }
 
+    @Test func expandAllOpensBigFilesInSteps() async throws {
+        // 80 objects of 1000 keys: 80 000 rows, more than one press opens.
+        let item = "{" + (0..<1000).map { "\"k\($0)\": {\"v\": \($0)}" }.joined(separator: ",") + "}"
+        let text = "[" + Array(repeating: item, count: 80).joined(separator: ",") + "]"
+        let shell = ShellState(family: .json, fileURL: nil, text: text)
+        let c = ReaderController(format: JSONFormat(shell: shell))
+        await c.initialLoad()
+        let f = c.format
+        _ = f.perform(.collapseAll)
+        _ = f.perform(.expandAll)
+        let first = f.expanded.count
+        #expect(f.canExpandAll)
+        #expect(first > 40)
+        _ = f.perform(.expandAll)
+        #expect(f.expanded.count > first)
+        for _ in 0..<10 where f.canExpandAll { _ = f.perform(.expandAll) }
+        #expect(!f.canExpandAll)
+    }
+
+    @Test func longLinesAreNotOpenedInTheEditor() async throws {
+        // A minified file of 200 KB: one line, too long for the text editor.
+        let text = "[" + Array(repeating: "{\"name\": \"" + String(repeating: "x", count: 1000) + "\"}", count: 200).joined(separator: ",") + "]"
+        let shell = ShellState(family: .json, fileURL: nil, text: text)
+        let c = ReaderController(format: JSONFormat(shell: shell))
+        await c.initialLoad()
+        #expect(shell.buffer.hasLongLines)
+        #expect(!shell.isEditing)
+        c.setEditing(true)
+        #expect(!shell.isEditing)
+        let formatted = try #require(c.format.formattedForEditing())
+        #expect(EditBuffer.longestLine(in: formatted) < 2000)
+        #expect(EditBuffer.longestLine(in: "a\nbbb\r\ncc") == 4)
+    }
+
     @Test func structureSidebarEntries() async throws {
         let (_, f) = await load("orders.json")
         let entries = f.structureEntries
@@ -132,6 +166,97 @@ enum UISamples {
         #expect(!c.shell.isDirty)
     }
 
+    /// Fix, select the last node, Undo: the selection must not point past the broken document (crash in 1.0).
+    @Test func undoAfterFixKeepsValidSelection() async throws {
+        let (c, f) = await load("broken.json")
+        c.perform(.fix)
+        await c.reloadNow()
+        let fixed = try #require(f.doc)
+        f.select(fixed.nodeCount - 1)
+        f.shell.inspectorShown = true
+        c.undoEdits()
+        await c.reloadNow()
+        let doc = try #require(f.doc)
+        #expect(!doc.isParsed)
+        #expect(f.focus.map { $0 < doc.nodeCount } ?? true)
+        #expect(f.selection.allSatisfy { $0 < doc.nodeCount })
+        #expect(f.pathString(fixed.nodeCount + 5) == "")
+    }
+
+    /// Two parses in flight (Undo right after Fix): the older one must not win.
+    @Test func newestReloadWins() async throws {
+        let (c, f) = await load("broken.json")
+        let broken = c.shell.buffer.text
+        c.perform(.fix)
+        let fixedText = c.shell.buffer.text
+        async let first: Void = f.reload(fixedText)
+        c.shell.buffer.undo()
+        async let second: Void = f.reload(broken)
+        _ = await (first, second)
+        #expect(f.doc?.isParsed == false)
+    }
+
+    /// A wrong format (JSON Lines for an ordinary file) and back must not crash or keep stale nodes.
+    @Test func wrongFormatAndBack() async throws {
+        let (c, f) = await load("package.json")
+        let doc = try #require(f.doc)
+        f.select(doc.nodeCount - 1)
+        f.setChoice(.jsonLines)
+        await c.reloadNow()
+        #expect(!f.structuredAvailable)
+        #expect(f.focus.map { $0 < (f.doc?.nodeCount ?? 0) } ?? true)
+        f.setChoice(.auto)
+        await c.reloadNow()
+        #expect(f.structuredAvailable)
+        #expect(f.focus.map { $0 < (f.doc?.nodeCount ?? 0) } ?? true)
+    }
+
+    /// Formats that cannot read the file are disabled in the format menu.
+    @Test func unfitFormatsAreDisabled() async throws {
+        // One reload ran (generation 1); the check it started is awaited here directly.
+        let (_, p) = await load("package.json")
+        await p.checkChoices(UISamples.text("package.json"), known: (.json, true), generation: 1)
+        #expect(p.unfitChoices == [.jsonLines])
+        let (_, s) = await load("settings.jsonc")
+        await s.checkChoices(UISamples.text("settings.jsonc"), known: (.jsonc, true), generation: 1)
+        #expect(s.unfitChoices == [.json, .jsonLines])
+        // A file no format reads keeps every choice.
+        let (_, b) = await load("broken.json")
+        await b.checkChoices(UISamples.text("broken.json"), known: (.json, false), generation: 1)
+        #expect(b.unfitChoices.isEmpty)
+    }
+
+    /// Expand All and Collapse All are offered only when they would change something.
+    @Test func foldCommandsFollowState() async throws {
+        let (c, f) = await load("orders.json")
+        #expect(f.canExpandAll)
+        _ = f.perform(.expandAll)
+        #expect(!f.canExpandAll)
+        #expect(f.canCollapseAll)
+        _ = f.perform(.collapseAll)
+        #expect(!f.canCollapseAll)
+        #expect(f.canExpandAll)
+        f.setChoice(.jsonLines)
+        await c.reloadNow()
+        #expect(!f.canExpandAll && !f.canCollapseAll)
+    }
+
+    /// A big array lists every item in the structure, with fewer levels, instead of stopping part way.
+    @Test func bigStructureKeepsEveryTopLevelItem() async throws {
+        let items = (0..<500).map { i in
+            "{\"name\":\"Chat \(i)\",\"account\":{\"id\":1},\"messages\":[" + (0..<6).map { _ in "{\"t\":1}" }.joined(separator: ",") + "]}"
+        }
+        let shell = ShellState(family: .json, fileURL: nil, text: "[" + items.joined(separator: ",") + "]")
+        let c = ReaderController(format: JSONFormat(shell: shell))
+        await c.initialLoad()
+        let entries = c.format.structureEntries
+        let top = entries.filter { $0.depth == 0 }
+        #expect(top.count == 500)
+        #expect(top.last?.sub == "Chat 499")
+        #expect(entries.count < JSONFormat.structureLimit)
+        #expect(entries.contains { $0.depth == 1 })
+    }
+
     @Test func strictModeOffersJSONC() async throws {
         let (c, f) = await load("settings.jsonc")
         #expect(f.doc?.mode == .jsonc)
@@ -161,7 +286,7 @@ enum UISamples {
         let (_, f) = await load("orders.json")
         let doc = try #require(f.doc)
         f.perform(.expandAll)
-        #expect(f.expanded.count == (0..<doc.nodeCount).filter { doc.isContainer($0) }.count)
+        #expect(f.expanded.count == (0..<doc.nodeCount).filter { doc.isContainer($0) && doc.childCount($0) > 0 }.count)
         f.perform(.collapseAll)
         #expect(f.expanded == [doc.root!])
         let data = try #require(JSONPathQuery.parse("$.data").resolve(in: doc))

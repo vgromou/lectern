@@ -352,8 +352,11 @@ function render(text, o) {
   renderInlineMath();
   if (opts.remoteImages) remote.forEach((r) => post({ type: 'image', id: r.id, src: r.src }));
   if (opts.scrollTo) scrollToId(opts.scrollTo, false);
-  else if (opts.scrollY != null) window.scrollTo(0, opts.scrollY);
-  reportActive(true);
+  else {
+    pinned = null;
+    if (opts.scrollY != null) window.scrollTo(0, opts.scrollY);
+    reportActive(true);
+  }
   return { blocks: blocks.length, headings: used.size };
 }
 
@@ -573,11 +576,17 @@ function scrollToId(id, smooth) {
   if (!el) return;
   const top = el.getBoundingClientRect().top + window.scrollY - (opts.topInset || 0) - 12;
   window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+  // The chosen heading stays active while the page scrolls to it (and after, when the page ends before it
+  // reaches the top), until the reader scrolls on their own.
+  pinned = id;
   lastActive = id;
   post({ type: 'active', id });
 }
 
-let lastActive = null, ticking = false;
+let lastActive = null, ticking = false, pinned = null;
+for (const t of ['wheel', 'keydown', 'mousedown', 'touchstart']) {
+  window.addEventListener(t, () => { pinned = null; }, { passive: true, capture: true });
+}
 function activeId() {
   const hs = headings();
   const line = (opts.topInset || 0) + 24;
@@ -586,6 +595,7 @@ function activeId() {
   return cur;
 }
 function reportActive(force) {
+  if (pinned && !force) return;
   const id = activeId();
   if (force || id !== lastActive) { lastActive = id; post({ type: 'active', id }); }
 }
@@ -667,6 +677,7 @@ function setCurrent(i) {
   const d = m.closest('details'); if (d) d.open = true;
   const r = m.getBoundingClientRect();
   const top = (opts.topInset || 0) + 40, bottom = window.innerHeight - (opts.bottomInset || 0) - 40;
+  pinned = null;
   if (r.top < top || r.bottom > bottom) window.scrollTo({ top: window.scrollY + r.top - window.innerHeight / 3, behavior: 'smooth' });
 }
 

@@ -5,33 +5,25 @@ struct XMLInspector: View {
     let model: XMLFormat
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                content
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        InspectorPanel(shell: model.shell) {
+            content
         }
-        .scrollEdgeEffectStyle(.soft, for: .top)
     }
 
     @ViewBuilder private var content: some View {
         if let tree = model.tree, tree.isParsed {
             if model.selection.count > 1 {
-                Text(String(localized: "\(model.selection.count) nodes")).font(.headline)
-                VStack(alignment: .leading, spacing: 4) {
-                    ForEach(model.selection.sorted().prefix(40), id: \.self) { id in
-                        Button(model.pathString(id)) { model.select(id) }
-                            .buttonStyle(.link)
-                            .font(.callout.monospaced())
-                            .lineLimit(1)
-                    }
-                }
+                InspectorPathList(
+                    title: String(localized: "\(model.selection.count) nodes"),
+                    paths: model.selection.filter { $0 < tree.nodeCount }.sorted().prefix(40).map { ($0, model.pathString($0)) },
+                    select: { model.select($0) })
             } else if let id = model.focus, id < tree.nodeCount, id != tree.root {
                 XMLNodeDetails(model: model, tree: tree, id: id)
             } else {
                 Text(String(localized: "Nothing selected")).foregroundStyle(.secondary)
             }
+        } else {
+            Text(String(localized: "Nothing selected")).foregroundStyle(.secondary)
         }
     }
 }
@@ -56,25 +48,23 @@ private struct XMLNodeDetails: View {
     var typeName: String { model.rowContent(id).typeName }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(title).font(.headline).lineLimit(2)
-                Text(typeName).font(.caption).foregroundStyle(.secondary)
-                Spacer()
-                Button {
-                    if model.copiesAsXML(id) {
-                        let oneLine = NSEvent.modifierFlags.contains(.option)
-                        model.shell.copy(XMLSerializer.format(tree, node: id, minified: oneLine), toast: String(localized: "Element copied as XML"))
-                    } else {
-                        model.copyValue(id)
-                    }
-                } label: {
-                    Image(systemName: "doc.on.doc")
-                }
-                .buttonStyle(.borderless)
-                .help(model.copiesAsXML(id) ? String(localized: "Copy XML (⌥ — on one line)") : String(localized: "Copy Value"))
+        // The tree can be replaced (Fix, Undo, another format) before this view is rebuilt.
+        if model.tree === tree && id < tree.nodeCount {
+            details
+        }
+    }
+
+    @ViewBuilder private var details: some View {
+        InspectorHeader(
+            title: title, type: typeName, path: model.pathString(id),
+            copyHelp: model.copiesAsXML(id) ? String(localized: "Copy XML (⌥ — on one line)") : String(localized: "Copy Value")
+        ) {
+            if model.copiesAsXML(id) {
+                let oneLine = NSEvent.modifierFlags.contains(.option)
+                model.shell.copy(XMLSerializer.format(tree, node: id, minified: oneLine), toast: String(localized: "Element copied as XML"))
+            } else {
+                model.copyValue(id)
             }
-            Text(model.pathString(id)).font(.caption.monospaced()).foregroundStyle(.secondary).textSelection(.enabled)
         }
         let a = model.analysis(id)
         if let v = node.value, !node.isEmpty, node.kind != .comment, node.kind != .processingInstruction,
@@ -87,7 +77,7 @@ private struct XMLNodeDetails: View {
         let rows = infoRows(a)
         if !rows.isEmpty { InfoRows(shell: model.shell, rows: rows) }
         if model.isTableable(id) {
-            Button(model.tables.contains(id) ? String(localized: "Show as Tree") : String(localized: "Show as Table")) {
+            InspectorWideButton(title: model.tables.contains(id) ? String(localized: "Show as Tree") : String(localized: "Show as Table")) {
                 model.toggleTable(id)
             }
             .disabled(insideTable != nil)

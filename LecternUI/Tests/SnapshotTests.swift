@@ -101,6 +101,32 @@ import SwiftUI
         FileMemory.set(nil, UISamples.url("git-guide.md"), "dialect")
     }
 
+    @Test func quickLookLargeFileShowsTheBeginning() async throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("lectern-large-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        var text = "[\n"
+        let row = "  {\"id\": 1, \"name\": \"Ключ\", \"text\": \"" + String(repeating: "x", count: 200) + "\"},\n"
+        let limit = 1024 * 1024
+        while text.utf8.count <= limit { text += String(repeating: row, count: 1000) }
+        try Data(text.utf8).write(to: url)
+        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 900, height: 640), styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let host = NSHostingView(rootView: try QuickLookPreview.view(url: url, family: .json, limit: limit))
+        host.wantsLayer = true
+        window.contentView = host
+        for _ in 0..<10 {
+            try await Task.sleep(for: .milliseconds(50))
+            host.layoutSubtreeIfNeeded()
+        }
+        let rep = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: rep)
+        #expect(rep.pixelsWide > 0)
+        if let dir = ProcessInfo.processInfo.environment["LECTERN_SNAPSHOT_DIR"] {
+            try rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir).appendingPathComponent("ql-large.json.png"))
+        }
+        window.close()
+    }
+
     @Test func quickLookPreviews() async throws {
         for (name, family) in [("orders.json", DocumentFamily.json), ("broken.json", .json), ("catalog.xml", .xml), ("broken.xml", .xml), ("git-guide.md", .markdown)] {
             let url = UISamples.url(name)
